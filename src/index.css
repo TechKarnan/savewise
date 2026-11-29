@@ -165,6 +165,14 @@ canvas { display: block; width: 100%; height: 100%; }
 .investments-bank-logos .bank-logo-frame-canara { background: #004b7a; }
 .investments-bank-logos .bank-logo-frame-axis img,
 .investments-bank-logos .bank-logo-frame-canara img { width: 100%; height: 100%; }
+.investments-bank-logos .bank-logo-frame-ujjivan img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  transform: scale(2.5);
+  transform-origin: left center;
+}
 .bank-logo-frame-axis::after,
 .bank-logo-frame-canara::after {
   position: absolute;
@@ -275,7 +283,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .capital-sources .stage-label { margin: 0 0 7px; }
 .capital-bank-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .capital-bank { min-width: 0; height: 58px; display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding: 7px; border: 1px solid #dde9e1; border-radius: 10px; background: #fff; box-shadow: 0 4px 10px rgba(38,67,51,.05); }
-.capital-bank:last-child { grid-column: 1/-1; width: calc(50% - 3px); }
+.capital-bank:last-child { grid-column: 1/-1; justify-self: center; width: calc(50% - 3px); }
 .capital-bank .bank-logo-frame { width: 52px; height: 30px; padding: 3px 4px; border: 1px solid #edf1ed; border-radius: 6px; box-shadow: none; }
 .capital-bank .bank-logo-frame img { width: 100%; height: 100%; object-fit: contain; }
 .capital-bank .bank-logo-frame-axis { width: 52px; background: #97144d; }
@@ -283,6 +291,15 @@ canvas { display: block; width: 100%; height: 100%; }
 .capital-bank .bank-logo-frame-idfc { background: #fff; }
 .capital-bank .bank-logo-frame-kotak { background: #fff; }
 .capital-bank .bank-logo-frame-ujjivan { background: #fff; }
+.capital-bank .bank-logo-frame-ujjivan { overflow: hidden; }
+.capital-bank .bank-logo-frame-ujjivan img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  transform: scale(2.5);
+  transform-origin: left center;
+}
 .capital-bank > span:last-child { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: #526b59; font-size: 8px; line-height: 1.25; font-weight: 800; white-space: nowrap; }
 .engine-flow { position: relative; height: 56px; }
 .engine-flow-line { position: absolute; top: 27px; right: -1px; left: -1px; height: 2px; background: linear-gradient(90deg, #91c7a7, #16875f); }
@@ -382,7 +399,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .growth-scene { min-height: 0; height: auto; grid-template-columns: 1fr; gap: 14px; padding: 4px 0 8px; }
   .capital-sources { width: 100%; }
   .capital-bank-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .capital-bank:last-child { grid-column: 1/-1; width: 100%; }
+  .capital-bank:last-child { grid-column: 1/-1; justify-self: center; width: calc(50% - 3px); }
   .engine-flow { width: 78%; height: 28px; margin: 0 auto; }
   .engine-flow-line { top: 13px; }
   .engine-flow-dot { top: 9px; }
