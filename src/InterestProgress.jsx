@@ -16,7 +16,7 @@ function InterestProgressCard({
       </div>
       {showProgress && (
         <div
-          className="interest-progress-track"
+          className={`interest-progress-track${barId === 'cumulativeInterestBar' ? ' is-monthly' : ''}`}
           role="progressbar"
           id={barId}
           aria-label={title}
@@ -24,7 +24,8 @@ function InterestProgressCard({
           aria-valuemax="100"
           aria-valuenow="0"
         >
-          <span />
+          <span className="progress-fill" />
+          <span className="progress-label">0.0%</span>
         </div>
       )}
       <p className="interest-progress-detail" id={detailId}>
@@ -46,7 +47,7 @@ export default function InterestProgress() {
 
       <div className="interest-progress-grid">
         <InterestProgressCard
-          title="Estimated interest today"
+          title="Growing today"
           valueId="todayInterestValue"
           barId="todayInterestBar"
           detailId="todayInterestDetail"

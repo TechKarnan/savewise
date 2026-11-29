@@ -62,10 +62,10 @@ export default function Investments({ onTotalChange }) {
   return (
     <section className="investments" aria-labelledby="investmentsTitle">
       <div className="investments-heading">
+        <h3 id="investmentsTitle">Investments by bank</h3>
         <div className="investments-bank-logos" aria-hidden="true">
           {banks.map(bank => <BankLogo key={bank.id} bank={bank} />)}
         </div>
-        <h3 id="investmentsTitle">Investments by bank</h3>
       </div>
       <p className="investments-sub">Enter the amount you have in each bank.</p>
 

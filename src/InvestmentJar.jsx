@@ -4,9 +4,9 @@ export default function InvestmentJar() {
   return (
     <section className="investment-jar-panel" aria-labelledby="investmentJarTitle">
       <div className="investment-jar-intro">
-        <span className="investment-jar-kicker">SMALL SAVINGS, STEADY GROWTH</span>
-        <h2 id="investmentJarTitle">Your investment jar</h2>
-        <p>Every rupee you invest gives your savings more room to grow.</p>
+        <span className="investment-jar-kicker">YOUR MONEY AT WORK</span>
+        <h2 id="investmentJarTitle">Silently, steadily, growing</h2>
+        <p>Every contribution is a seed. Time and compounding help it grow.</p>
       </div>
 
       <div className="investment-jar-visual" aria-hidden="true">

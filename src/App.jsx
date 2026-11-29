@@ -20,6 +20,15 @@ export default function App() {
       return fmt(n);
     };
 
+    function updateGrowthProgress(element, percentage) {
+      const progress = Math.min(100, Math.max(0, percentage));
+      element.querySelector('.progress-fill').style.width = progress + '%';
+      element.querySelector('.progress-label').textContent =
+        progress.toFixed(1) + '%';
+      element.classList.toggle('has-centered-fill', progress >= 50);
+      element.setAttribute('aria-valuenow', progress.toFixed(1));
+    }
+
     function updateInvestmentJar(principal, interest) {
       const total = principal + interest;
       const jarFillPercent = total > 0 ? 72 : 0;
@@ -48,14 +57,6 @@ export default function App() {
       ).getTime();
       const elapsedToday = (now.getTime() - startOfDay) / 86_400_000;
       const dayPercentage = Math.min(100, Math.max(0, elapsedToday * 100));
-      const vaultFill = $('vaultFill');
-      const vaultProgress = $('vaultDayProgress');
-      vaultFill.style.height = dayPercentage + '%';
-      vaultProgress.textContent = Math.round(dayPercentage) + '%';
-      vaultProgress.setAttribute(
-        'aria-label',
-        dayPercentage.toFixed(1) + '% of today elapsed'
-      );
       const startOfMonth = new Date(
         now.getFullYear(),
         now.getMonth(),
@@ -95,7 +96,7 @@ export default function App() {
           'aria-valuetext',
           percentage.toFixed(1) + '% ' + item.ariaDescription
         );
-        bar.firstElementChild.style.width = percentage + '%';
+        updateGrowthProgress(bar, percentage);
         $(item.detailId).textContent =
           percentage.toFixed(1) + '% ' + item.description;
       });
@@ -486,29 +487,49 @@ export default function App() {
           ctx.fill();
         });
       } else {
+        const totalSeries = opts.growth
+          ? series.find(item => item.name === 'Total balance')
+          : null;
+
+        if (totalSeries?.values.length) {
+          const points = totalSeries.values.map((point, index) => ({
+            x: pad.l + (totalSeries.values.length === 1 ? cw / 2 : (index / (totalSeries.values.length - 1)) * cw),
+            y: pad.t + ch - (point.y / top) * ch
+          }));
+          const area = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+          area.addColorStop(0, 'rgba(22, 135, 95, .22)');
+          area.addColorStop(1, 'rgba(22, 135, 95, .015)');
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, pad.t + ch);
+          points.forEach(point => ctx.lineTo(point.x, point.y));
+          ctx.lineTo(points[points.length - 1].x, pad.t + ch);
+          ctx.closePath();
+          ctx.fillStyle = area;
+          ctx.fill();
+        }
+
         series.forEach(s => {
+          const points = s.values.map((p, i) => ({
+            x: pad.l + (s.values.length === 1 ? cw / 2 : (i / (s.values.length - 1)) * cw),
+            y: pad.t + ch - (p.y / top) * ch
+          }));
+
           ctx.beginPath();
 
-          s.values.forEach((p, i) => {
-            let x =
-              pad.l +
-              (
-                s.values.length === 1
-                  ? cw / 2
-                  : (i / (s.values.length - 1)) * cw
-              );
-
-            let y =
-              pad.t +
-              ch -
-              (p.y / top) * ch;
-
+          points.forEach((point, i) => {
             if (i === 0) {
-              ctx.moveTo(x, y);
+              ctx.moveTo(point.x, point.y);
             } else {
-              ctx.lineTo(x, y);
+              const previous = points[i - 1];
+              const midX = (previous.x + point.x) / 2;
+              const midY = (previous.y + point.y) / 2;
+              ctx.quadraticCurveTo(previous.x, previous.y, midX, midY);
             }
           });
+          if (points.length > 1) {
+            const last = points[points.length - 1];
+            ctx.lineTo(last.x, last.y);
+          }
 
           ctx.strokeStyle = s.color;
           ctx.lineWidth = s.width || 2.5;
@@ -516,6 +537,35 @@ export default function App() {
           ctx.lineCap = 'round';
 
           ctx.stroke();
+
+          if (opts.growth && s.name === 'Total balance') {
+            const last = points[points.length - 1];
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(8, 121, 83, .18)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+            ctx.font = '700 10px system-ui';
+            const label = 'Projected ' + compact(s.values[s.values.length - 1]?.y || 0);
+            const labelWidth = ctx.measureText(label).width + 16;
+            const labelX = Math.max(pad.l, last.x - labelWidth - 10);
+            const labelY = Math.max(pad.t + 3, last.y - 28);
+            ctx.fillStyle = '#e8f5ed';
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(labelX, labelY, labelWidth, 20, 7);
+            } else {
+              ctx.rect(labelX, labelY, labelWidth, 20);
+            }
+            ctx.fill();
+            ctx.fillStyle = '#0c6045';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, labelX + 8, labelY + 10);
+          }
         });
       }
 
@@ -534,20 +584,14 @@ export default function App() {
             Math.max(1, count - 1)
         );
 
-        let x =
-          pad.l +
-          (i + 0.5) * step;
+        let x = opts.bars
+          ? pad.l + (i + 0.5) * step
+          : pad.l + (n === 1 ? cw / 2 : (i / (n - 1)) * cw);
 
         let label =
           series[0].values[i]?.label || '';
 
-        ctx.fillText(
-          label.length > 11
-            ? label.slice(0, 10)
-            : label,
-          x,
-          h - pad.b + 12
-        );
+        ctx.fillText(label, x, h - pad.b + 12);
       }
 
       // Touch-friendly tooltip
@@ -765,12 +809,24 @@ export default function App() {
 
       $('finalDetail').textContent =
         'After ' + years + ' years';
+      const heroProjected = $('heroProjected');
+      if (heroProjected) heroProjected.textContent = compact(end);
 
       $('principal').textContent =
         compact(principal);
 
       $('interest').textContent =
         compact(interest);
+
+      if ($('engineInterestValue')) {
+        $('engineInterestValue').innerHTML =
+          compact(interest) + ' <em>↗</em>';
+      }
+
+      if ($('engineBalanceValue')) {
+        $('engineBalanceValue').innerHTML =
+          compact(end) + ' <em>↗</em>';
+      }
 
       $('growth').textContent =
         (
@@ -845,12 +901,12 @@ export default function App() {
         [
           {
             name: 'Your contributions',
-            color: '#4778e8',
+            color: '#7594e8',
             values: labels
           },
           {
             name: 'Interest earned',
-            color: '#16a477',
+            color: '#72bd91',
             values: sample.map(r => ({
               x: r.day,
               y: r.interest,
@@ -859,8 +915,8 @@ export default function App() {
           },
           {
             name: 'Total balance',
-            color: '#172338',
-            width: 3,
+            color: '#087953',
+            width: 3.5,
             values: sample.map(r => ({
               x: r.day,
               y: r.balance,
@@ -876,7 +932,8 @@ export default function App() {
                     )
             }))
           }
-        ]
+        ],
+        { growth: true }
       );
 
       let goal = Math.max(
@@ -906,35 +963,35 @@ export default function App() {
           : 'Goal reached!';
 
       let gardenMessage =
-        'A team at work turns good ideas into revenue.';
+        'Your investments are quietly becoming a growth engine.';
 
       let gardenSub =
-        'Save a share of what you earn, then let compounding help it grow.';
+        'Savings from all your banks are working together to create future returns.';
 
       if (pct >= 100) {
         gardenMessage =
-          'Your hard work and steady saving reached the goal!';
+          'Your growth engine has reached the destination!';
 
         gardenSub =
-          'Revenue can become lasting wealth when you save and let interest compound.';
+          'Consistent contributions and compound growth have turned your plan into lasting wealth.';
       } else if (pct >= 75) {
         gardenMessage =
-          'Your work is creating momentum!';
+          'Your wealth engine is gaining momentum!';
 
         gardenSub =
-          'Keep turning a share of your earnings into savings that can grow.';
+          'Keep investing steadily — each cycle gives your growing balance more power.';
       } else if (pct >= 50) {
         gardenMessage =
-          'Your growing savings are starting to work for you.';
+          'Your investments are now building fresh returns.';
 
         gardenSub =
-          'Regular saving plus interest on past interest can build momentum.';
+          'Regular deposits and reinvested interest are accelerating the journey.';
       } else if (pct >= 25) {
         gardenMessage =
-          'Every great business starts with people and ideas.';
+          'Every strong engine starts with a first investment.';
 
         gardenSub =
-          'Save part of the revenue and give your money time to compound.';
+          'Bring savings together across banks, reinvest the returns, and give time to work.';
       }
 
       $('gardenMessage').textContent =
@@ -943,8 +1000,12 @@ export default function App() {
       $('gardenSub').textContent =
         gardenSub;
 
-      $('goalBar').style.width =
-        shown + '%';
+      const goalProgress = $('goalProgress');
+      updateGrowthProgress(goalProgress, shown);
+      goalProgress.setAttribute(
+        'aria-valuetext',
+        shown.toFixed(1) + '% of savings goal'
+      );
 
       $('goalCurrent').textContent =
         fmt(end) + ' projected';
@@ -1200,7 +1261,7 @@ export default function App() {
         now.getDate()
       ].join('-');
       if (currentCalendarDate !== calendarDateKey && !dirty) render();
-    }, 60_000);
+    }, 1_000);
 
     return () => window.clearInterval(interestProgressTimer);
   }, []);
@@ -1220,20 +1281,26 @@ export default function App() {
 
         <div className="hero">
           <div className="eyebrow">
-            Your personal wealth dashboard
+            YOUR PERSONAL WEALTH DASHBOARD
           </div>
 
           <div className="hero-title-row">
-            <h1>
-              Small steps. Bigger possibilities.
-            </h1>
-          </div>
+            <div>
+              <h1>
+                Let your money grow quietly.
+              </h1>
+              <p>
+                Regular savings today become future possibilities.
+                Keep investing, and let time do the silent work.
+              </p>
+            </div>
 
-          <p>
-            See how your regular savings and
-            the power of compounding can build
-            your future wealth.
-          </p>
+            <div className="hero-growth-card">
+              <span>Your plan could reach</span>
+              <strong><b id="heroProjected">—</b><em aria-label="Growing">↗</em></strong>
+              <small><i></i> Keep investing. Stay consistent.</small>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -1433,7 +1500,7 @@ export default function App() {
               id="calculateBtn"
               className="calculate-btn"
             >
-              Calculate savings
+              Calculate my growth
             </button>
 
             <div
@@ -1458,9 +1525,8 @@ export default function App() {
 
                 <div
                   className="value"
-                  id="final"
                 >
-                  —
+                  <span id="final">—</span><em aria-label="Projected growth">↗</em>
                 </div>
 
                 <div
@@ -1478,9 +1544,8 @@ export default function App() {
 
                 <div
                   className="value"
-                  id="principal"
                 >
-                  —
+                  <span id="principal">—</span><em aria-label="Total invested">↗</em>
                 </div>
 
                 <div className="detail">
@@ -1495,9 +1560,8 @@ export default function App() {
 
                 <div
                   className="value"
-                  id="interest"
                 >
-                  —
+                  <span id="interest">—</span><em aria-label="Interest growing">↗</em>
                 </div>
 
                 <div className="detail">
@@ -1512,9 +1576,8 @@ export default function App() {
 
                 <div
                   className="value"
-                  id="growth"
                 >
-                  —
+                  <span id="growth">—</span><em aria-label="Growth rate">↗</em>
                 </div>
 
                 <div className="detail">
@@ -1608,79 +1671,89 @@ export default function App() {
               <div
                 className="savings-journey"
                 id="growthGarden"
-                aria-label="Animated Axis, Canara, IDFC FIRST, Kotak Mahindra, and Ujjivan Small Finance bank branches transferring money into a savings vault"
+                aria-label="How investments across your banks generate growth and future wealth"
               >
 
                 <div className="journey-heading">
                   <span className="journey-kicker">
-                    YOUR BANKS TO YOUR SAVINGS
+                    FROM CAPITAL TO COMPOUND GROWTH
                   </span>
 
                   <strong id="gardenMessage">
-                    Every saving brings your future closer.
+                    Your investments are quietly becoming a growth engine.
                   </strong>
 
                   <span id="gardenSub">
-                    Small, steady deposits can grow into something meaningful.
+                    Savings from all your banks are working together to create future returns.
                   </span>
                 </div>
 
                 <div className="growth-scene" aria-hidden="true">
-                  <div className="bank-network">
-                    {banks.map(bank => (
-                      <div className={`bank-branch bank-branch-${bank.id}`} key={bank.id}>
-                        <BankLogo bank={bank} />
-                        <svg viewBox="0 0 40 27" aria-hidden="true">
-                          <path d="M3 9 20 2l17 7H3Zm3 2v11m7-11v11m14-11v11m7-11v11M3 24h34" />
-                        </svg>
-                        <span>{bank.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="bank-transfer-label">SAVINGS TRANSFER</div>
-                  <svg className="savings-flow" viewBox="0 0 1000 216" preserveAspectRatio="none">
-                    <path className="flow-track" d="M240.5 46 L245 46 M249.5 46 L245 46" />
-                    <path className="flow-track" d="M240.5 111 L245 111 M249.5 111 L245 111" />
-                    <path className="flow-track" d="M240.5 176 L245 176" />
-                    <path className="flow-track flow-collector-track" d="M245 46 L245 176" />
-                    <path className="flow-track flow-main-track" d="M245 111 L735 111" />
-                    <path className="flow-progress flow-bank-axis" pathLength="100" d="M240.5 46 L245 46" />
-                    <path className="flow-progress flow-bank-canara" pathLength="100" d="M249.5 46 L245 46" />
-                    <path className="flow-progress flow-bank-idfc" pathLength="100" d="M240.5 111 L245 111" />
-                    <path className="flow-progress flow-bank-kotak" pathLength="100" d="M249.5 111 L245 111" />
-                    <path className="flow-progress flow-bank-ujjivan" pathLength="100" d="M240.5 176 L245 176" />
-                    <path className="flow-progress flow-collector" pathLength="100" d="M245 46 L245 176" />
-                    <path className="flow-progress flow-main" pathLength="100" d="M245 111 L735 111" />
-                  </svg>
-
-                  <div className="vault-savings">
-                    <div className="vault-day-progress" id="vaultDayProgress">
-                      0%
+                  <div className="capital-sources">
+                    <div className="stage-label">
+                      <span>01</span>
+                      <strong>Investments across banks</strong>
                     </div>
-                    <div className="savings-vault">
-                      <div className="vault-interior">
-                        <div className="vault-fill" id="vaultFill"></div>
-                        <div className="vault-glass-glint"></div>
-                      </div>
-                      <div className="vault-rim"></div>
+                    <div className="capital-bank-list">
+                      {banks.map(bank => (
+                        <div className={`capital-bank capital-bank-${bank.id}`} key={bank.id}>
+                          <BankLogo bank={bank} />
+                          <span>{bank.label}</span>
+                        </div>
+                      ))}
                     </div>
-                    <strong className="vault-label">SAVINGS VAULT</strong>
                   </div>
 
-                  <div className="interest-loop">+ INTEREST</div>
-                  <div className="growth-spark spark-one">✦</div>
-                  <div className="growth-spark spark-two">✦</div>
-                  <div className="growth-ground"></div>
+                  <div className="engine-flow" aria-hidden="true">
+                    <span className="engine-flow-line" />
+                    <span className="engine-flow-dot dot-one" />
+                    <span className="engine-flow-dot dot-two" />
+                  </div>
+
+                  <div className="growth-engine">
+                    <div className="stage-label">
+                      <span>02</span>
+                      <strong>Growth engine</strong>
+                    </div>
+                    <div className="engine-core">
+                      <span className="engine-ring ring-one" />
+                      <span className="engine-ring ring-two" />
+                      <span className="engine-symbol">₹</span>
+                      <span className="engine-spark spark-one">✦</span>
+                      <span className="engine-spark spark-two">✦</span>
+                    </div>
+                    <div className="engine-status">
+                      <span className="engine-live-dot" />
+                      Working every day
+                    </div>
+                  </div>
+
+                  <div className="wealth-output">
+                    <div className="stage-label">
+                      <span>03</span>
+                      <strong>Future wealth</strong>
+                    </div>
+                    <div className="wealth-card">
+                      <div className="wealth-metric">
+                        <span className="wealth-kicker">Returns generated</span>
+                        <strong id="engineInterestValue">₹0 <em>↗</em></strong>
+                      </div>
+                      <div className="wealth-metric wealth-metric-total">
+                        <span className="wealth-kicker">Growing balance</span>
+                        <strong id="engineBalanceValue">₹0 <em>↗</em></strong>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="journey-caption">
                   <span className="journey-live-dot"></span>
-                  Keep showing up. Your future self will thank you.
+                  Contributions in. Returns created. Wealth reinvested.
                 </div>
 
               </div>
 
-              <div className="chart-wrap">
+              <div className="chart-wrap growth-chart-wrap">
                 <canvas
                   id="growthChart"
                   aria-label="Savings growth line chart"
@@ -1741,8 +1814,18 @@ export default function App() {
                   </small>
                 </div>
 
-                <div className="progress">
-                  <div id="goalBar"></div>
+                <div
+                  className="progress"
+                  id="goalProgress"
+                  role="progressbar"
+                  aria-label="Savings goal progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  aria-valuetext="0% of savings goal"
+                >
+                  <span className="progress-fill" aria-hidden="true" />
+                  <span className="progress-label" aria-hidden="true">0.0%</span>
                 </div>
 
                 <div className="goal-foot">
