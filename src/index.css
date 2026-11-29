@@ -357,12 +357,19 @@ canvas { display: block; width: 100%; height: 100%; }
   .metrics { grid-template-columns: repeat(2, 1fr); }
   .hero h1 { max-width: 600px; }
   .hero-growth-card { min-width: 210px; }
+  .growth-scene { grid-template-columns: minmax(0, 1fr) 70px 130px; gap: 8px; }
+  .capital-sources { grid-column: 1; grid-row: 1; }
+  .engine-flow { grid-column: 2; grid-row: 1; }
+  .growth-engine { grid-column: 3; grid-row: 1; }
+  .wealth-output { grid-column: 1 / -1; grid-row: 2; }
+  .wealth-card { max-width: 480px; }
 }
 
 @media (max-width: 760px) {
   header { min-height: 250px; padding-bottom: 50px; }
-  .hero-title-row { align-items: flex-start; }
-  .hero-growth-card { display: none; }
+  .hero-title-row { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .hero-growth-card { display: block; min-width: 0; width: min(100%, 320px); padding: 11px 14px; }
+  .hero-growth-card strong { font-size: 23px; }
   main { margin-top: -18px; }
   .grid { grid-template-columns: 1fr; }
   aside.panel { order: 1; }
@@ -372,7 +379,11 @@ canvas { display: block; width: 100%; height: 100%; }
   .investment-jar-values > p { grid-column: 1/-1; }
   .interest-progress-grid { grid-template-columns: 1fr 1fr; }
   .interest-progress-card:nth-child(3) { grid-column: 1/-1; }
-  .growth-scene { min-height: 210px; grid-template-columns: minmax(150px, 1.15fr) 70px 120px minmax(170px, 1fr); gap: 6px; }
+  .growth-scene { min-height: 210px; grid-template-columns: minmax(0, 1fr) 70px 120px; gap: 8px; }
+  .capital-sources { grid-column: 1; grid-row: 1; }
+  .engine-flow { grid-column: 2; grid-row: 1; }
+  .growth-engine { grid-column: 3; grid-row: 1; }
+  .wealth-output { grid-column: 1 / -1; grid-row: 2; }
   .two { grid-template-columns: 1fr; }
   .growth-chart-wrap { height: 260px; padding: 6px 5px 0; }
 }
@@ -397,6 +408,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .section-head { gap: 8px; }
   .seg { max-width: 210px; overflow-x: auto; }
   .growth-scene { min-height: 0; height: auto; grid-template-columns: 1fr; gap: 14px; padding: 4px 0 8px; }
+  .capital-sources, .engine-flow, .growth-engine, .wealth-output { grid-column: auto; grid-row: auto; }
   .capital-sources { width: 100%; }
   .capital-bank-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .capital-bank:last-child { grid-column: 1/-1; justify-self: center; width: calc(50% - 3px); }
@@ -413,6 +425,42 @@ canvas { display: block; width: 100%; height: 100%; }
   .stage-label strong { font-size: 8px; }
   .wealth-card { min-height: 64px; padding: 8px; }
   .wealth-card strong { font-size: 14px; }
+  .section-head { flex-wrap: wrap; }
+  .section-head > .pill { margin-left: auto; }
+  .growth-chart-wrap { height: 230px; }
+  .interest-calendar { padding: 11px; }
+  .interest-calendar-day, .interest-calendar-spacer { min-height: 27px; }
+}
+
+@media (max-width: 400px) {
+  header { padding-right: 16px; padding-left: 16px; }
+  .tag { max-width: 132px; padding: 6px 8px; font-size: 8px; }
+  .hero h1 { font-size: 33px; letter-spacing: -1.3px; }
+  .hero p { font-size: 12px; }
+  main { padding-right: 8px; padding-left: 8px; }
+  .panel { padding: 13px; }
+  .metrics { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .metric { min-height: 137px; padding: 11px; }
+  .metric .label { font-size: 9px; }
+  .metric .value { gap: 4px; font-size: 15px; }
+  .metric .detail { font-size: 9px; }
+  .interest-progress { padding: 13px; }
+  .interest-progress-copy { flex-wrap: wrap; }
+  .interest-progress-copy strong { font-size: 17px; }
+  .growth-scene { grid-template-columns: 1fr; gap: 12px; }
+  .capital-bank { gap: 4px; padding: 4px; }
+  .capital-bank .bank-logo-frame { width: 40px; height: 26px; }
+  .stage-label { gap: 4px; }
+  .stage-label strong { font-size: 7px; letter-spacing: .2px; }
+  .stage-label span { width: 18px; height: 18px; font-size: 8px; }
+  .engine-core { width: 72px; height: 72px; }
+  .engine-symbol { width: 34px; height: 34px; font-size: 19px; }
+  .wealth-card { grid-template-columns: 1fr; }
+  .wealth-metric-total { padding: 7px 0 0; border-top: 1px solid #e5ede7; border-left: 0; }
+  .wealth-kicker { font-size: 7px; }
+  .wealth-card strong { font-size: 15px; }
+  .seg { width: 100%; max-width: 100%; justify-content: space-between; }
+  .seg button { padding: 7px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
