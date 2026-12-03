@@ -469,8 +469,8 @@ canvas { display: block; width: 100%; height: 100%; }
 
 @media (max-width: 560px) {
   header { border-radius: 0 0 20px 20px; }
-  .top { align-items: flex-start; }
-  .top > .tag { display: none; }
+  .top { align-items: center; flex-wrap: wrap; }
+  .top > .tag { display: block; order: 3; width: 100%; max-width: none; padding: 7px 10px; font-size: 9px; text-align: center; }
   .top-statement-link { padding: 7px 8px; font-size: 9px; }
   .hero { margin-top: 28px; }
   .hero h1 { font-size: 38px; letter-spacing: -1.6px; }
@@ -489,7 +489,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .seg { max-width: 210px; overflow-x: auto; }
   .statement-page-header { padding: 0 16px; }
   .statement-page-top { min-height: 65px; }
-  .statement-page-tag { max-width: 145px; font-size: 8px; text-align: right; }
+  .statement-page-tag { max-width: none; font-size: 8px; letter-spacing: .6px; text-align: right; white-space: nowrap; }
   .statement-main { width: 100%; padding: 16px 10px 30px; }
   .branch-statement { border-radius: 12px; }
   .branch-statement-heading { padding: 18px 14px 15px; }
@@ -569,7 +569,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .section-head { flex-wrap: wrap; }
   .section-head > .pill { margin-left: auto; }
   .top-statement-link { max-width: 120px; text-align: center; }
-  .statement-page-tag { max-width: 120px; font-size: 7px; }
+  .statement-page-tag { max-width: none; font-size: 7px; letter-spacing: .35px; }
   .statement-main { padding-right: 8px; padding-left: 8px; }
   .branch-statement-heading { align-items: flex-start; gap: 8px; padding: 15px 11px 13px; }
   .branch-statement-heading h1 { font-size: 19px; }
