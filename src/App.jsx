@@ -1674,6 +1674,7 @@ export default function App() {
       <main>
         <div className="grid">
 
+          <div className="sidebar-column">
           <aside className="panel">
             <h2>
               Build your savings plan
@@ -1879,7 +1880,26 @@ export default function App() {
               Update your inputs, then select
               Calculate savings.
             </div>
+
           </aside>
+          <section className="investor-card" aria-label="Your investor profile">
+            <div className="investor-card-top">
+              <span className="investor-card-mark" aria-hidden="true">↗</span>
+              <div>
+                <span className="investor-card-label">YOUR PERSONAL WEALTH VENTURE</span>
+                <h2>Evergreen Capital</h2>
+              </div>
+              <span className="investor-card-motto">UPSKILL · EARN · INVEST</span>
+            </div>
+            <div className="investor-card-bottom">
+              <div>
+                <strong>Preetham M.N</strong>
+                <span>Founder &amp; Investor</span>
+              </div>
+              <p>Building a brighter future, one investment at a time.</p>
+            </div>
+          </section>
+          </div>
 
           <div className="right">
 
@@ -2294,6 +2314,7 @@ export default function App() {
             </div>
 
           </div>
+
         </div>
 
         <div className="footer">

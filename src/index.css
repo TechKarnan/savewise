@@ -76,6 +76,7 @@ header {
 
 main { max-width: 1180px; margin: -24px auto 50px; padding: 22px 18px; }
 .grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+.sidebar-column { display: grid; align-content: start; gap: 18px; min-width: 0; }
 .panel, .metric {
   background: var(--card);
   border: 1px solid var(--line);
@@ -423,6 +424,19 @@ canvas { display: block; width: 100%; height: 100%; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .pill { padding: 5px 9px; border-radius: 20px; background: #e2f7ed; color: #087d59; font-size: 10px; font-weight: 850; }
 .footer { margin: 20px 0 0; color: #8793a5; font-size: 10px; text-align: center; }
+.investor-card { position: relative; width: 100%; margin: 18px 0 0; overflow: hidden; border: 1px solid #d5e8dc; border-radius: 18px; background: linear-gradient(120deg, #123b2d, #1d5b41 68%, #26704e); color: #fff; box-shadow: 0 16px 34px rgba(27, 73, 51, .16); }
+.investor-card::after { position: absolute; top: -90px; right: -40px; width: 250px; height: 250px; border: 1px solid rgba(198, 241, 216, .13); border-radius: 50%; box-shadow: 0 0 0 24px rgba(198, 241, 216, .04), 0 0 0 50px rgba(198, 241, 216, .035); content: ""; pointer-events: none; }
+.investor-card-top, .investor-card-bottom { position: relative; z-index: 1; display: flex; align-items: center; }
+.investor-card-top { gap: 13px; padding: 21px 24px 17px; }
+.investor-card-mark { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(208, 245, 223, .28); border-radius: 13px; background: rgba(215, 249, 226, .12); color: #a6f0c2; font-size: 25px; font-weight: 800; }
+.investor-card-label { color: #a9d8bd; font-size: 8px; font-weight: 850; letter-spacing: 1.25px; }
+.investor-card h2 { margin: 2px 0 0; color: #fff; font-size: 20px; letter-spacing: -.4px; }
+.investor-card-motto { margin-left: auto; color: #c8ead5; font-size: 9px; font-weight: 850; letter-spacing: .8px; }
+.investor-card-bottom { justify-content: space-between; gap: 16px; padding: 13px 24px 17px; border-top: 1px solid rgba(226, 248, 234, .16); background: rgba(5, 28, 19, .13); }
+.investor-card-bottom > div { display: grid; gap: 1px; }
+.investor-card-bottom strong { color: #fff; font-size: 14px; white-space: nowrap; }
+.investor-card-bottom span, .investor-card-bottom p { margin: 0; color: #c1ddcb; font-size: 10px; }
+.investor-card-bottom p { text-align: right; }
 .timeline-divider { height: 1px; margin: 17px 0; background: var(--line); }
 
 @media (max-width: 980px) {
@@ -430,6 +444,11 @@ canvas { display: block; width: 100%; height: 100%; }
   .metrics { grid-template-columns: repeat(2, 1fr); }
   .hero h1 { max-width: 600px; }
   .hero-growth-card { min-width: 210px; }
+  .investor-card-top { flex-wrap: wrap; gap: 10px; padding: 16px 15px 13px; }
+  .investor-card h2 { font-size: 17px; }
+  .investor-card-motto { width: 100%; margin-left: 52px; font-size: 8px; }
+  .investor-card-bottom { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 15px 15px; }
+  .investor-card-bottom p { text-align: left; }
   .growth-scene { grid-template-columns: minmax(0, 1fr) 70px 130px; gap: 8px; }
   .capital-sources { grid-column: 1; grid-row: 1; }
   .engine-flow { grid-column: 2; grid-row: 1; }
@@ -445,7 +464,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .hero-growth-card strong { font-size: 23px; }
   main { margin-top: -18px; }
   .grid { grid-template-columns: 1fr; }
-  aside.panel { order: 1; }
+  .investor-card { grid-column: auto; }
+  .sidebar-column { order: 1; }
   .right { order: 2; }
   .investment-jar-panel { grid-template-columns: minmax(0, 1fr) 100px; gap: 14px; }
   .investment-jar-values { grid-column: 1/-1; grid-template-columns: 1fr 1fr; }
@@ -483,6 +503,11 @@ canvas { display: block; width: 100%; height: 100%; }
   .panel { padding: 16px; border-radius: 15px; }
   .metrics { gap: 8px; }
   .metric { padding: 13px; }
+  .investor-card { margin-top: 18px; border-radius: 15px; }
+  .investor-card h2 { font-size: 17px; }
+  .investor-card-motto { width: 100%; margin-left: 52px; font-size: 8px; }
+  .investor-card-bottom { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 15px 15px; }
+  .investor-card-bottom p { text-align: left; }
   .metric .value { font-size: 18px; }
   .pair { grid-template-columns: 1fr; }
   .investment-fields { grid-template-columns: 1fr; }
