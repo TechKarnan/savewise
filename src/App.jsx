@@ -1577,7 +1577,7 @@ export default function App() {
           </a>
 
           <div className="tag">
-            YOUR MONEY, GROWING
+            UPSKILL · EARN · INVEST
           </div>
         </div>
 
@@ -1589,11 +1589,11 @@ export default function App() {
           <div className="hero-title-row">
             <div>
               <h1>
-                Let your money grow quietly.
+                Upskill today. Invest more tomorrow.
               </h1>
               <p>
-                Regular savings today become future possibilities.
-                Keep investing, and let time do the silent work.
+                Build valuable skills, grow your earning potential, and invest consistently
+                to create a stronger financial future.
               </p>
             </div>
 
@@ -2245,7 +2245,7 @@ export default function App() {
             <a className="statement-brand" href="?" data-page-link="dashboard">
               ✦ save<span>wise</span>
             </a>
-            <span className="statement-page-tag">ESTIMATED INTEREST STATEMENT</span>
+            <span className="statement-page-tag">UPSKILL · EARN · INVEST</span>
           </div>
         </header>
 
@@ -2259,7 +2259,7 @@ export default function App() {
               <div>
                 <span className="statement-kicker">SAVEWISE · SAVINGS SUMMARY</span>
                 <h1 id="statementTitle">Interest credit statement</h1>
-                <p>Small daily gains, steadily building your future.</p>
+                <p>Keep learning, grow your income, and invest more as your money grows.</p>
               </div>
               <div className="statement-month-navigation">
                 <button type="button" id="statementPrev" aria-label="View previous month">‹</button>
