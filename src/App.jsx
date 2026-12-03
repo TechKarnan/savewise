@@ -345,6 +345,7 @@ export default function App() {
 
       if (empty) {
         const emptyMessage = document.createElement('tr');
+        emptyMessage.className = 'statement-empty-row';
         const messageCell = document.createElement('td');
         messageCell.className = 'statement-empty';
         messageCell.colSpan = 3;
@@ -430,6 +431,7 @@ export default function App() {
 
       if (!selectedEntries.length) {
         const emptyMessage = document.createElement('tr');
+        emptyMessage.className = 'statement-empty-row';
         const messageCell = document.createElement('td');
         messageCell.className = 'statement-empty';
         messageCell.colSpan = 3;
@@ -444,6 +446,7 @@ export default function App() {
         const row = document.createElement('tr');
 
         const dateCell = document.createElement('td');
+        dateCell.dataset.label = 'Value date';
         const dateLabel = document.createElement('time');
         dateLabel.className = 'statement-row-date';
         dateLabel.dateTime = [
@@ -459,6 +462,7 @@ export default function App() {
         dateCell.appendChild(dateLabel);
 
         const particulars = document.createElement('td');
+        particulars.dataset.label = 'Transaction particulars';
         const bankInfo = document.createElement('div');
         particulars.className = 'statement-particulars';
         bankInfo.className = 'statement-bank-info';
@@ -474,6 +478,7 @@ export default function App() {
 
         const credit = document.createElement('strong');
         const creditCell = document.createElement('td');
+        creditCell.dataset.label = 'Credit (₹)';
         credit.className = 'statement-credit';
         credit.textContent = '+' + preciseFmt.format(entry.credit);
         const creditArrow = document.createElement('span');
