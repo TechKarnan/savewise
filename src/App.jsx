@@ -372,6 +372,12 @@ export default function App() {
         Number($('contribution').value) || 0
       );
       const contributionFrequency = $('frequency').value;
+      const isStatementDeposit = (day, frequency, start, scheduleStart) => {
+        if (frequency === 'monthly') {
+          return addDays(start, day).getDate() === 1;
+        }
+        return isDeposit(day, frequency, start, scheduleStart);
+      };
       const renderBankTotals = totals => {
         const container = $('statementBankTotals');
         const activeBanks = bankBalances.filter(({ balance }) => balance > 0);
@@ -441,7 +447,7 @@ export default function App() {
         );
         if (monthStartOffset < 0) {
           for (let day = monthStartOffset + 1; day < 0; day++) {
-            if (isDeposit(day, contributionFrequency, now, now)) {
+            if (isStatementDeposit(day, contributionFrequency, now, now)) {
               principalTotals.set(
                 bank.id,
                 (principalTotals.get(bank.id) || 0) + bankContribution
@@ -454,8 +460,8 @@ export default function App() {
           );
         } else if (monthStartOffset > 0) {
           let projectedPrincipal = currentBalance;
-          for (let day = 1; day < monthStartOffset; day++) {
-            if (isDeposit(day, contributionFrequency, now, now)) {
+          for (let day = 1; day <= monthStartOffset; day++) {
+            if (isStatementDeposit(day, contributionFrequency, now, now)) {
               projectedPrincipal += bankContribution;
             }
           }
@@ -472,7 +478,7 @@ export default function App() {
             : balance;
           const date = addDays(now, -day);
           const contribution = totalBankBalance > 0 &&
-            isDeposit(-day, contributionFrequency, now, now)
+            isStatementDeposit(-day, contributionFrequency, now, now)
             ? bankContribution
             : 0;
 
@@ -496,7 +502,7 @@ export default function App() {
           if (
             day > 0 &&
             totalBankBalance > 0 &&
-            isDeposit(day, contributionFrequency, now, now)
+            isStatementDeposit(day, contributionFrequency, now, now)
           ) {
             balance += bankContribution;
           }
