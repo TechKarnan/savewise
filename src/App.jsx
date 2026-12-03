@@ -216,14 +216,7 @@ export default function App() {
       if (freq === 'weekly') return offset % 7 === 0;
 
       if (freq === 'monthly') {
-        return (
-          d.getDate() === anchor.getDate() ||
-          (
-            d.getDate() ===
-              new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() &&
-            anchor.getDate() > d.getDate()
-          )
-        );
+        return d.getDate() === 1;
       }
 
       if (freq === 'yearly') {
@@ -318,9 +311,10 @@ export default function App() {
       const requestedEnd = isCurrentMonth ? now : selectedMonthEnd;
       const years = Math.max(0.1, Math.min(50, Number($('years').value) || 5));
       const planEnd = addDays(now, Math.round(years * 365));
-      const periodEnd = isFutureMonth && requestedEnd > planEnd
+      const periodEnd = requestedEnd > planEnd
         ? planEnd
         : requestedEnd;
+      const statementPeriodStart = selectedStart;
       const earliestMonth = new Date(now.getFullYear(), now.getMonth() - 12, 1, 12);
       const empty = isFutureMonth && selectedStart > planEnd;
 
@@ -354,8 +348,6 @@ export default function App() {
         1 + Math.max(0, Math.min(100, Number($('rate').value) || 0)) / 100,
         1 / 365
       ) - 1;
-      const dailyCredit = amount =>
-        Math.round((amount + Number.EPSILON) * 100) / 100;
       const bankBalances = banks.map(bank => ({
         bank,
         balance: Math.max(
@@ -482,11 +474,11 @@ export default function App() {
             ? bankContribution
             : 0;
 
-          if (date >= selectedStart && date <= periodEnd) {
+          if (date >= statementPeriodStart && date <= periodEnd) {
             historicalEntries.push({
               date,
               bank,
-              credit: dailyCredit(balanceBeforeInterest * dailyRate)
+              credit: balanceBeforeInterest * dailyRate
             });
           }
           balance = Math.max(0, balanceBeforeInterest - contribution);
@@ -507,11 +499,11 @@ export default function App() {
             balance += bankContribution;
           }
           const date = addDays(now, day);
-          if (date >= selectedStart && date <= periodEnd) {
+          if (date >= statementPeriodStart && date <= periodEnd) {
             entries.push({
               date,
               bank,
-              credit: dailyCredit(balance * dailyRate)
+              credit: balance * dailyRate
             });
           }
           balance += balance * dailyRate;
