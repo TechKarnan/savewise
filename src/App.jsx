@@ -321,7 +321,7 @@ export default function App() {
       const periodEnd = isFutureMonth && requestedEnd > planEnd
         ? planEnd
         : requestedEnd;
-      const earliestMonth = new Date(now.getFullYear(), now.getMonth() - 6, 1, 12);
+      const earliestMonth = new Date(now.getFullYear(), now.getMonth() - 12, 1, 12);
       const empty = isFutureMonth && selectedStart > planEnd;
 
       monthTitle.textContent = selectedStart.toLocaleDateString('en-IN', {
@@ -338,8 +338,11 @@ export default function App() {
         : isFutureMonth
           ? 'Forward projection'
           : 'Historical estimate';
-      $('statementPrev').disabled = statementOffset <= -6;
-      $('statementNext').disabled = statementOffset >= 6;
+      $('statementInterestLabel').textContent = isFutureMonth
+        ? 'Projected interest for this period'
+        : 'Estimated interest growth this period';
+      $('statementPrev').disabled = statementOffset <= -12;
+      $('statementNext').disabled = statementOffset >= 12;
 
       const preciseFmt = new Intl.NumberFormat('en-IN', {
         style: 'currency',
@@ -360,6 +363,15 @@ export default function App() {
           Number($('investment-' + bank.id)?.value) || 0
         )
       }));
+      const totalBankBalance = bankBalances.reduce(
+        (total, { balance }) => total + balance,
+        0
+      );
+      const recurringContribution = Math.max(
+        0,
+        Number($('contribution').value) || 0
+      );
+      const contributionFrequency = $('frequency').value;
       const renderBankTotals = totals => {
         const container = $('statementBankTotals');
         const activeBanks = bankBalances.filter(({ balance }) => balance > 0);
@@ -380,9 +392,12 @@ export default function App() {
 
           const label = document.createElement('span');
           label.textContent = bank.label;
+          const interestLabel = document.createElement('small');
+          interestLabel.className = 'statement-bank-interest-label';
+          interestLabel.textContent = 'Estimated interest this month';
           const amount = document.createElement('strong');
           amount.textContent = preciseFmt.format(totals.get(bank.id) || 0);
-          card.append(label, amount);
+          card.append(label, interestLabel, amount);
           fragment.appendChild(card);
         });
         container.appendChild(fragment);
@@ -392,6 +407,7 @@ export default function App() {
 
       if (empty) {
         renderBankTotals(new Map());
+        $('statementPrincipalAtMonthStart').textContent = preciseFmt.format(0);
         const emptyMessage = document.createElement('tr');
         emptyMessage.className = 'statement-empty-row';
         const messageCell = document.createElement('td');
@@ -400,7 +416,7 @@ export default function App() {
         messageCell.textContent = 'This month is beyond the duration in your savings plan.';
         emptyMessage.appendChild(messageCell);
         rowsContainer.appendChild(emptyMessage);
-        $('statementInterest').textContent = fmt(0);
+        $('statementInterest').textContent = preciseFmt.format(0);
         return;
       }
 
@@ -409,25 +425,65 @@ export default function App() {
         0,
         Math.round((now.getTime() - earliestMonth.getTime()) / 86_400_000)
       );
+      const principalTotals = new Map(
+        bankBalances.map(({ bank }) => [bank.id, 0])
+      );
 
       bankBalances.forEach(({ bank, balance: currentBalance }) => {
         if (currentBalance <= 0) return;
 
+        const bankContribution = totalBankBalance > 0
+          ? recurringContribution * currentBalance / totalBankBalance
+          : 0;
+        const principalAtMonthStart = currentBalance;
+        const monthStartOffset = Math.round(
+          (selectedStart.getTime() - now.getTime()) / 86_400_000
+        );
+        if (monthStartOffset < 0) {
+          for (let day = monthStartOffset + 1; day < 0; day++) {
+            if (isDeposit(day, contributionFrequency, now, now)) {
+              principalTotals.set(
+                bank.id,
+                (principalTotals.get(bank.id) || 0) + bankContribution
+              );
+            }
+          }
+          principalTotals.set(
+            bank.id,
+            Math.max(0, currentBalance - (principalTotals.get(bank.id) || 0))
+          );
+        } else if (monthStartOffset > 0) {
+          let projectedPrincipal = currentBalance;
+          for (let day = 1; day < monthStartOffset; day++) {
+            if (isDeposit(day, contributionFrequency, now, now)) {
+              projectedPrincipal += bankContribution;
+            }
+          }
+          principalTotals.set(bank.id, projectedPrincipal);
+        } else {
+          principalTotals.set(bank.id, principalAtMonthStart);
+        }
+
         let balance = currentBalance;
         const historicalEntries = [];
         for (let day = 1; day <= historicalDays; day++) {
-          const openingBalance = dailyRate > 0
+          const balanceBeforeInterest = dailyRate > 0
             ? balance / (1 + dailyRate)
             : balance;
           const date = addDays(now, -day);
+          const contribution = totalBankBalance > 0 &&
+            isDeposit(-day, contributionFrequency, now, now)
+            ? bankContribution
+            : 0;
+
           if (date >= selectedStart && date <= periodEnd) {
             historicalEntries.push({
               date,
               bank,
-              credit: dailyCredit(openingBalance * dailyRate)
+              credit: dailyCredit(balanceBeforeInterest * dailyRate)
             });
           }
-          balance = openingBalance;
+          balance = Math.max(0, balanceBeforeInterest - contribution);
         }
         entries.push(...historicalEntries);
 
@@ -437,6 +493,13 @@ export default function App() {
           Math.round((periodEnd.getTime() - now.getTime()) / 86_400_000)
         );
         for (let day = 0; day <= currentAndFutureDays; day++) {
+          if (
+            day > 0 &&
+            totalBankBalance > 0 &&
+            isDeposit(day, contributionFrequency, now, now)
+          ) {
+            balance += bankContribution;
+          }
           const date = addDays(now, day);
           if (date >= selectedStart && date <= periodEnd) {
             entries.push({
@@ -467,6 +530,10 @@ export default function App() {
         );
       });
       renderBankTotals(bankTotals);
+      const totalPrincipalAtMonthStart = Array.from(principalTotals.values())
+        .reduce((total, principal) => total + principal, 0);
+      $('statementPrincipalAtMonthStart').textContent =
+        preciseFmt.format(totalPrincipalAtMonthStart);
 
       if (!selectedEntries.length) {
         const emptyMessage = document.createElement('tr');
@@ -1445,12 +1512,12 @@ export default function App() {
     window.addEventListener('popstate', syncPageFromUrl);
 
     $('statementPrev').addEventListener('click', () => {
-      statementOffset = Math.max(-6, statementOffset - 1);
+      statementOffset = Math.max(-12, statementOffset - 1);
       updateStatement();
     });
 
     $('statementNext').addEventListener('click', () => {
-      statementOffset = Math.min(6, statementOffset + 1);
+      statementOffset = Math.min(12, statementOffset + 1);
       updateStatement();
     });
 
@@ -2272,18 +2339,22 @@ export default function App() {
                 <span>Statement period</span>
                 <strong id="statementMonth"></strong>
               </div>
+              <div className="statement-period-principal">
+                <span>Combined bank principal at month start</span>
+                <strong id="statementPrincipalAtMonthStart">₹0.00</strong>
+              </div>
               <span className="statement-period-type" id="statementPeriodType"></span>
             </div>
 
             <div className="statement-credit-summary">
-              <span><i className="statement-growth-dot" aria-hidden="true"></i>Estimated interest growth this period</span>
+              <span><i className="statement-growth-dot" aria-hidden="true"></i><span id="statementInterestLabel">Estimated interest growth this period</span></span>
               <strong id="statementInterest">₹0.00</strong>
             </div>
 
             <section className="statement-bank-summary" aria-labelledby="statementBankSummaryTitle">
               <div className="statement-bank-summary-heading">
                 <h2 id="statementBankSummaryTitle">Monthly interest by bank</h2>
-                <span>Cumulative for this period</span>
+                <span>Cumulative interest for this month</span>
               </div>
               <div className="statement-bank-totals" id="statementBankTotals"></div>
             </section>

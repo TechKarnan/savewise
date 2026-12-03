@@ -180,11 +180,14 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-month-navigation button:hover:not(:disabled) { border-color: #9dc9ac; background: #f4faf5; }
 .statement-month-navigation button:disabled { color: #aab6ae; background: #f6f8f6; cursor: not-allowed; }
 .statement-month-navigation button:focus-visible { outline: 2px solid #16875f; outline-offset: 2px; }
-.statement-period-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 28px; background: #f8faf8; border-bottom: 1px solid #e7ede8; }
+.statement-period-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 15px 28px; background: #f8faf8; border-bottom: 1px solid #e7ede8; }
 .statement-period-bar > div { display: grid; gap: 2px; }
+.statement-period-principal { justify-self: center; text-align: center; }
+.statement-period-principal strong { color: #087953; font-variant-numeric: tabular-nums; }
 .statement-period-bar > div span, .statement-credit-summary > span { color: #7a8980; font-size: 9px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; }
 .statement-period-bar strong { color: #31473d; font-size: 14px; }
 .statement-period-type { display: inline-flex; padding: 4px 9px; border: 1px solid #dcece0; border-radius: 20px; background: #edf7f0; color: #26734f; font-size: 9px; font-weight: 800; }
+.statement-period-bar > .statement-period-type { justify-self: end; }
 .statement-credit-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 28px; }
 .statement-credit-summary strong { display: inline-flex; align-items: center; gap: 7px; color: #087953; font-size: 21px; font-weight: 850; letter-spacing: -.3px; }
 .statement-growth-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #43b77e; box-shadow: 0 0 0 4px #e6f5eb; vertical-align: 1px; }
@@ -193,13 +196,14 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-bank-summary-heading h2 { margin: 0; color: #31473d; font-size: 12px; }
 .statement-bank-summary-heading > span { color: #87938b; font-size: 9px; }
 .statement-bank-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.statement-bank-total { display: grid; gap: 5px; min-width: 0; padding: 10px 11px; border: 1px solid #e6ece7; border-left: 3px solid #16875f; border-radius: 7px; background: #fff; }
+.statement-bank-total { display: grid; gap: 4px; min-width: 0; padding: 10px 11px; border: 1px solid #e6ece7; border-left: 3px solid #16875f; border-radius: 7px; background: #fff; }
 .statement-bank-total-axis { border-left-color: #941b46; }
 .statement-bank-total-canara { border-left-color: #064e79; }
 .statement-bank-total-idfc { border-left-color: #9d1d27; }
 .statement-bank-total-kotak { border-left-color: #d1842f; }
 .statement-bank-total-ujjivan { border-left-color: #18866f; }
 .statement-bank-total span { overflow: hidden; color: #68796e; font-size: 9px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.statement-bank-total .statement-bank-interest-label { color: #5e7466; font-weight: 750; }
 .statement-bank-total strong { color: #087953; font-size: 15px; font-variant-numeric: tabular-nums; }
 .statement-bank-totals-empty { margin: 0; color: #849087; font-size: 10px; }
 .statement-disclaimer { margin: 0 28px 16px; padding: 9px 11px; border-left: 3px solid #a9cdb4; border-radius: 0 6px 6px 0; background: #f5f9f5; color: #728078; font-size: 10px; line-height: 1.5; }
@@ -459,6 +463,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-page-header { padding-right: 14px; padding-left: 14px; }
   .branch-statement-heading { padding-right: 20px; padding-left: 20px; }
   .statement-period-bar, .statement-credit-summary { padding-right: 20px; padding-left: 20px; }
+  .statement-period-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
   .statement-bank-summary { margin-right: 20px; margin-left: 20px; }
   .statement-disclaimer { margin-right: 20px; margin-left: 20px; }
   .branch-statement-table th { padding-right: 18px; padding-left: 18px; }
@@ -496,6 +501,10 @@ canvas { display: block; width: 100%; height: 100%; }
   .branch-statement-heading h1 { font-size: clamp(19px, 5vw, 24px); }
   .branch-statement-heading p { max-width: 260px; font-size: 10px; }
   .statement-period-bar { padding: 12px 14px; }
+  .statement-period-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "period type" "principal principal"; gap: 9px; }
+  .statement-period-bar > div:first-child { grid-area: period; }
+  .statement-period-bar .statement-period-principal { grid-area: principal; justify-self: stretch; padding-top: 8px; border-top: 1px solid #e4ece5; text-align: center; }
+  .statement-period-bar > .statement-period-type { grid-area: type; justify-self: end; }
   .statement-credit-summary { padding: 13px 14px; }
   .statement-bank-summary { margin: 0 14px 13px; padding: 11px; }
   .statement-bank-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -576,6 +585,9 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-month-navigation { gap: 4px; }
   .statement-month-navigation button { width: 32px; height: 32px; }
   .statement-period-bar { padding: 10px 11px; }
+  .statement-period-bar { gap: 7px; }
+  .statement-period-principal { font-size: 8px; }
+  .statement-period-principal strong { font-size: 13px; }
   .statement-credit-summary { align-items: flex-start; flex-direction: column; gap: 4px; padding: 11px; }
   .statement-credit-summary strong { font-size: 19px; }
   .statement-bank-summary { margin: 0 11px 11px; padding: 9px; }
