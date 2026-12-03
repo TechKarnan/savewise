@@ -180,6 +180,7 @@ export default function App() {
     let model = null;
     let dirty = false;
     let calendarDateKey = '';
+    let statementOffset = 0;
 
     const inputs = [
       'initial',
@@ -203,36 +204,39 @@ export default function App() {
       return x;
     }
 
-    function isDeposit(day, freq, start) {
-      if (day === 0) return true;
-
+    function isDeposit(day, freq, start, scheduleStart = start) {
       let d = addDays(start, day);
+      let anchor = new Date(scheduleStart);
+      anchor.setHours(12, 0, 0, 0);
+      const offset = Math.round((d.getTime() - anchor.getTime()) / 86_400_000);
+
+      if (offset === 0) return true;
 
       if (freq === 'daily') return true;
-      if (freq === 'weekly') return day % 7 === 0;
+      if (freq === 'weekly') return offset % 7 === 0;
 
       if (freq === 'monthly') {
         return (
-          d.getDate() === start.getDate() ||
+          d.getDate() === anchor.getDate() ||
           (
             d.getDate() ===
               new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() &&
-            start.getDate() > d.getDate()
+            anchor.getDate() > d.getDate()
           )
         );
       }
 
       if (freq === 'yearly') {
         return (
-          d.getMonth() === start.getMonth() &&
-          d.getDate() === start.getDate()
+          d.getMonth() === anchor.getMonth() &&
+          d.getDate() === anchor.getDate()
         );
       }
 
       return false;
     }
 
-    function simulate(days, startDate = new Date()) {
+    function simulate(days, startDate = new Date(), scheduleStartDate = startDate) {
       let initial = Math.max(0, +$('initial').value || 0);
       let c = Math.max(0, +$('contribution').value || 0);
       let freq = $('frequency').value;
@@ -243,6 +247,8 @@ export default function App() {
 
       let start = new Date(startDate);
       start.setHours(12, 0, 0, 0);
+      let scheduleStart = new Date(scheduleStartDate);
+      scheduleStart.setHours(12, 0, 0, 0);
 
       let bal = initial;
       let principal = initial;
@@ -252,7 +258,10 @@ export default function App() {
       let daily = [];
 
       for (let day = 0; day <= days; day++) {
-        if (day > 0 && isDeposit(day, freq, start)) {
+        const contribution = day > 0 && isDeposit(day, freq, start, scheduleStart)
+          ? c
+          : 0;
+        if (contribution > 0) {
           bal += c;
           principal += c;
         }
@@ -270,7 +279,8 @@ export default function App() {
           balance: bal,
           principal,
           interest,
-          earned
+          earned,
+          contribution
         };
 
         daily.push(row);
@@ -283,6 +293,202 @@ export default function App() {
         interest,
         start
       };
+    }
+
+    function updateStatement() {
+      const monthTitle = $('statementMonth');
+      const rowsContainer = $('statementRows');
+      const now = new Date();
+      now.setHours(12, 0, 0, 0);
+
+      const selectedStart = new Date(
+        now.getFullYear(),
+        now.getMonth() + statementOffset,
+        1,
+        12
+      );
+      const selectedMonthEnd = new Date(
+        selectedStart.getFullYear(),
+        selectedStart.getMonth() + 1,
+        0,
+        12
+      );
+      const isCurrentMonth = statementOffset === 0;
+      const isFutureMonth = statementOffset > 0;
+      const requestedEnd = isCurrentMonth ? now : selectedMonthEnd;
+      const years = Math.max(0.1, Math.min(50, Number($('years').value) || 5));
+      const planEnd = addDays(now, Math.round(years * 365));
+      const periodEnd = isFutureMonth && requestedEnd > planEnd
+        ? planEnd
+        : requestedEnd;
+      const earliestMonth = new Date(now.getFullYear(), now.getMonth() - 6, 1, 12);
+      const empty = isFutureMonth && selectedStart > planEnd;
+
+      monthTitle.textContent = selectedStart.toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric'
+      });
+      $('statementPeriodType').textContent = isCurrentMonth
+        ? 'Current month'
+        : isFutureMonth
+          ? 'Projection'
+          : 'Historical estimate';
+      $('statementPeriodTypeFoot').textContent = isCurrentMonth
+        ? 'Month to date'
+        : isFutureMonth
+          ? 'Forward projection'
+          : 'Historical estimate';
+      $('statementPrev').disabled = statementOffset <= -6;
+      $('statementNext').disabled = statementOffset >= 6;
+
+      rowsContainer.replaceChildren();
+
+      if (empty) {
+        const emptyMessage = document.createElement('tr');
+        const messageCell = document.createElement('td');
+        messageCell.className = 'statement-empty';
+        messageCell.colSpan = 3;
+        messageCell.textContent = 'This month is beyond the duration in your savings plan.';
+        emptyMessage.appendChild(messageCell);
+        rowsContainer.appendChild(emptyMessage);
+        $('statementInterest').textContent = fmt(0);
+        return;
+      }
+
+      const preciseFmt = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const dailyRate = Math.pow(
+        1 + Math.max(0, Math.min(100, Number($('rate').value) || 0)) / 100,
+        1 / 365
+      ) - 1;
+      const dailyCredit = amount =>
+        Math.round((amount + Number.EPSILON) * 100) / 100;
+      const bankBalances = banks.map(bank => ({
+        bank,
+        balance: Math.max(
+          0,
+          Number($('investment-' + bank.id)?.value) || 0
+        )
+      }));
+      const entries = [];
+      const historicalDays = Math.max(
+        0,
+        Math.round((now.getTime() - earliestMonth.getTime()) / 86_400_000)
+      );
+
+      bankBalances.forEach(({ bank, balance: currentBalance }) => {
+        if (currentBalance <= 0) return;
+
+        let balance = currentBalance;
+        const historicalEntries = [];
+        for (let day = 1; day <= historicalDays; day++) {
+          const openingBalance = dailyRate > 0
+            ? balance / (1 + dailyRate)
+            : balance;
+          const date = addDays(now, -day);
+          if (date >= selectedStart && date <= periodEnd) {
+            historicalEntries.push({
+              date,
+              bank,
+              credit: dailyCredit(openingBalance * dailyRate)
+            });
+          }
+          balance = openingBalance;
+        }
+        entries.push(...historicalEntries);
+
+        balance = currentBalance;
+        const currentAndFutureDays = Math.max(
+          0,
+          Math.round((periodEnd.getTime() - now.getTime()) / 86_400_000)
+        );
+        for (let day = 0; day <= currentAndFutureDays; day++) {
+          const date = addDays(now, day);
+          if (date >= selectedStart && date <= periodEnd) {
+            entries.push({
+              date,
+              bank,
+              credit: dailyCredit(balance * dailyRate)
+            });
+          }
+          balance += balance * dailyRate;
+        }
+      });
+
+      const selectedEntries = entries
+        .filter(entry => entry.credit > 0)
+        .sort((a, b) => b.date - a.date || a.bank.label.localeCompare(b.bank.label));
+      const totalInterest = selectedEntries.reduce(
+        (total, entry) => total + entry.credit,
+        0
+      );
+      $('statementInterest').textContent = preciseFmt.format(totalInterest);
+
+      if (!selectedEntries.length) {
+        const emptyMessage = document.createElement('tr');
+        const messageCell = document.createElement('td');
+        messageCell.className = 'statement-empty';
+        messageCell.colSpan = 3;
+        messageCell.textContent = 'No interest credits to show for this period. Add a bank balance and annual interest rate to see estimates.';
+        emptyMessage.appendChild(messageCell);
+        rowsContainer.appendChild(emptyMessage);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      selectedEntries.forEach(entry => {
+        const row = document.createElement('tr');
+
+        const dateCell = document.createElement('td');
+        const dateLabel = document.createElement('time');
+        dateLabel.className = 'statement-row-date';
+        dateLabel.dateTime = [
+          entry.date.getFullYear(),
+          String(entry.date.getMonth() + 1).padStart(2, '0'),
+          String(entry.date.getDate()).padStart(2, '0')
+        ].join('-');
+        dateLabel.textContent = entry.date.toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+        dateCell.appendChild(dateLabel);
+
+        const particulars = document.createElement('td');
+        const bankInfo = document.createElement('div');
+        particulars.className = 'statement-particulars';
+        bankInfo.className = 'statement-bank-info';
+        const bankName = document.createElement('strong');
+        bankName.textContent = entry.bank.label + ' · INTEREST CREDIT';
+        const transactionType = document.createElement('small');
+        transactionType.textContent = 'Savings account · estimated daily interest';
+        const bankCopy = document.createElement('span');
+        bankCopy.className = 'statement-bank-copy';
+        bankCopy.append(bankName, transactionType);
+        bankInfo.appendChild(bankCopy);
+        particulars.appendChild(bankInfo);
+
+        const credit = document.createElement('strong');
+        const creditCell = document.createElement('td');
+        credit.className = 'statement-credit';
+        credit.textContent = '+' + preciseFmt.format(entry.credit);
+        const creditArrow = document.createElement('span');
+        creditArrow.className = 'statement-credit-arrow';
+        creditArrow.setAttribute('aria-hidden', 'true');
+        creditArrow.textContent = '↙';
+        const creditAmount = document.createElement('span');
+        creditAmount.className = 'statement-credit-amount';
+        creditAmount.append(creditArrow, credit);
+        creditCell.appendChild(creditAmount);
+
+        row.append(dateCell, particulars, creditCell);
+        fragment.appendChild(row);
+      });
+      rowsContainer.appendChild(fragment);
     }
 
     function periodGroups(daily, kind) {
@@ -1099,6 +1305,8 @@ export default function App() {
         $('goalDateNote').textContent =
           'Try increasing your contribution or duration.';
       }
+
+      updateStatement();
     }
 
     inputs.forEach(id =>
@@ -1156,11 +1364,51 @@ export default function App() {
         }
 
         render();
+        syncPageFromUrl();
 
         $('calculationStatus').textContent =
           'Calculated using all current inputs.';
       }
     );
+
+    function syncPageFromUrl() {
+      const showingStatement =
+        new URLSearchParams(window.location.search).get('view') === 'statement';
+      $('dashboardPage').hidden = showingStatement;
+      $('bankStatementPage').hidden = !showingStatement;
+      document.title = showingStatement
+        ? 'Estimated Interest Statement — Savewise'
+        : 'Savewise — Savings Growth Tracker';
+      if (showingStatement) updateStatement();
+    }
+
+    document.querySelectorAll('[data-page-link]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        const view = link.dataset.pageLink;
+        const url = new URL(window.location.href);
+        if (view === 'statement') {
+          url.searchParams.set('view', 'statement');
+        } else {
+          url.searchParams.delete('view');
+        }
+        window.history.pushState({}, '', url);
+        syncPageFromUrl();
+        window.scrollTo(0, 0);
+      });
+    });
+
+    window.addEventListener('popstate', syncPageFromUrl);
+
+    $('statementPrev').addEventListener('click', () => {
+      statementOffset = Math.max(-6, statementOffset - 1);
+      updateStatement();
+    });
+
+    $('statementNext').addEventListener('click', () => {
+      statementOffset = Math.min(6, statementOffset + 1);
+      updateStatement();
+    });
 
     document
       .querySelectorAll(
@@ -1229,6 +1477,7 @@ export default function App() {
                 'Calculated using all current inputs.';
             } else {
               render();
+              syncPageFromUrl();
             }
           }
         )
@@ -1248,6 +1497,7 @@ export default function App() {
     );
 
     render();
+    syncPageFromUrl();
 
     $('calculationStatus').textContent =
       'Showing default results. Change any input and press Calculate savings to recalculate.';
@@ -1263,16 +1513,24 @@ export default function App() {
       if (currentCalendarDate !== calendarDateKey && !dirty) render();
     }, 1_000);
 
-    return () => window.clearInterval(interestProgressTimer);
+    return () => {
+      window.clearInterval(interestProgressTimer);
+      window.removeEventListener('popstate', syncPageFromUrl);
+    };
   }, []);
 
   return (
     <>
+      <div id="dashboardPage">
       <header>
         <div className="top">
           <div className="brand">
             ✦ save<span>wise</span>
           </div>
+
+          <a className="top-statement-link" href="?view=statement" data-page-link="statement">
+            Bank interest statement <span aria-hidden="true">↗</span>
+          </a>
 
           <div className="tag">
             YOUR MONEY, GROWING
@@ -1601,35 +1859,15 @@ export default function App() {
                   </h2>
 
                   <p>
-                    Choose Daily, Weekly,
-                    Monthly or Yearly to view
-                    interest across your full
-                    selected duration.
+                    Track estimated interest growth through your savings plan.
                   </p>
                 </div>
 
-                <div
-                  className="seg"
-                  id="intervals"
-                >
-                  <button data-v="daily">
-                    Daily
-                  </button>
-
-                  <button data-v="weekly">
-                    Weekly
-                  </button>
-
-                  <button
-                    data-v="monthly"
-                    className="active"
-                  >
-                    Monthly
-                  </button>
-
-                  <button data-v="yearly">
-                    Yearly
-                  </button>
+                <div className="seg" id="intervals" aria-label="Chart interval">
+                  <button type="button" data-v="daily">Daily</button>
+                  <button type="button" data-v="weekly">Weekly</button>
+                  <button type="button" data-v="monthly" className="active">Monthly</button>
+                  <button type="button" data-v="yearly">Yearly</button>
                 </div>
 
               </div>
@@ -1640,6 +1878,15 @@ export default function App() {
                   aria-label="Interest earned per interval bar chart"
                 ></canvas>
               </div>
+
+              <a className="statement-card-link" href="?view=statement" data-page-link="statement">
+                <span className="statement-link-icon" aria-hidden="true">₹</span>
+                <span>
+                  <strong>View bank interest statement</strong>
+                  <small>Daily estimated interest credits by bank</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
 
             </div>
 
@@ -1946,6 +2193,73 @@ export default function App() {
           deposit timing may differ.
         </div>
       </main>
+      </div>
+
+      <section id="bankStatementPage" className="statement-page" hidden>
+        <header className="statement-page-header">
+          <div className="statement-page-top">
+            <a className="statement-brand" href="?" data-page-link="dashboard">
+              ✦ save<span>wise</span>
+            </a>
+            <span className="statement-page-tag">ESTIMATED INTEREST STATEMENT</span>
+          </div>
+        </header>
+
+        <main className="statement-main">
+          <a className="statement-back-link" href="?" data-page-link="dashboard">
+            <span aria-hidden="true">←</span> Back to savings dashboard
+          </a>
+
+          <section className="branch-statement" aria-labelledby="statementTitle">
+            <div className="branch-statement-heading">
+              <div>
+                <span className="statement-kicker">SAVEWISE · SAVINGS SUMMARY</span>
+                <h1 id="statementTitle">Interest credit statement</h1>
+                <p>Small daily gains, steadily building your future.</p>
+              </div>
+              <div className="statement-month-navigation">
+                <button type="button" id="statementPrev" aria-label="View previous month">‹</button>
+                <button type="button" id="statementNext" aria-label="View next month">›</button>
+              </div>
+            </div>
+
+            <div className="statement-period-bar">
+              <div>
+                <span>Statement period</span>
+                <strong id="statementMonth"></strong>
+              </div>
+              <span className="statement-period-type" id="statementPeriodType"></span>
+            </div>
+
+            <div className="statement-credit-summary">
+              <span><i className="statement-growth-dot" aria-hidden="true"></i>Estimated interest growth this period</span>
+              <strong id="statementInterest">₹0.00</strong>
+            </div>
+
+            <p className="statement-disclaimer">
+              Estimates use the bank balances and annual interest rate entered on your dashboard. Past dates are reconstructed estimates and future dates are projections—not actual bank transactions. Actual rates, compounding and credit dates vary by bank.
+            </p>
+
+            <div className="statement-table-wrap">
+              <table className="branch-statement-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Value date</th>
+                    <th scope="col">Transaction particulars</th>
+                    <th scope="col" className="statement-credit-heading">Credit (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="statementRows"></tbody>
+              </table>
+            </div>
+
+            <div className="statement-page-foot">
+              <span>Showing interest-credit estimates only</span>
+              <span id="statementPeriodTypeFoot">Month to date</span>
+            </div>
+          </section>
+        </main>
+      </section>
     </>
   );
 }
