@@ -341,21 +341,6 @@ export default function App() {
       $('statementPrev').disabled = statementOffset <= -6;
       $('statementNext').disabled = statementOffset >= 6;
 
-      rowsContainer.replaceChildren();
-
-      if (empty) {
-        const emptyMessage = document.createElement('tr');
-        emptyMessage.className = 'statement-empty-row';
-        const messageCell = document.createElement('td');
-        messageCell.className = 'statement-empty';
-        messageCell.colSpan = 3;
-        messageCell.textContent = 'This month is beyond the duration in your savings plan.';
-        emptyMessage.appendChild(messageCell);
-        rowsContainer.appendChild(emptyMessage);
-        $('statementInterest').textContent = fmt(0);
-        return;
-      }
-
       const preciseFmt = new Intl.NumberFormat('en-IN', {
         style: 'currency',
         currency: 'INR',
@@ -375,6 +360,50 @@ export default function App() {
           Number($('investment-' + bank.id)?.value) || 0
         )
       }));
+      const renderBankTotals = totals => {
+        const container = $('statementBankTotals');
+        const activeBanks = bankBalances.filter(({ balance }) => balance > 0);
+        container.replaceChildren();
+
+        if (!activeBanks.length) {
+          const emptySummary = document.createElement('p');
+          emptySummary.className = 'statement-bank-totals-empty';
+          emptySummary.textContent = 'Add bank balances on your dashboard to see monthly interest by bank.';
+          container.appendChild(emptySummary);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        activeBanks.forEach(({ bank }) => {
+          const card = document.createElement('div');
+          card.className = 'statement-bank-total statement-bank-total-' + bank.id;
+
+          const label = document.createElement('span');
+          label.textContent = bank.label;
+          const amount = document.createElement('strong');
+          amount.textContent = preciseFmt.format(totals.get(bank.id) || 0);
+          card.append(label, amount);
+          fragment.appendChild(card);
+        });
+        container.appendChild(fragment);
+      };
+
+      rowsContainer.replaceChildren();
+
+      if (empty) {
+        renderBankTotals(new Map());
+        const emptyMessage = document.createElement('tr');
+        emptyMessage.className = 'statement-empty-row';
+        const messageCell = document.createElement('td');
+        messageCell.className = 'statement-empty';
+        messageCell.colSpan = 3;
+        messageCell.textContent = 'This month is beyond the duration in your savings plan.';
+        emptyMessage.appendChild(messageCell);
+        rowsContainer.appendChild(emptyMessage);
+        $('statementInterest').textContent = fmt(0);
+        return;
+      }
+
       const entries = [];
       const historicalDays = Math.max(
         0,
@@ -428,6 +457,16 @@ export default function App() {
         0
       );
       $('statementInterest').textContent = preciseFmt.format(totalInterest);
+      const bankTotals = new Map(
+        bankBalances.map(({ bank }) => [bank.id, 0])
+      );
+      selectedEntries.forEach(entry => {
+        bankTotals.set(
+          entry.bank.id,
+          (bankTotals.get(entry.bank.id) || 0) + entry.credit
+        );
+      });
+      renderBankTotals(bankTotals);
 
       if (!selectedEntries.length) {
         const emptyMessage = document.createElement('tr');
@@ -2240,6 +2279,14 @@ export default function App() {
               <span><i className="statement-growth-dot" aria-hidden="true"></i>Estimated interest growth this period</span>
               <strong id="statementInterest">₹0.00</strong>
             </div>
+
+            <section className="statement-bank-summary" aria-labelledby="statementBankSummaryTitle">
+              <div className="statement-bank-summary-heading">
+                <h2 id="statementBankSummaryTitle">Monthly interest by bank</h2>
+                <span>Cumulative for this period</span>
+              </div>
+              <div className="statement-bank-totals" id="statementBankTotals"></div>
+            </section>
 
             <p className="statement-disclaimer">
               Estimates use the bank balances and annual interest rate entered on your dashboard. Past dates are reconstructed estimates and future dates are projections—not actual bank transactions. Actual rates, compounding and credit dates vary by bank.
