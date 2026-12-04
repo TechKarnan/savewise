@@ -308,7 +308,7 @@ export default function App() {
       );
       const isCurrentMonth = statementOffset === 0;
       const isFutureMonth = statementOffset > 0;
-      const requestedEnd = isCurrentMonth ? now : selectedMonthEnd;
+      const requestedEnd = selectedMonthEnd;
       const years = Math.max(0.1, Math.min(50, Number($('years').value) || 5));
       const planEnd = addDays(now, Math.round(years * 365));
       const periodEnd = requestedEnd > planEnd
@@ -328,7 +328,7 @@ export default function App() {
           ? 'Projection'
           : 'Historical estimate';
       $('statementPeriodTypeFoot').textContent = isCurrentMonth
-        ? 'Month to date'
+        ? 'Full month estimate · future dates projected'
         : isFutureMonth
           ? 'Forward projection'
           : 'Historical estimate';
