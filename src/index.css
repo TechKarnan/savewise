@@ -164,73 +164,84 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-page[hidden], .share-market-page[hidden], #dashboardPage[hidden] { display: none; }
 .statement-page { min-height: 100vh; background: #f3f6f1; }
 .share-market-page { min-height: 100vh; background: #f3f6f1; }
-.share-market-main { max-width: 1080px; margin: 0 auto; padding: 24px 18px 48px; }
-.share-market-panel { overflow: hidden; border: 1px solid #e0e7e1; border-radius: 15px; background: #fff; box-shadow: var(--shadow); }
-.share-market-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 24px 28px 18px; border-bottom: 1px solid #e8eee9; }
-.share-market-kicker { color: #438565; font-size: 9px; font-weight: 900; letter-spacing: 1px; }
-.share-market-heading h1 { margin: 4px 0 2px; color: #19382c; font-size: clamp(22px, 3vw, 29px); letter-spacing: -.7px; }
-.share-market-heading p { margin: 0; color: #74847b; font-size: 11px; }
-.share-rate-field { display: grid; flex: 0 0 145px; gap: 5px; color: #586e60; font-size: 9px; font-weight: 800; }
-.share-rate-input, .share-amount-input { display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 9px; border: 1px solid #dfe8e1; border-radius: 8px; background: #fff; color: #708078; }
-.share-rate-input input, .share-amount-input input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #243f32; font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; }
-.share-rate-input:focus-within, .share-amount-input:focus-within { border-color: #54a681; box-shadow: 0 0 0 3px rgba(54, 150, 105, .11); }
-.share-rate-input b, .share-amount-input b { color: #75867b; font-size: 10px; }
-.share-market-note { margin: 14px 28px 0; padding: 9px 11px; border-left: 3px solid #dfbd72; border-radius: 0 6px 6px 0; background: #fffaf0; color: #78653b; font-size: 10px; }
-.share-month-headings, .share-input-row { display: grid; grid-template-columns: minmax(250px, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
-.share-month-headings { padding: 13px 28px 7px; color: #77877d; font-size: 9px; font-weight: 850; }
+.share-market-main { max-width: 1160px; margin: 0 auto; padding: 30px 22px 56px; }
+.share-market-panel { overflow: hidden; border: 1px solid #dce8df; border-radius: 20px; background: #fff; box-shadow: 0 18px 48px rgba(28, 73, 48, .09); }
+.share-market-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 34px 36px 26px; border-bottom: 1px solid #e8eee9; background: radial-gradient(ellipse at 92% 10%, rgba(196, 237, 210, .55), transparent 38%), linear-gradient(120deg, #fff 25%, #f6fbf7); }
+.share-market-kicker { color: #218255; font-size: 11px; font-weight: 900; letter-spacing: 1.2px; }
+.share-market-heading h1 { margin: 7px 0 5px; color: #19382c; font-size: clamp(28px, 3.8vw, 38px); letter-spacing: -1.1px; }
+.share-market-heading p { margin: 0; color: #687b70; font-size: 15px; line-height: 1.55; }
+.share-amount-input { display: flex; align-items: center; gap: 8px; min-width: 0; height: 48px; padding: 0 13px; border: 1px solid #d8e5db; border-radius: 11px; background: #fff; color: #708078; }
+.share-amount-input input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #243f32; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
+.share-amount-input:focus-within { border-color: #54a681; box-shadow: 0 0 0 3px rgba(54, 150, 105, .11); }
+.share-amount-input b { color: #75867b; font-size: 14px; }
+.share-growth-summary { display: grid; grid-template-columns: minmax(230px, .85fr) minmax(0, 1.6fr); align-items: center; gap: 24px; margin: 24px 36px 0; padding: 20px 22px; border: 1px solid #d7ecdc; border-radius: 16px; background: linear-gradient(115deg, #eff9f1, #f8fcf8 58%, #e8f6ec); }
+.share-growth-message { display: flex; align-items: center; gap: 13px; }
+.share-growth-icon { display: grid; flex: 0 0 44px; height: 44px; place-items: center; border-radius: 14px; background: linear-gradient(145deg, #16875f, #0d6849); color: #fff; font-size: 26px; font-weight: 800; box-shadow: 0 6px 15px rgba(22, 135, 95, .19); }
+.share-growth-message strong { color: #22563b; font-size: 16px; }
+.share-growth-message p { margin: 4px 0 0; color: #718578; font-size: 12px; line-height: 1.5; }
+.share-growth-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.share-growth-metrics > div { display: grid; gap: 7px; min-width: 0; padding-left: 15px; border-left: 1px solid #d8e8dc; }
+.share-growth-metrics span { color: #708177; font-size: 11px; font-weight: 700; }
+.share-growth-metrics strong { overflow: hidden; color: #1c5238; font-size: clamp(16px, 1.8vw, 22px); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.share-growth-metrics .is-up strong { color: #108257; }
+.share-growth-metrics .is-down strong { color: #bd444b; }
+.share-growth-metrics .is-unchanged strong { color: #8a6500; }
+.share-month-headings, .share-input-row { display: grid; grid-template-columns: minmax(330px, 1.35fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 16px; }
+.share-month-headings { padding: 23px 36px 10px; color: #64766b; font-size: 12px; font-weight: 850; }
 .share-month-headings span:not(:first-child) { text-align: center; }
-.share-input-list { padding: 0 28px; }
-.share-input-row { min-height: 64px; padding: 9px 0; border-top: 1px solid #edf1ed; }
-.share-bank-identity { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; }
-.share-bank-identity .bank-logo-frame { width: 54px; height: 36px; flex: 0 0 54px; padding: 4px; overflow: hidden; border: 1px solid #e8eee9; border-radius: 7px; box-shadow: none; }
+.share-input-list { padding: 0 36px; }
+.share-input-row { min-height: 86px; padding: 13px 0; border-top: 1px solid #edf1ed; }
+.share-bank-identity { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; }
+.share-bank-identity .bank-logo-frame { width: 64px; height: 46px; flex: 0 0 64px; padding: 5px; overflow: hidden; border: 1px solid #e8eee9; border-radius: 10px; box-shadow: none; }
 .share-bank-identity .bank-logo-frame img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
 .share-bank-identity .bank-logo-frame-axis { background: #97144d; }
 .share-bank-identity .bank-logo-frame-canara { background: #004b7a; }
 .share-bank-identity .bank-logo-frame-ujjivan img { height: auto; transform: scale(2.5); transform-origin: left center; }
-.share-bank-identity > strong { overflow: hidden; color: #344b3e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.share-price-indicator { display: grid; justify-items: end; gap: 2px; min-width: 78px; padding: 5px 7px; border: 1px solid #e6eee8; border-radius: 7px; background: #f8fbf8; font-variant-numeric: tabular-nums; }
-.share-price-indicator > small { color: #829087; font-size: 7px; font-weight: 850; letter-spacing: .45px; }
-.share-price-indicator > span { display: inline-flex; align-items: center; gap: 4px; color: #108257; font-size: 9px; font-weight: 850; white-space: nowrap; }
-.share-price-indicator > span > b { font-size: 12px; line-height: 1; }
+.share-bank-identity > strong { overflow: hidden; color: #344b3e; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.share-price-indicator { display: grid; justify-items: end; gap: 4px; min-width: 126px; padding: 8px 11px; border: 1px solid #deebe1; border-radius: 11px; background: #f5faf6; font-variant-numeric: tabular-nums; }
+.share-price-indicator > small { color: #718579; font-size: 9px; font-weight: 850; letter-spacing: .55px; }
+.share-price-indicator > span { display: inline-flex; align-items: center; gap: 6px; color: #108257; font-size: 13px; font-weight: 850; white-space: nowrap; }
+.share-price-indicator > span > b { font-size: 17px; line-height: 1; }
 .share-price-indicator.is-down { border-color: #f1dfe0; background: #fff8f8; }
 .share-price-indicator.is-down > span { color: #bd444b; }
 .share-price-indicator.is-unchanged { border-color: #f0dfab; background: #fff9e6; }
 .share-price-indicator.is-unchanged > span { color: #8a6500; }
 .share-amount-field { display: block; min-width: 0; }
-.share-amount-input { height: 35px; }
+.share-rate-field { min-width: 0; }
+.share-amount-input { height: 48px; border-radius: 11px; }
 .share-mobile-label { display: none; }
-.share-results { margin: 18px 28px 16px; padding: 15px; border: 1px solid #e2ebe4; border-radius: 11px; background: #fafcfb; }
-.share-results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.share-results-heading h2 { margin: 0 0 2px; color: #31473d; font-size: 13px; }
-.share-results-heading p, .share-results-heading > span { margin: 0; color: #87938b; font-size: 9px; }
-.share-results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.share-result-card { min-width: 0; padding: 11px; border: 1px solid #e7ece8; border-radius: 8px; background: #fff; }
+.share-results { margin: 24px 36px 20px; padding: 21px; border: 1px solid #deebe1; border-radius: 16px; background: #f8fbf8; }
+.share-results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.share-results-heading h2 { margin: 0 0 4px; color: #31473d; font-size: 19px; }
+.share-results-heading p, .share-results-heading > span { margin: 0; color: #78877e; font-size: 12px; }
+.share-results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.share-result-card { min-width: 0; padding: 16px; border: 1px solid #e2ebe4; border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(31,65,49,.035); }
 .share-result-bank { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.share-result-bank > strong { color: #465b4d; font-size: 10px; }
-.share-result-bank > span { font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 850; text-align: right; }
+.share-result-bank > strong { color: #40594a; font-size: 14px; }
+.share-result-bank > span { font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 850; text-align: right; }
 .share-result-bank .is-up { color: #108257; }
 .share-result-bank .is-down { color: #bd444b; }
-.share-result-bank .share-no-change { padding: 3px 6px; border-radius: 999px; background: #fff3c4; color: #8a6500; font-size: 9px; }
-.bank-interest-chart { display: flex; height: 142px; margin-top: 7px; flex-direction: column; }
-.bank-interest-chart-legend { display: flex; min-height: 14px; align-items: center; justify-content: center; gap: 12px; color: #78877e; font-size: 8px; }
+.share-result-bank .share-no-change { padding: 5px 9px; border-radius: 999px; background: #fff3c4; color: #8a6500; font-size: 11px; }
+.bank-interest-chart { display: flex; height: 176px; margin-top: 12px; flex-direction: column; }
+.bank-interest-chart-legend { display: flex; min-height: 19px; align-items: center; justify-content: center; gap: 16px; color: #718177; font-size: 10px; }
 .bank-interest-chart-legend > span { display: inline-flex; align-items: center; gap: 4px; }
-.bank-interest-chart-legend i { width: 7px; height: 7px; border-radius: 2px; background: #a9cdb5; }
+.bank-interest-chart-legend i { width: 9px; height: 9px; border-radius: 3px; background: #a9cdb5; }
 .bank-interest-chart-legend i.interest { background: #16875f; }
 .bank-interest-bars { display: grid; flex: 1; grid-template-columns: 1fr 1fr; align-items: end; gap: 20px; min-height: 0; padding: 0 20px; border-bottom: 1px solid #e4ebe5; }
-.bank-interest-bar-column { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
+.bank-interest-bar-column { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; min-width: 0; }
 .bank-interest-values { display: flex; max-width: 100%; flex-direction: column; align-items: center; line-height: 1.2; }
-.bank-interest-values > strong, .bank-interest-values > small { overflow: hidden; max-width: 100%; font-size: 8px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.bank-interest-values > strong, .bank-interest-values > small { overflow: hidden; max-width: 100%; font-size: 10px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .bank-interest-values > strong { color: #65766b; }
 .bank-interest-values > small { color: #16875f; }
 .bank-interest-stack { display: flex; width: min(58px, 60%); min-height: 0; flex-direction: column-reverse; overflow: hidden; border-radius: 5px 5px 0 0; transition: height .2s ease; }
 .bank-interest-segment { position: relative; display: block; width: 100%; flex: 0 0 auto; }
 .bank-interest-segment.principal { background: #a9cdb5; }
-.bank-interest-segment.principal > b { position: absolute; top: 50%; left: 50%; max-width: 100%; overflow: hidden; color: #174b35; font-size: 7px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; transform: translate(-50%, -50%); white-space: nowrap; }
+.bank-interest-segment.principal > b { position: absolute; top: 50%; left: 50%; max-width: 100%; overflow: hidden; color: #174b35; font-size: 9px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; transform: translate(-50%, -50%); white-space: nowrap; }
 .bank-interest-segment.interest { background: #16875f; }
 .bank-interest-stack.current .principal { background: #8bcaa2; }
 .bank-interest-stack.current .interest { background: linear-gradient(180deg, #51c58b, #16875f); }
-.bank-interest-bar-column > small { color: #849087; font-size: 8px; }
-.share-market-disclaimer { margin: 0; padding: 12px 28px 16px; border-top: 1px solid #edf1ed; color: #87938b; font-size: 9px; line-height: 1.5; }
+.bank-interest-bar-column > small { color: #748278; font-size: 10px; }
+.share-market-disclaimer { margin: 0; padding: 15px 36px 20px; border-top: 1px solid #edf1ed; color: #7c8981; font-size: 11px; line-height: 1.6; }
 .statement-page-header { min-height: 75px; padding: 0 max(20px, calc((100% - 1040px)/2)); border-radius: 0; background: #12392d; }
 .statement-page-top { min-height: 75px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .statement-brand { color: #fff; font-size: 20px; font-weight: 850; letter-spacing: -.4px; text-decoration: none; }
@@ -548,13 +559,18 @@ canvas { display: block; width: 100%; height: 100%; }
   .two { grid-template-columns: 1fr; }
   .growth-chart-wrap { height: 260px; padding: 6px 5px 0; }
   .statement-main { max-width: 720px; padding: 20px 14px 36px; }
-  .share-market-main { padding: 20px 14px 36px; }
-  .share-market-heading { align-items: flex-start; flex-direction: column; padding: 20px; }
-  .share-rate-field { width: 100%; flex-basis: auto; }
-  .share-market-note { margin-right: 20px; margin-left: 20px; }
-  .share-month-headings, .share-input-list { padding-right: 20px; padding-left: 20px; }
-  .share-results { margin-right: 20px; margin-left: 20px; }
-  .share-market-disclaimer { padding-right: 20px; padding-left: 20px; }
+  .share-market-main { padding: 24px 16px 40px; }
+  .share-market-heading { align-items: flex-start; flex-direction: column; gap: 16px; padding: 26px; }
+  .share-growth-summary { grid-template-columns: 1fr; gap: 18px; margin: 20px 26px 0; padding: 18px; }
+  .share-month-headings, .share-input-list { padding-right: 26px; padding-left: 26px; }
+  .share-month-headings { grid-template-columns: minmax(250px, 1.2fr) repeat(3, minmax(0, 1fr)); font-size: 11px; }
+  .share-input-row { grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px 0; }
+  .share-bank-identity { grid-column: 1/-1; }
+  .share-rate-field { grid-column: 1/-1; max-width: 220px; }
+  .share-mobile-label { display: block; color: #64766b; font-size: 11px; font-weight: 750; }
+  .share-amount-field { display: grid; gap: 6px; }
+  .share-results { margin-right: 26px; margin-left: 26px; }
+  .share-market-disclaimer { padding-right: 26px; padding-left: 26px; }
   .statement-page-header { padding-right: 14px; padding-left: 14px; }
   .branch-statement-heading { padding-right: 20px; padding-left: 20px; }
   .statement-period-bar, .statement-credit-summary { padding-right: 20px; padding-left: 20px; }
@@ -596,29 +612,43 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-page-top { min-height: 65px; }
   .statement-page-tag { max-width: none; font-size: 8px; letter-spacing: .6px; text-align: right; white-space: nowrap; }
   .statement-main { width: 100%; padding: 16px 10px 30px; }
-  .share-market-main { width: 100%; padding: 16px 10px 30px; }
-  .share-market-panel { border-radius: 12px; }
-  .share-market-heading { gap: 11px; padding: 17px 14px 14px; }
-  .share-market-heading h1 { font-size: 20px; }
-  .share-market-heading p { font-size: 10px; }
-  .share-market-note { margin: 12px 14px 0; padding: 8px 9px; font-size: 9px; }
+  .share-market-main { width: 100%; padding: 18px 12px 32px; }
+  .share-market-panel { border-radius: 15px; }
+  .share-market-heading { gap: 13px; padding: 21px 17px 18px; }
+  .share-market-kicker { font-size: 9px; }
+  .share-market-heading h1 { font-size: 25px; line-height: 1.15; }
+  .share-market-heading p { font-size: 13px; }
+  .share-growth-summary { gap: 15px; margin: 16px 16px 0; padding: 15px; }
+  .share-growth-icon { flex-basis: 38px; height: 38px; border-radius: 12px; font-size: 22px; }
+  .share-growth-message strong { font-size: 14px; }
+  .share-growth-message p { font-size: 11px; }
+  .share-growth-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+  .share-growth-metrics > div { gap: 5px; padding-left: 9px; }
+  .share-growth-metrics > div:last-child { grid-column: 1/-1; }
+  .share-growth-metrics span { font-size: 10px; }
+  .share-growth-metrics strong { font-size: 16px; }
   .share-month-headings { display: none; }
-  .share-month-headings, .share-input-list { padding-right: 14px; padding-left: 14px; }
-  .share-input-row { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 0; }
-  .share-bank-identity { grid-column: 1/-1; }
+  .share-month-headings, .share-input-list { padding-right: 16px; padding-left: 16px; }
+  .share-input-row { gap: 10px; padding: 13px 0; }
   .share-bank-identity { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 7px; }
-  .share-bank-identity .bank-logo-frame { width: 48px; height: 32px; }
-  .share-price-indicator { min-width: 74px; padding: 4px 5px; }
-  .share-price-indicator > span { font-size: 8px; }
-  .share-amount-field { display: grid; gap: 4px; }
-  .share-mobile-label { display: block; color: #78877e; font-size: 8px; font-weight: 750; }
-  .share-results { margin: 13px 14px; padding: 10px; }
-  .share-results-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
-  .share-results-grid { grid-template-columns: 1fr; gap: 7px; }
-  .bank-interest-chart { height: 124px; }
+  .share-bank-identity .bank-logo-frame { width: 48px; height: 34px; }
+  .share-bank-identity > strong { font-size: 12px; }
+  .share-price-indicator { min-width: 92px; padding: 6px 7px; }
+  .share-price-indicator > small { font-size: 8px; }
+  .share-price-indicator > span { font-size: 10px; }
+  .share-price-indicator > span > b { font-size: 14px; }
+  .share-amount-input { height: 44px; padding: 0 10px; }
+  .share-amount-input input { font-size: 14px; }
+  .share-mobile-label { font-size: 10px; }
+  .share-results { margin: 17px 16px; padding: 14px; }
+  .share-results-heading h2 { font-size: 17px; }
+  .share-results-heading p, .share-results-heading > span { font-size: 11px; }
+  .share-results-grid { grid-template-columns: 1fr; gap: 10px; }
+  .share-result-card { padding: 14px; }
+  .bank-interest-chart { height: 158px; }
   .bank-interest-bars { gap: 12px; padding: 0 14px; }
-  .share-result-bank > strong { font-size: 9px; }
-  .share-market-disclaimer { padding: 10px 14px 13px; font-size: 8px; }
+  .share-result-bank > strong { font-size: 12px; }
+  .share-market-disclaimer { padding: 12px 16px 16px; font-size: 10px; }
   .branch-statement { border-radius: 12px; }
   .branch-statement-heading { padding: 18px 14px 15px; }
   .branch-statement-heading h1 { font-size: clamp(19px, 5vw, 24px); }

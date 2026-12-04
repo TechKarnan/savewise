@@ -17,6 +17,10 @@ const initialInvestments = Object.fromEntries(
   banks.map(bank => [bank.id, { previous: '', current: '' }])
 );
 
+const initialRates = Object.fromEntries(
+  banks.map(bank => [bank.id, '6.5'])
+);
+
 function MonthlyInterestChart({
   previousPrincipal,
   previousInterest,
@@ -31,7 +35,7 @@ function MonthlyInterestChart({
   );
   const barHeight = (principal, interest) =>
     principal + interest > 0
-      ? Math.max(3, (principal + interest) / maxTotal * 78)
+      ? Math.max(3, (principal + interest) / maxTotal * 102)
       : 0;
   const interestHeight = (principal, interest) => {
     if (interest === 0) return 0;
@@ -98,7 +102,7 @@ function MonthlyInterestChart({
 
 export default function ShareMarket() {
   const [investments, setInvestments] = useState(initialInvestments);
-  const [annualRate, setAnnualRate] = useState('6.5');
+  const [annualRates, setAnnualRates] = useState(initialRates);
 
   const updateInvestment = (bankId, month, rawValue) => {
     const value = rawValue === ''
@@ -110,11 +114,15 @@ export default function ShareMarket() {
     }));
   };
 
-  const rate = Math.min(100, Math.max(0, Number(annualRate) || 0));
-  const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
+  const updateAnnualRate = (bankId, rawValue) => {
+    setAnnualRates(previous => ({ ...previous, [bankId]: rawValue }));
+  };
+
   const results = banks.map(bank => {
     const previousPrincipal = Number(investments[bank.id].previous) || 0;
     const currentPrincipal = Number(investments[bank.id].current) || 0;
+    const rate = Math.min(100, Math.max(0, Number(annualRates[bank.id]) || 0));
+    const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
     const previousInterest = previousPrincipal * monthlyRate;
     const currentInterest = currentPrincipal * monthlyRate;
     const change = currentInterest - previousInterest;
@@ -132,6 +140,19 @@ export default function ShareMarket() {
       changePercent
     };
   });
+  const portfolioSummary = results.reduce(
+    (summary, result) => ({
+      currentPrincipal: summary.currentPrincipal + result.currentPrincipal,
+      currentInterest: summary.currentInterest + result.currentInterest,
+      interestChange: summary.interestChange + result.change
+    }),
+    { currentPrincipal: 0, currentInterest: 0, interestChange: 0 }
+  );
+  const portfolioTrend = portfolioSummary.interestChange > 0
+    ? 'up'
+    : portfolioSummary.interestChange < 0
+      ? 'down'
+      : 'unchanged';
 
   return (
     <section
@@ -157,35 +178,44 @@ export default function ShareMarket() {
         <section className="share-market-panel">
           <div className="share-market-heading">
             <div>
-              <span className="share-market-kicker">A SIMPLE MONTH-TO-MONTH VIEW</span>
-              <h1 id="shareMarketTitle">Your bank interest, like share prices</h1>
-              <p>Enter each bank balance for both months. See its estimated interest rise or fall.</p>
+              <span className="share-market-kicker">YOUR MONEY, GROWING WITH PURPOSE</span>
+              <h1 id="shareMarketTitle">Build your investment momentum</h1>
+              <p>Track each bank’s investment rate and see your estimated monthly interest grow.</p>
             </div>
-            <label className="share-rate-field" htmlFor="shareAnnualRate">
-              <span>Annual interest rate</span>
-              <span className="share-rate-input">
-                <input
-                  id="shareAnnualRate"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value={annualRate}
-                  onChange={event => setAnnualRate(event.target.value)}
-                />
-                <b>%</b>
-              </span>
-            </label>
           </div>
 
-          <p className="share-market-note">
-            Here, “share price” means estimated monthly interest in rupees. It is an illustration, not a real stock price.
-          </p>
+          <section className="share-growth-summary" aria-label="Investment growth summary">
+            <div className="share-growth-message">
+              <span className="share-growth-icon" aria-hidden="true">↗</span>
+              <div>
+                <strong>Every step forward counts</strong>
+                <p>Keep investing consistently and let time work alongside you.</p>
+              </div>
+            </div>
+            <div className="share-growth-metrics">
+              <div>
+                <span>Invested this month</span>
+                <strong>{principalMoney.format(portfolioSummary.currentPrincipal)}</strong>
+              </div>
+              <div>
+                <span>Est. monthly interest</span>
+                <strong>{money.format(portfolioSummary.currentInterest)}</strong>
+              </div>
+              <div className={`share-growth-change is-${portfolioTrend}`}>
+                <span>Interest change</span>
+                <strong>
+                  {portfolioTrend === 'up' ? '↗ +' : portfolioTrend === 'down' ? '↘ −' : '↔ '}
+                  {money.format(Math.abs(portfolioSummary.interestChange))}
+                </strong>
+              </div>
+            </div>
+          </section>
 
           <div className="share-month-headings" aria-hidden="true">
             <span>Bank</span>
             <span>Previous month investment</span>
             <span>Current month investment</span>
+            <span>Annual interest rate</span>
           </div>
 
           <div className="share-input-list">
@@ -253,6 +283,24 @@ export default function ShareMarket() {
                           updateInvestment(result.bank.id, 'current', event.target.value)
                         }
                       />
+                    </span>
+                  </label>
+                  <label className="share-amount-field share-rate-field">
+                    <span className="share-mobile-label">Annual interest rate</span>
+                    <span className="share-amount-input">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        inputMode="decimal"
+                        aria-label={`${result.bank.label} annual interest rate`}
+                        value={annualRates[result.bank.id]}
+                        onChange={event =>
+                          updateAnnualRate(result.bank.id, event.target.value)
+                        }
+                      />
+                      <b aria-hidden="true">%</b>
                     </span>
                   </label>
                 </div>
