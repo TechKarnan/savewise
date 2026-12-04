@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import Investments, { BankLogo, banks } from './Investments.jsx';
 import InvestmentJar from './InvestmentJar.jsx';
 import InterestProgress from './InterestProgress.jsx';
+import ShareMarket from './ShareMarket.jsx';
 
 export default function App() {
   useEffect(() => {
@@ -1481,13 +1482,17 @@ export default function App() {
     );
 
     function syncPageFromUrl() {
-      const showingStatement =
-        new URLSearchParams(window.location.search).get('view') === 'statement';
-      $('dashboardPage').hidden = showingStatement;
+      const currentView = new URLSearchParams(window.location.search).get('view');
+      const showingStatement = currentView === 'statement';
+      const showingShares = currentView === 'shares';
+      $('dashboardPage').hidden = showingStatement || showingShares;
       $('bankStatementPage').hidden = !showingStatement;
+      $('shareMarketPage').hidden = !showingShares;
       document.title = showingStatement
         ? 'Estimated Interest Statement — Savewise'
-        : 'Savewise — Savings Growth Tracker';
+        : showingShares
+          ? 'Bank Share Examples — Savewise'
+          : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
 
@@ -1496,8 +1501,8 @@ export default function App() {
         event.preventDefault();
         const view = link.dataset.pageLink;
         const url = new URL(window.location.href);
-        if (view === 'statement') {
-          url.searchParams.set('view', 'statement');
+        if (view === 'statement' || view === 'shares') {
+          url.searchParams.set('view', view);
         } else {
           url.searchParams.delete('view');
         }
@@ -2016,6 +2021,14 @@ export default function App() {
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
+              <a className="statement-card-link" href="?view=shares" data-page-link="shares">
+                <span className="statement-link-icon" aria-hidden="true">↗</span>
+                <span>
+                  <strong>See bank share prices rise and fall</strong>
+                  <small>Simple example graphs for all five banks</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
 
             </div>
 
@@ -2402,6 +2415,8 @@ export default function App() {
           </section>
         </main>
       </section>
+
+      <ShareMarket />
     </>
   );
 }
