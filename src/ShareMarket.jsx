@@ -13,6 +13,8 @@ const principalMoney = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0
 });
 
+const interestVisualScale = 10;
+
 const initialInvestments = Object.fromEntries(
   banks.map(bank => [bank.id, { previous: '', current: '' }])
 );
@@ -22,78 +24,39 @@ const initialRates = Object.fromEntries(
 );
 
 function MonthlyInterestChart({
-  previousPrincipal,
-  previousInterest,
   currentPrincipal,
   currentInterest,
   bankName
 }) {
-  const maxTotal = Math.max(
-    previousPrincipal + previousInterest,
-    currentPrincipal + currentInterest,
+  const maxVisualTotal = Math.max(
+    currentPrincipal + currentInterest * interestVisualScale,
     1
   );
-  const barHeight = (principal, interest) =>
-    principal + interest > 0
-      ? Math.max(3, (principal + interest) / maxTotal * 102)
-      : 0;
-  const interestHeight = (principal, interest) => {
-    if (interest === 0) return 0;
-    return Math.min(barHeight(principal, interest), Math.max(4, barHeight(principal, interest) * interest / (principal + interest)));
-  };
+  const progressStyle = (principal, interest) => ({
+    '--principal-progress': `${principal / maxVisualTotal * 100}%`,
+    '--interest-progress': `${interest * interestVisualScale / maxVisualTotal * 100}%`
+  });
 
   return (
     <div
       className="bank-interest-chart"
       role="img"
-      aria-label={`${bankName}: previous month principal ${money.format(previousPrincipal)} and interest earned ${money.format(previousInterest)}; current month principal ${money.format(currentPrincipal)} and interest earned ${money.format(currentInterest)}`}
+      aria-label={`${bankName}: current month principal ${money.format(currentPrincipal)} and estimated interest ${money.format(currentInterest)}`}
     >
       <div className="bank-interest-chart-legend" aria-hidden="true">
         <span><i className="principal" />Principal</span>
         <span><i className="interest" />Interest earned</span>
       </div>
-      <div className="bank-interest-bars">
-        <div className="bank-interest-bar-column">
-          <div className="bank-interest-values">
-            <small>+ {money.format(previousInterest)}</small>
+      <div className="bank-interest-periods">
+        <div className="bank-interest-period">
+          <div className="bank-interest-period-values">
+            <strong>Current month</strong>
+            <span>+ {money.format(currentInterest)}</span>
           </div>
-          <span
-            className="bank-interest-stack previous"
-            style={{ height: `${barHeight(previousPrincipal, previousInterest)}px` }}
-          >
-            <span
-              className="bank-interest-segment principal"
-              style={{ height: `${barHeight(previousPrincipal, previousInterest) - interestHeight(previousPrincipal, previousInterest)}px` }}
-            >
-              <b>{principalMoney.format(previousPrincipal)}</b>
-            </span>
-            <i
-              className="bank-interest-segment interest"
-              style={{ height: `${interestHeight(previousPrincipal, previousInterest)}px` }}
-            />
-          </span>
-          <small>Previous</small>
-        </div>
-        <div className="bank-interest-bar-column">
-          <div className="bank-interest-values">
-            <small>+ {money.format(currentInterest)}</small>
+          <div className="bank-interest-track current" style={progressStyle(currentPrincipal, currentInterest)} aria-hidden="true">
+            <i className="principal"><b>{principalMoney.format(currentPrincipal)}</b></i>
+            <i className="interest" />
           </div>
-          <span
-            className="bank-interest-stack current"
-            style={{ height: `${barHeight(currentPrincipal, currentInterest)}px` }}
-          >
-            <span
-              className="bank-interest-segment principal"
-              style={{ height: `${barHeight(currentPrincipal, currentInterest) - interestHeight(currentPrincipal, currentInterest)}px` }}
-            >
-              <b>{principalMoney.format(currentPrincipal)}</b>
-            </span>
-            <i
-              className="bank-interest-segment interest"
-              style={{ height: `${interestHeight(currentPrincipal, currentInterest)}px` }}
-            />
-          </span>
-          <small>Current</small>
         </div>
       </div>
     </div>
@@ -336,8 +299,6 @@ export default function ShareMarket() {
                     </div>
                     <MonthlyInterestChart
                       bankName={result.bank.label}
-                      previousPrincipal={result.previousPrincipal}
-                      previousInterest={result.previousInterest}
                       currentPrincipal={result.currentPrincipal}
                       currentInterest={result.currentInterest}
                     />
@@ -348,7 +309,7 @@ export default function ShareMarket() {
           </section>
 
           <p className="share-market-disclaimer">
-            Estimates use the annual rate above and a monthly compounding estimate. Bank rates and actual interest may differ. This is not a real share price or investment recommendation.
+            Estimates use each bank’s annual rate and a monthly compounding estimate. Interest is visually emphasized in the chart for clarity; displayed amounts show the actual estimates. Actual bank rates and interest may differ. This is not a real share price or investment recommendation.
           </p>
         </section>
       </main>
