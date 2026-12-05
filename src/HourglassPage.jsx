@@ -1,39 +1,131 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+const MONTHLY_INVESTMENT = 100_000;
+const ANNUAL_RATE = 0.065;
+const MONTHLY_RATE = (1 + ANNUAL_RATE) ** (1 / 12) - 1;
+const YEARS = 10;
+const MONTHS = YEARS * 12;
+const ANIMATION_START_MONTH = 0;
+const MONTH_STEP_INTERVAL_MS = 5_000;
+const ANIMATION_FRAME_INTERVAL_MS = 50;
+const START_DATE = new Date();
+const CHART = { left: 76, right: 720, top: 28, bottom: 300 };
+const currency = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+});
+const interestCurrency = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function getPoint(month, amount, maxValue) {
+  const x = CHART.left + month / MONTHS * (CHART.right - CHART.left);
+  const y = CHART.bottom - amount / maxValue * (CHART.bottom - CHART.top);
+  return `${x.toFixed(1)},${y.toFixed(1)}`;
+}
+
+function getInvestedPrincipal(month, initialInvestment, monthlyInvestment) {
+  return initialInvestment + monthlyInvestment * Math.max(0, month);
+}
 
 export default function HourglassPage() {
-  const [elapsedSeconds, setElapsedSeconds] = useState(() => getElapsedSeconds());
+  const [initialInvestment, setInitialInvestment] = useState(0);
+  const [additionalMonthlyInvestment, setAdditionalMonthlyInvestment] = useState(0);
+  const [animationMonth, setAnimationMonth] = useState(ANIMATION_START_MONTH);
+  const animationAnchorRef = useRef({
+    month: ANIMATION_START_MONTH,
+    timestamp: performance.now(),
+  });
 
   useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return undefined;
+
     const timer = window.setInterval(() => {
-      setElapsedSeconds(getElapsedSeconds());
-    }, 1000);
+      const anchor = animationAnchorRef.current;
+      const month = anchor.month + (performance.now() - anchor.timestamp) / MONTH_STEP_INTERVAL_MS;
+      if (month >= MONTHS) {
+        animationAnchorRef.current = {
+          month: ANIMATION_START_MONTH,
+          timestamp: performance.now(),
+        };
+        setAnimationMonth(ANIMATION_START_MONTH);
+        return;
+      }
+      setAnimationMonth(month);
+    }, ANIMATION_FRAME_INTERVAL_MS);
+
     return () => window.clearInterval(timer);
   }, []);
 
-  const secondsRemaining = 86_400 - elapsedSeconds;
-  const collectedPercent = elapsedSeconds / 86_400 * 100;
-  const remainingPercent = 100 - collectedPercent;
-  const sandProgress = collectedPercent / 100;
-  const remainingLabel = remainingPercent.toFixed(1);
-  const collectedLabel = collectedPercent.toFixed(1);
-  const upperSandHeight = 166 * (1 - sandProgress);
-  const upperLabelY = 54 + 166 * sandProgress + upperSandHeight * 0.38;
-  const upperLabelFontSize = getPercentLabelFontSize(
-    remainingLabel,
-    upperSandHeight,
-    getHourglassWidthAtY(upperLabelY, true),
+  function resumeFromGraphPoint(event) {
+    let selectedMonth = animationMonth;
+    if (event.type === 'click') {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const chartX = (event.clientX - bounds.left) * 800 / bounds.width;
+      const chartY = (event.clientY - bounds.top) * 350 / bounds.height;
+      selectedMonth = Math.min(
+        animationMonth,
+        Math.max(ANIMATION_START_MONTH, (chartX - CHART.left) / (CHART.right - CHART.left) * MONTHS),
+      );
+      const expectedY = CHART.bottom
+        - getInvestedPrincipal(selectedMonth, initialInvestment, monthlyInvestment)
+          * MONTHLY_RATE / axisMax
+          * (CHART.bottom - CHART.top);
+      if (
+        chartX < CHART.left
+        || chartX > markerX
+        || chartY < CHART.top
+        || chartY > CHART.bottom
+        || Math.abs(chartY - expectedY) > 18
+      ) return;
+    }
+    animationAnchorRef.current = { month: selectedMonth, timestamp: performance.now() };
+    setAnimationMonth(selectedMonth);
+  }
+
+  const monthlyInvestment = MONTHLY_INVESTMENT + additionalMonthlyInvestment;
+  const projection = Array.from({ length: MONTHS + 1 }, (_, month) => ({
+    month,
+    monthlyPayout: getInvestedPrincipal(month, initialInvestment, monthlyInvestment) * MONTHLY_RATE,
+  }));
+  const finalMonthlyPayout = projection[MONTHS].monthlyPayout;
+  const totalInterestPaid = initialInvestment * MONTHLY_RATE * MONTHS
+    + monthlyInvestment * MONTHLY_RATE * MONTHS * (MONTHS + 1) / 2;
+  const totalPrincipalInvested = initialInvestment + monthlyInvestment * MONTHS;
+  const axisStep = Math.max(1_000, Math.ceil(finalMonthlyPayout * 1.25 / 7_000) * 1_000);
+  const axisMax = axisStep * 7;
+  const currentPayout = getInvestedPrincipal(animationMonth, initialInvestment, monthlyInvestment)
+    * MONTHLY_RATE;
+  const markerDate = new Date(
+    START_DATE.getFullYear(),
+    START_DATE.getMonth() + Math.floor(animationMonth - ANIMATION_START_MONTH),
+    1,
   );
-  const lowerSandHeight = 166 * sandProgress;
-  const lowerLabelY = 386 - lowerSandHeight * 0.5;
-  const lowerLabelFontSize = getPercentLabelFontSize(
-    collectedLabel,
-    lowerSandHeight,
-    getHourglassWidthAtY(lowerLabelY, false),
-  );
-  const formatTime = totalSeconds =>
-    [Math.floor(totalSeconds / 3600), Math.floor(totalSeconds % 3600 / 60), totalSeconds % 60]
-      .map(value => String(value).padStart(2, '0'))
-      .join(':');
+  const markerMonthYear = new Intl.DateTimeFormat('en', {
+    month: 'short',
+    year: 'numeric',
+  }).format(markerDate);
+  const [markerX, markerY] = getPoint(animationMonth, currentPayout, axisMax).split(',').map(Number);
+  const payoutLine = [
+    ...projection
+      .filter(({ month }) => month < animationMonth)
+      .map(({ month, monthlyPayout }) => getPoint(month, monthlyPayout, axisMax)),
+    `${markerX},${markerY}`,
+  ].join(' ');
+  const payoutArea = `${CHART.left},${CHART.bottom} ${payoutLine} ${markerX},${CHART.bottom}`;
+  const displayedMonth = Math.floor(animationMonth);
+  const displayedMonthlyPayout = getInvestedPrincipal(
+    displayedMonth,
+    initialInvestment,
+    monthlyInvestment,
+  ) * MONTHLY_RATE;
+  const markerTextAnchor = markerX > CHART.right - 120 ? 'end' : 'start';
+  const markerTextX = markerX > CHART.right - 120 ? -12 : 12;
 
   return (
     <section
@@ -56,181 +148,170 @@ export default function HourglassPage() {
           <span aria-hidden="true">←</span> Back to savings dashboard
         </a>
 
-        <section className="hourglass-panel">
-          <div className="hourglass-copy">
-            <span className="share-market-kicker">GIVE YOUR INVESTMENTS TIME</span>
-            <h1 id="hourglassTitle">Your money can work while you sleep</h1>
+        <section className="compound-panel">
+          <div className="compound-heading">
+            <span className="share-market-kicker">MONTHLY INTEREST PAYOUTS</span>
+            <h1 id="hourglassTitle">Small steps. A bigger future.</h1>
             <p>
-              With consistent investing, your savings can keep earning estimated interest
-              around the clock. Let time and compounding help build tomorrow’s possibilities.
+              See estimated monthly interest payouts based on the same effective monthly-rate method used in the bank comparison.
             </p>
-            <div className="hourglass-day-progress">
-              <div className="hourglass-day-progress-heading">
-                <strong>Today’s 24-hour growth cycle</strong>
-                <span>{formatTime(secondsRemaining)} left</span>
+          </div>
+
+          <div className="compound-assumption">
+            <span><strong>{currency.format(initialInvestment)}</strong> initial investment</span>
+            <span><strong>{currency.format(monthlyInvestment)}</strong> invested monthly</span>
+            <span><strong>6.5%</strong> effective annual rate</span>
+            <span><strong>10 years</strong> of monthly investing</span>
+          </div>
+
+          <div className="compound-investment-inputs">
+            <label className="compound-extra-input">
+              <span>Initial investment</span>
+              <span className="compound-extra-input-control">
+                <span aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="10000"
+                  inputMode="numeric"
+                  value={initialInvestment}
+                  aria-label="One-time initial investment"
+                  onChange={event => {
+                    const amount = Number(event.target.value);
+                    setInitialInvestment(Number.isFinite(amount) ? Math.max(0, amount) : 0);
+                  }}
+                />
+              </span>
+              <small>One-time amount invested at the start</small>
+            </label>
+            <label className="compound-extra-input">
+              <span>Add to monthly investment</span>
+              <span className="compound-extra-input-control">
+                <span aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1000"
+                  inputMode="numeric"
+                  value={additionalMonthlyInvestment}
+                  aria-label="Additional amount to invest each month"
+                  onChange={event => {
+                    const amount = Number(event.target.value);
+                    setAdditionalMonthlyInvestment(Number.isFinite(amount) ? Math.max(0, amount) : 0);
+                  }}
+                />
+              </span>
+              <small>Added to the monthly ₹1 lakh investment</small>
+            </label>
+          </div>
+
+          <div className="compound-chart-card">
+            <div className="compound-chart-heading">
+              <div>
+                <strong>Estimated monthly interest payout</strong>
+                <span>Paid out monthly, not reinvested · 6.5% effective annual rate</span>
               </div>
-              <div
-                className="hourglass-day-track"
-                role="progressbar"
-                aria-label="Today's 24-hour cycle collected"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                aria-valuenow={collectedPercent.toFixed(2)}
-                aria-valuetext={`${collectedPercent.toFixed(1)}% collected, ${remainingPercent.toFixed(1)}% remaining`}
-              >
-                <span style={{ width: `${collectedPercent}%` }} />
-              </div>
-              <div className="hourglass-day-stats">
-                <span><strong>{collectedPercent.toFixed(1)}%</strong> collected</span>
-                <span><strong>{remainingPercent.toFixed(1)}%</strong> remaining</span>
+              <div className="compound-legend" aria-hidden="true">
+                <span><i className="compound-legend-growth" /> Monthly payout</span>
               </div>
             </div>
-            <a className="hourglass-action" href="?view=shares" data-page-link="shares">
-              Explore your bank growth <span aria-hidden="true">→</span>
-            </a>
-          </div>
 
-          <div className="hourglass-visual-wrap">
-            <span className="hourglass-glow" aria-hidden="true" />
-            <svg
-              className="hourglass-visual"
-              viewBox="0 0 320 450"
-              role="img"
-              aria-label={`Sand hourglass: ${collectedPercent.toFixed(1)} percent of today's 24-hour cycle has passed`}
-            >
-              <defs>
-                <linearGradient id="hourglass-glass" x1="0" x2="1">
-                  <stop offset="0" stopColor="#d7e8df" stopOpacity=".52" />
-                  <stop offset=".18" stopColor="#fff" stopOpacity=".82" />
-                  <stop offset=".52" stopColor="#eef7f1" stopOpacity=".3" />
-                  <stop offset=".84" stopColor="#fff" stopOpacity=".72" />
-                  <stop offset="1" stopColor="#c9ded2" stopOpacity=".48" />
-                </linearGradient>
-                <linearGradient id="hourglass-sand" x1="0" x2="0.9" y1="0" y2="1">
-                  <stop offset="0" stopColor="#f9d98a" />
-                  <stop offset=".38" stopColor="#e9bd68" />
-                  <stop offset=".72" stopColor="#d7a64e" />
-                  <stop offset="1" stopColor="#c38a35" />
-                </linearGradient>
-                <clipPath id="hourglass-chamber">
-                  <path d="M66 54 H254 C249 118 211 166 166 220 C211 274 249 322 254 386 H66 C71 322 109 274 154 220 C109 166 71 118 66 54Z" />
-                </clipPath>
-                <filter id="hourglass-shadow" x="-30%" y="-20%" width="160%" height="150%">
-                  <feDropShadow dx="0" dy="12" stdDeviation="10" floodColor="#174a35" floodOpacity=".16" />
-                </filter>
-              </defs>
-
-              <ellipse cx="160" cy="420" rx="96" ry="15" fill="#174a35" opacity=".09" />
-              <g filter="url(#hourglass-shadow)">
-                <rect x="44" y="30" width="232" height="25" rx="12" fill="#146347" />
-                <rect x="44" y="385" width="232" height="25" rx="12" fill="#146347" />
-                <rect x="58" y="37" width="204" height="10" rx="5" fill="#2b8a63" opacity=".72" />
-                <rect x="58" y="392" width="204" height="8" rx="4" fill="#2b8a63" opacity=".72" />
-
-                <g clipPath="url(#hourglass-chamber)">
-                  <rect
-                    className="hourglass-sand-top"
-                    x="58"
-                    y="54"
-                    width="204"
-                    height="166"
-                    fill="url(#hourglass-sand)"
-                    style={{ transform: `scaleY(${1 - sandProgress})` }}
-                  />
-                  <rect
-                    className="hourglass-sand-bottom"
-                    x="58"
-                    y="220"
-                    width="204"
-                    height="166"
-                    fill="url(#hourglass-sand)"
-                    style={{ transform: `scaleY(${sandProgress})` }}
-                  />
-                  <circle className="hourglass-sand-grain grain-one" cx="159.4" cy="210" r="1.25" fill="#f3d28a" />
-                  <circle className="hourglass-sand-grain grain-two" cx="160.7" cy="218" r="1.05" fill="#d8ae62" />
-                  <circle className="hourglass-sand-grain grain-three" cx="159.1" cy="226" r="1.2" fill="#f6dda0" />
-                  <circle className="hourglass-sand-grain grain-four" cx="160.9" cy="234" r="1" fill="#d3a454" />
-                  <circle className="hourglass-sand-grain grain-five" cx="159.5" cy="242" r="1.2" fill="#edd08e" />
-                  <circle className="hourglass-sand-grain grain-six" cx="160.6" cy="250" r="1.05" fill="#d6a957" />
-                </g>
-
-                <path
-                  d="M66 54 H254 C249 118 211 166 166 220 C211 274 249 322 254 386 H66 C71 322 109 274 154 220 C109 166 71 118 66 54Z"
-                  fill="url(#hourglass-glass)"
-                  stroke="#b8d2c3"
-                  strokeWidth="5"
-                  strokeLinejoin="round"
+            <div className="compound-chart-scroll">
+              <svg
+                className="compound-chart"
+                viewBox="0 0 800 350"
+                role="img"
+                aria-label={`Estimated monthly interest payout reaches ${interestCurrency.format(finalMonthlyPayout)} in year 10 at a 6.5 percent effective annual rate`}
+                onClick={resumeFromGraphPoint}
+              >
+                <defs>
+                  <linearGradient id="compound-area-fill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stopColor="#26a269" stopOpacity=".22" />
+                    <stop offset="1" stopColor="#26a269" stopOpacity=".015" />
+                  </linearGradient>
+                </defs>
+                {Array.from({ length: 8 }, (_, index) => index * axisStep).map(value => {
+                  const y = CHART.bottom - value / axisMax * (CHART.bottom - CHART.top);
+                  return (
+                    <g key={value}>
+                      <line className="compound-gridline" x1={CHART.left} x2={CHART.right} y1={y} y2={y} />
+                      <text className="compound-axis-label" x={CHART.left - 12} y={y + 4} textAnchor="end">
+                        {value === 0 ? '₹0' : `₹${value / 1000}k`}
+                      </text>
+                    </g>
+                  );
+                })}
+                {[0, 2, 4, 6, 8, 10].map(year => {
+                  const x = CHART.left + year / YEARS * (CHART.right - CHART.left);
+                  return (
+                    <g key={year}>
+                      <line className="compound-gridline compound-gridline-vertical" x1={x} x2={x} y1={CHART.top} y2={CHART.bottom} />
+                      <text className="compound-axis-label" x={x} y={CHART.bottom + 27} textAnchor="middle">
+                        {year}y
+                      </text>
+                    </g>
+                  );
+                })}
+                <polygon className="compound-growth-area" points={payoutArea} />
+                <polyline
+                  className="compound-line-hitarea"
+                  points={payoutLine}
+                  role="button"
+                  tabIndex="0"
+                  aria-label="Restart the animation from this point on the graph"
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      resumeFromGraphPoint(event);
+                    }
+                  }}
                 />
-                <path d="M82 66 C87 120 119 165 151 204" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".8" />
-                <path d="M238 70 C230 122 203 161 174 197" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".62" />
-                <path d="M82 374 C89 325 118 282 148 246" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".7" />
-                <text
-                  className="hourglass-percent"
-                  x="160"
-                  y={upperLabelY}
-                  textAnchor="middle"
-                  style={{ fontSize: `${upperLabelFontSize}px` }}
-                  opacity={upperLabelFontSize >= 8 ? 1 : 0}
+                <polyline className="compound-growth-line" points={payoutLine} />
+                <g
+                  className="compound-travelling-marker"
+                  transform={`translate(${markerX} ${markerY})`}
+                  aria-hidden="true"
                 >
-                  {remainingLabel}
-                </text>
-                <text
-                  className="hourglass-percent"
-                  x="160"
-                  y={lowerLabelY}
-                  textAnchor="middle"
-                  style={{ fontSize: `${lowerLabelFontSize}px` }}
-                  opacity={lowerLabelFontSize >= 8 ? 1 : 0}
-                >
-                  {collectedLabel}
-                </text>
-              </g>
-            </svg>
-            <span className="hourglass-caption">
-              <i aria-hidden="true" />
-              {collectedPercent.toFixed(1)}% of today collected
-            </span>
+                  <circle className="compound-endpoint-halo" r="10" />
+                  <circle className="compound-endpoint" r="5" />
+                  <text
+                    className="compound-endpoint-label"
+                    x={markerTextX}
+                    y="-14"
+                    textAnchor={markerTextAnchor}
+                  >
+                    {markerMonthYear} · {interestCurrency.format(displayedMonthlyPayout)} / mo
+                  </text>
+                </g>
+              </svg>
+            </div>
           </div>
-          <p className="hourglass-disclaimer">
-            A visual reminder of time at work—not a live earnings meter. Actual interest depends on your balances, bank rates and terms.
+
+          <div className="compound-results">
+            <div>
+              <span>Monthly payout in year 10</span>
+              <strong>{interestCurrency.format(finalMonthlyPayout)}</strong>
+            </div>
+            <div>
+              <span>Total principal invested</span>
+              <strong>{currency.format(totalPrincipalInvested)}</strong>
+            </div>
+            <div>
+              <span>Total interest paid over 10 years</span>
+              <strong>{interestCurrency.format(totalInterestPaid)}</strong>
+            </div>
+          </div>
+
+          <p className="compound-disclaimer">
+            Assumes the monthly investment shown above is added at each month’s end and interest
+            is paid out monthly using the effective monthly equivalent of a 6.5% annual rate,
+            based on the principal already
+            invested. Payouts are not reinvested, so this illustration does not include
+            compounding. Actual rates, payout rules, fees and returns depend on the product and
+            are not guaranteed.
           </p>
         </section>
       </main>
     </section>
   );
-}
-
-function getElapsedSeconds() {
-  const now = new Date();
-  return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-}
-
-function getPercentLabelFontSize(label, sandHeight, chamberWidth) {
-  const availableWidth = Math.max(0, chamberWidth - 14);
-  return Math.min(20, sandHeight * 0.52, availableWidth / (label.length * 0.62));
-}
-
-function getHourglassWidthAtY(y, upperChamber) {
-  const curve = upperChamber
-    ? { x: [66, 71, 109, 154], y: [54, 118, 166, 220] }
-    : { x: [154, 109, 71, 66], y: [220, 274, 322, 386] };
-  let low = 0;
-  let high = 1;
-
-  for (let iteration = 0; iteration < 20; iteration += 1) {
-    const midpoint = (low + high) / 2;
-    if (getBezierCoordinate(curve.y, midpoint) < y) low = midpoint;
-    else high = midpoint;
-  }
-
-  const leftEdge = getBezierCoordinate(curve.x, (low + high) / 2);
-  return 320 - leftEdge * 2;
-}
-
-function getBezierCoordinate(points, progress) {
-  const inverse = 1 - progress;
-  return inverse ** 3 * points[0]
-    + 3 * inverse ** 2 * progress * points[1]
-    + 3 * inverse * progress ** 2 * points[2]
-    + progress ** 3 * points[3];
 }

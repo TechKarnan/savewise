@@ -2035,10 +2035,10 @@ export default function App() {
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
               <a className="statement-card-link" href="?view=hourglass" data-page-link="hourglass">
-                <span className="statement-link-icon" aria-hidden="true">⌛</span>
+                <span className="statement-link-icon" aria-hidden="true">↗</span>
                 <span>
-                  <strong>See your investment journey through time</strong>
-                  <small>A reminder that steady investing grows with patience</small>
+                  <strong>Explore monthly interest payouts</strong>
+                  <small>See estimated payouts at a 6.5% annual rate</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
