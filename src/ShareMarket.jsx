@@ -14,6 +14,7 @@ const principalMoney = new Intl.NumberFormat('en-IN', {
 });
 
 const interestVisualScale = 10;
+const principalReferenceAmount = 2_000_000;
 
 const initialInvestments = Object.fromEntries(
   banks.map(bank => [bank.id, { previous: '', current: '' }])
@@ -23,19 +24,36 @@ const initialRates = Object.fromEntries(
   banks.map(bank => [bank.id, '6.5'])
 );
 
+function formatCompactPrincipal(amount) {
+  if (amount >= 10_000_000) {
+    return `₹${(amount / 10_000_000).toFixed(1).replace(/\.0$/, '')}Cr`;
+  }
+  if (amount >= 100_000) {
+    return `₹${(amount / 100_000).toFixed(1).replace(/\.0$/, '')}L`;
+  }
+  if (amount >= 1_000) {
+    return `₹${(amount / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  }
+  return principalMoney.format(amount);
+}
+
 function MonthlyInterestChart({
   currentPrincipal,
   currentInterest,
   bankName
 }) {
-  const maxVisualTotal = Math.max(
-    currentPrincipal + currentInterest * interestVisualScale,
-    1
-  );
-  const progressStyle = (principal, interest) => ({
-    '--principal-progress': `${principal / maxVisualTotal * 100}%`,
-    '--interest-progress': `${interest * interestVisualScale / maxVisualTotal * 100}%`
-  });
+  const progressStyle = (principal, interest) => {
+    const scaledInterest = interest * interestVisualScale;
+    const visualTotal = principal + scaledInterest;
+    const scaleToFit = visualTotal > principalReferenceAmount
+      ? principalReferenceAmount / visualTotal
+      : 1;
+
+    return {
+      '--principal-progress': `${principal / principalReferenceAmount * scaleToFit * 100}%`,
+      '--interest-progress': `${scaledInterest / principalReferenceAmount * scaleToFit * 100}%`
+    };
+  };
 
   return (
     <div
@@ -54,7 +72,7 @@ function MonthlyInterestChart({
             <span>+ {money.format(currentInterest)}</span>
           </div>
           <div className="bank-interest-track current" style={progressStyle(currentPrincipal, currentInterest)} aria-hidden="true">
-            <i className="principal"><b>{principalMoney.format(currentPrincipal)}</b></i>
+            <i className="principal"><b>{formatCompactPrincipal(currentPrincipal)}</b></i>
             <i className="interest" />
           </div>
         </div>

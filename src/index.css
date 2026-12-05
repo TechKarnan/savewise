@@ -232,11 +232,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .bank-interest-period { display: grid; min-width: 0; gap: 9px; }
 .bank-interest-period-values { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 10px; line-height: 1.3; }
 .bank-interest-period-values > strong { flex: 0 0 auto; color: #30483b; font-size: 13px; }
-.bank-interest-period-values > span { overflow: hidden; color: #16875f; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.bank-interest-track { display: flex; width: 100%; height: 34px; overflow: hidden; border: 1px solid #e6ece7; border-radius: 8px; background: #fff; box-shadow: inset 0 1px 2px rgba(20, 52, 70, .06); }
-.bank-interest-track > .principal { display: flex; width: var(--principal-progress); align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(90deg, #16875f, #37a875); transition: width .25s ease; }
-.bank-interest-track > .principal > b { overflow: hidden; max-width: 100%; padding: 0 8px; color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.bank-interest-track > .interest { width: var(--interest-progress); background: linear-gradient(90deg, #ffc43d, #ffad0a); transition: width .25s ease; }
+.bank-interest-period-values > span { overflow: hidden; color: #a86e00; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.bank-interest-track { position: relative; display: flex; width: 100%; height: 34px; overflow: hidden; border: 1px solid #e6ece7; border-radius: 8px; background: #fff; box-shadow: inset 0 1px 2px rgba(20, 52, 70, .06); }
+.bank-interest-track > .principal { position: relative; display: flex; flex: 0 0 var(--principal-progress); align-items: center; justify-content: center; overflow: visible; background: linear-gradient(90deg, #16875f, #37a875); transition: flex-basis .25s ease; }
+.bank-interest-track > .principal > b { position: absolute; z-index: 1; left: 5px; padding: 2px 4px; border-radius: 4px; background: rgba(15, 112, 75, .94); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bank-interest-track > .interest { flex: 0 0 var(--interest-progress); background: linear-gradient(90deg, #ffc43d, #ffad0a); transition: flex-basis .25s ease; }
 .bank-interest-track.current > .principal { background: linear-gradient(90deg, #0f7954, #42b47f); }
 .bank-interest-track.current > .interest { background: linear-gradient(90deg, #ffca50, #f4a000); }
 .share-market-disclaimer { margin: 0; padding: 15px 36px 20px; border-top: 1px solid #edf1ed; color: #7c8981; font-size: 11px; line-height: 1.6; }
