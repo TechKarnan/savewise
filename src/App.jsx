@@ -3,6 +3,7 @@ import Investments, { BankLogo, banks } from './Investments.jsx';
 import InvestmentJar from './InvestmentJar.jsx';
 import InterestProgress from './InterestProgress.jsx';
 import ShareMarket from './ShareMarket.jsx';
+import HourglassPage from './HourglassPage.jsx';
 
 export default function App() {
   useEffect(() => {
@@ -1485,14 +1486,18 @@ export default function App() {
       const currentView = new URLSearchParams(window.location.search).get('view');
       const showingStatement = currentView === 'statement';
       const showingShares = currentView === 'shares';
-      $('dashboardPage').hidden = showingStatement || showingShares;
+      const showingHourglass = currentView === 'hourglass';
+      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass;
       $('bankStatementPage').hidden = !showingStatement;
       $('shareMarketPage').hidden = !showingShares;
+      $('hourglassPage').hidden = !showingHourglass;
       document.title = showingStatement
         ? 'Estimated Interest Statement — Savewise'
         : showingShares
           ? 'Bank Share Examples — Savewise'
-          : 'Savewise — Savings Growth Tracker';
+          : showingHourglass
+            ? 'Steady Investment Growth — Savewise'
+            : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
 
@@ -1501,7 +1506,7 @@ export default function App() {
         event.preventDefault();
         const view = link.dataset.pageLink;
         const url = new URL(window.location.href);
-        if (view === 'statement' || view === 'shares') {
+        if (view === 'statement' || view === 'shares' || view === 'hourglass') {
           url.searchParams.set('view', view);
         } else {
           url.searchParams.delete('view');
@@ -2029,6 +2034,14 @@ export default function App() {
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
+              <a className="statement-card-link" href="?view=hourglass" data-page-link="hourglass">
+                <span className="statement-link-icon" aria-hidden="true">⌛</span>
+                <span>
+                  <strong>See your investment journey through time</strong>
+                  <small>A reminder that steady investing grows with patience</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
 
             </div>
 
@@ -2417,6 +2430,7 @@ export default function App() {
       </section>
 
       <ShareMarket />
+      <HourglassPage />
     </>
   );
 }

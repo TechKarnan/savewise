@@ -161,9 +161,43 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-card-link strong { color: #275541; font-size: 11px; }
 .statement-card-link small { color: #718078; font-size: 9px; }
 .statement-link-arrow { margin-left: auto; color: #16875f; font-size: 19px; }
-.statement-page[hidden], .share-market-page[hidden], #dashboardPage[hidden] { display: none; }
+.statement-page[hidden], .share-market-page[hidden], .hourglass-page[hidden], #dashboardPage[hidden] { display: none; }
 .statement-page { min-height: 100vh; background: #f3f6f1; }
 .share-market-page { min-height: 100vh; background: #f3f6f1; }
+.hourglass-page { min-height: 100vh; background: radial-gradient(ellipse at 76% 32%, #e5f3e9 0, #f3f6f1 44%, #f3f6f1 75%); }
+.hourglass-main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
+.hourglass-panel { position: relative; display: grid; min-height: 610px; grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); align-items: center; gap: 20px; overflow: hidden; padding: 45px 56px; border: 1px solid #dce8df; border-radius: 22px; background: radial-gradient(ellipse at 78% 48%, rgba(218, 241, 225, .75), transparent 43%), linear-gradient(135deg, #fff 20%, #f8fcf8 100%); box-shadow: 0 18px 48px rgba(28, 73, 48, .09); }
+.hourglass-copy { z-index: 1; max-width: 470px; }
+.hourglass-copy h1 { margin: 9px 0 14px; color: #19382c; font-size: clamp(34px, 4.7vw, 52px); letter-spacing: -1.6px; line-height: 1.08; }
+.hourglass-copy > p { max-width: 430px; margin: 0; color: #687b70; font-size: 16px; line-height: 1.8; }
+.hourglass-day-progress { margin-top: 24px; padding: 17px 18px; border: 1px solid #dcebe0; border-radius: 14px; background: rgba(255,255,255,.82); box-shadow: 0 7px 20px rgba(31,65,49,.045); }
+.hourglass-day-progress-heading, .hourglass-day-stats { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hourglass-day-progress-heading strong { color: #315a42; font-size: 12px; }
+.hourglass-day-progress-heading > span { color: #8a6500; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 850; }
+.hourglass-day-track { height: 12px; margin: 13px 0 10px; overflow: hidden; border: 1px solid #e6ece7; border-radius: 999px; background: #fff; }
+.hourglass-day-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #16875f, #37a875); transition: width .8s linear; }
+.hourglass-day-stats { color: #718177; font-size: 11px; }
+.hourglass-day-stats strong { color: #16875f; font-variant-numeric: tabular-nums; }
+.hourglass-day-stats > span:last-child strong { color: #a86e00; }
+.hourglass-action { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; padding: 13px 18px; border: 1px solid #157850; border-radius: 11px; background: linear-gradient(135deg, #16875f, #0d6849); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; box-shadow: 0 7px 17px rgba(22, 135, 95, .18); transition: transform .18s ease, box-shadow .18s ease; }
+.hourglass-action:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(22, 135, 95, .25); }
+.hourglass-action:focus-visible { outline: 3px solid #8bcaa2; outline-offset: 3px; }
+.hourglass-action > span { font-size: 18px; }
+.hourglass-visual-wrap { position: relative; display: grid; min-height: 500px; place-items: center; }
+.hourglass-glow { position: absolute; width: 290px; height: 290px; border-radius: 50%; background: #d7eddd; filter: blur(40px); opacity: .8; }
+.hourglass-visual { position: relative; z-index: 1; width: min(100%, 350px); height: auto; overflow: visible; }
+.hourglass-percent { fill: #68491f; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.35px; paint-order: stroke; stroke: rgba(255, 247, 226, .72); stroke-width: 1px; }
+.hourglass-sand-top, .hourglass-sand-bottom { transform-box: fill-box; transform-origin: center bottom; transition: transform 1s linear; }
+.hourglass-sand-grain { transform-box: fill-box; transform-origin: center; animation: hourglassSandGrain 2.8s ease-in infinite; }
+.hourglass-sand-grain.grain-one { --grain-drift: 5px; }
+.hourglass-sand-grain.grain-two { --grain-drift: -4px; animation-delay: -.45s; }
+.hourglass-sand-grain.grain-three { --grain-drift: 6px; animation-delay: -.9s; }
+.hourglass-sand-grain.grain-four { --grain-drift: -5px; animation-delay: -1.35s; }
+.hourglass-sand-grain.grain-five { --grain-drift: 4px; animation-delay: -1.8s; }
+.hourglass-sand-grain.grain-six { --grain-drift: -6px; animation-delay: -2.25s; }
+.hourglass-caption { position: absolute; z-index: 2; bottom: 1px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #dcebe0; border-radius: 999px; background: rgba(255,255,255,.86); color: #557462; font-size: 11px; font-weight: 750; box-shadow: 0 5px 16px rgba(31,65,49,.06); }
+.hourglass-caption > i { width: 7px; height: 7px; border-radius: 50%; background: #22a873; box-shadow: 0 0 0 4px rgba(34,168,115,.12); }
+@keyframes hourglassSandGrain { 0% { transform: translate(0, -12px) rotate(0); opacity: 0; } 14% { opacity: .9; } 48% { transform: translate(calc(var(--grain-drift) * -.35), 8px) rotate(80deg); opacity: .95; } 78% { transform: translate(calc(var(--grain-drift) * .55), 23px) rotate(190deg); opacity: .8; } 100% { transform: translate(var(--grain-drift), 38px) rotate(300deg); opacity: .08; } }
 .share-market-main { max-width: 1160px; margin: 0 auto; padding: 30px 22px 56px; }
 .share-market-panel { overflow: hidden; border: 1px solid #dce8df; border-radius: 20px; background: #fff; box-shadow: 0 18px 48px rgba(28, 73, 48, .09); }
 .share-market-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 34px 36px 26px; border-bottom: 1px solid #e8eee9; background: radial-gradient(ellipse at 92% 10%, rgba(196, 237, 210, .55), transparent 38%), linear-gradient(120deg, #fff 25%, #f6fbf7); }
@@ -555,6 +589,11 @@ canvas { display: block; width: 100%; height: 100%; }
   .two { grid-template-columns: 1fr; }
   .growth-chart-wrap { height: 260px; padding: 6px 5px 0; }
   .statement-main { max-width: 720px; padding: 20px 14px 36px; }
+  .hourglass-main { padding: 22px 14px 38px; }
+  .hourglass-panel { min-height: 0; grid-template-columns: 1fr; gap: 8px; padding: 34px 32px 28px; }
+  .hourglass-copy { max-width: none; }
+  .hourglass-visual-wrap { min-height: 440px; }
+  .hourglass-visual { width: min(100%, 320px); }
   .share-market-main { padding: 24px 16px 40px; }
   .share-market-heading { align-items: flex-start; flex-direction: column; gap: 16px; padding: 26px; }
   .share-growth-summary { grid-template-columns: 1fr; gap: 18px; margin: 20px 26px 0; padding: 18px; }
@@ -608,6 +647,17 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-page-top { min-height: 65px; }
   .statement-page-tag { max-width: none; font-size: 8px; letter-spacing: .6px; text-align: right; white-space: nowrap; }
   .statement-main { width: 100%; padding: 16px 10px 30px; }
+  .hourglass-main { width: 100%; padding: 16px 10px 30px; }
+  .hourglass-panel { gap: 2px; padding: 26px 20px 22px; border-radius: 15px; }
+  .hourglass-copy h1 { font-size: 34px; }
+  .hourglass-copy > p { font-size: 14px; line-height: 1.7; }
+  .hourglass-day-progress { margin-top: 18px; padding: 14px; }
+  .hourglass-day-progress-heading strong, .hourglass-day-progress-heading > span { font-size: 11px; }
+  .hourglass-day-stats { font-size: 10px; }
+  .hourglass-action { margin-top: 20px; padding: 12px 14px; font-size: 12px; }
+  .hourglass-visual-wrap { min-height: 385px; }
+  .hourglass-visual { width: min(100%, 280px); }
+  .hourglass-caption { bottom: 0; font-size: 10px; }
   .share-market-main { width: 100%; padding: 18px 12px 32px; }
   .share-market-panel { border-radius: 15px; }
   .share-market-heading { gap: 13px; padding: 21px 17px 18px; }
@@ -790,7 +840,11 @@ canvas { display: block; width: 100%; height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
-  .engine-flow-dot, .engine-ring, .engine-spark { animation: none; }
+  .engine-flow-dot, .engine-ring, .engine-spark,
+  .hourglass-sand-top, .hourglass-sand-bottom,
+  .hourglass-sand-grain { animation: none; }
+  .hourglass-sand-top, .hourglass-sand-bottom { transition: none; }
+  .hourglass-sand-grain { opacity: .85; }
   .progress-fill { transition: none; }
   .progress-fill::after { animation: none; }
 }
