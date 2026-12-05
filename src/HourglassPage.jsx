@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const MONTHLY_INVESTMENT = 100_000;
-const ANNUAL_RATE = 0.065;
-const MONTHLY_RATE = (1 + ANNUAL_RATE) ** (1 / 12) - 1;
 const YEARS = 10;
 const MONTHS = YEARS * 12;
 const ANIMATION_START_MONTH = 0;
@@ -35,7 +33,9 @@ function getInvestedPrincipal(month, initialInvestment, monthlyInvestment) {
 export default function HourglassPage() {
   const [initialInvestment, setInitialInvestment] = useState(0);
   const [additionalMonthlyInvestment, setAdditionalMonthlyInvestment] = useState(0);
+  const [annualRatePercent, setAnnualRatePercent] = useState(6.5);
   const [animationMonth, setAnimationMonth] = useState(ANIMATION_START_MONTH);
+  const isDraggingMarkerRef = useRef(false);
   const animationAnchorRef = useRef({
     month: ANIMATION_START_MONTH,
     timestamp: performance.now(),
@@ -46,6 +46,7 @@ export default function HourglassPage() {
     if (reducedMotion.matches) return undefined;
 
     const timer = window.setInterval(() => {
+      if (isDraggingMarkerRef.current) return;
       const anchor = animationAnchorRef.current;
       const month = anchor.month + (performance.now() - anchor.timestamp) / MONTH_STEP_INTERVAL_MS;
       if (month >= MONTHS) {
@@ -62,6 +63,42 @@ export default function HourglassPage() {
     return () => window.clearInterval(timer);
   }, []);
 
+  function setMarkerMonth(month) {
+    const boundedMonth = Math.min(MONTHS, Math.max(ANIMATION_START_MONTH, month));
+    animationAnchorRef.current = { month: boundedMonth, timestamp: performance.now() };
+    setAnimationMonth(boundedMonth);
+  }
+
+  function getMonthAtPointer(event) {
+    const svg = event.currentTarget.ownerSVGElement || event.currentTarget;
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const svgPoint = point.matrixTransform(svg.getScreenCTM().inverse());
+    return (svgPoint.x - CHART.left) / (CHART.right - CHART.left) * MONTHS;
+  }
+
+  function startDraggingMarker(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    isDraggingMarkerRef.current = true;
+    event.currentTarget.ownerSVGElement.setPointerCapture(event.pointerId);
+  }
+
+  function dragMarker(event) {
+    if (!isDraggingMarkerRef.current) return;
+    setMarkerMonth(getMonthAtPointer(event));
+  }
+
+  function stopDraggingMarker(event) {
+    if (!isDraggingMarkerRef.current) return;
+    isDraggingMarkerRef.current = false;
+    animationAnchorRef.current.timestamp = performance.now();
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
   function resumeFromGraphPoint(event) {
     let selectedMonth = animationMonth;
     if (event.type === 'click') {
@@ -74,7 +111,7 @@ export default function HourglassPage() {
       );
       const expectedY = CHART.bottom
         - getInvestedPrincipal(selectedMonth, initialInvestment, monthlyInvestment)
-          * MONTHLY_RATE / axisMax
+          * monthlyRate / axisMax
           * (CHART.bottom - CHART.top);
       if (
         chartX < CHART.left
@@ -84,23 +121,23 @@ export default function HourglassPage() {
         || Math.abs(chartY - expectedY) > 18
       ) return;
     }
-    animationAnchorRef.current = { month: selectedMonth, timestamp: performance.now() };
-    setAnimationMonth(selectedMonth);
+    setMarkerMonth(selectedMonth);
   }
 
   const monthlyInvestment = MONTHLY_INVESTMENT + additionalMonthlyInvestment;
+  const monthlyRate = (1 + annualRatePercent / 100) ** (1 / 12) - 1;
   const projection = Array.from({ length: MONTHS + 1 }, (_, month) => ({
     month,
-    monthlyPayout: getInvestedPrincipal(month, initialInvestment, monthlyInvestment) * MONTHLY_RATE,
+    monthlyPayout: getInvestedPrincipal(month, initialInvestment, monthlyInvestment) * monthlyRate,
   }));
   const finalMonthlyPayout = projection[MONTHS].monthlyPayout;
-  const totalInterestPaid = initialInvestment * MONTHLY_RATE * MONTHS
-    + monthlyInvestment * MONTHLY_RATE * MONTHS * (MONTHS + 1) / 2;
+  const totalInterestPaid = initialInvestment * monthlyRate * MONTHS
+    + monthlyInvestment * monthlyRate * MONTHS * (MONTHS + 1) / 2;
   const totalPrincipalInvested = initialInvestment + monthlyInvestment * MONTHS;
   const axisStep = Math.max(1_000, Math.ceil(finalMonthlyPayout * 1.25 / 7_000) * 1_000);
   const axisMax = axisStep * 7;
   const currentPayout = getInvestedPrincipal(animationMonth, initialInvestment, monthlyInvestment)
-    * MONTHLY_RATE;
+    * monthlyRate;
   const markerDate = new Date(
     START_DATE.getFullYear(),
     START_DATE.getMonth() + Math.floor(animationMonth - ANIMATION_START_MONTH),
@@ -123,7 +160,7 @@ export default function HourglassPage() {
     displayedMonth,
     initialInvestment,
     monthlyInvestment,
-  ) * MONTHLY_RATE;
+  ) * monthlyRate;
   const markerTextAnchor = markerX > CHART.right - 120 ? 'end' : 'start';
   const markerTextX = markerX > CHART.right - 120 ? -12 : 12;
 
@@ -160,7 +197,7 @@ export default function HourglassPage() {
           <div className="compound-assumption">
             <span><strong>{currency.format(initialInvestment)}</strong> initial investment</span>
             <span><strong>{currency.format(monthlyInvestment)}</strong> invested monthly</span>
-            <span><strong>6.5%</strong> effective annual rate</span>
+            <span><strong>{annualRatePercent}%</strong> effective annual rate</span>
             <span><strong>10 years</strong> of monthly investing</span>
           </div>
 
@@ -203,13 +240,33 @@ export default function HourglassPage() {
               </span>
               <small>Added to the monthly ₹1 lakh investment</small>
             </label>
+            <label className="compound-extra-input">
+              <span>Annual interest rate</span>
+              <span className="compound-extra-input-control">
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  inputMode="decimal"
+                  value={annualRatePercent}
+                  aria-label="Annual interest rate percentage"
+                  onChange={event => {
+                    const rate = Number(event.target.value);
+                    setAnnualRatePercent(Number.isFinite(rate) ? Math.min(100, Math.max(0, rate)) : 0);
+                  }}
+                />
+                <span aria-hidden="true">%</span>
+              </span>
+              <small>Effective annual rate</small>
+            </label>
           </div>
 
           <div className="compound-chart-card">
             <div className="compound-chart-heading">
               <div>
                 <strong>Estimated monthly interest payout</strong>
-                <span>Paid out monthly, not reinvested · 6.5% effective annual rate</span>
+                <span>Paid out monthly, not reinvested · {annualRatePercent}% effective annual rate</span>
               </div>
               <div className="compound-legend" aria-hidden="true">
                 <span><i className="compound-legend-growth" /> Monthly payout</span>
@@ -221,8 +278,11 @@ export default function HourglassPage() {
                 className="compound-chart"
                 viewBox="0 0 800 350"
                 role="img"
-                aria-label={`Estimated monthly interest payout reaches ${interestCurrency.format(finalMonthlyPayout)} in year 10 at a 6.5 percent effective annual rate`}
+                aria-label={`Estimated monthly interest payout reaches ${interestCurrency.format(finalMonthlyPayout)} in year 10 at a ${annualRatePercent} percent effective annual rate`}
                 onClick={resumeFromGraphPoint}
+                onPointerMove={dragMarker}
+                onPointerUp={stopDraggingMarker}
+                onPointerCancel={stopDraggingMarker}
               >
                 <defs>
                   <linearGradient id="compound-area-fill" x1="0" x2="0" y1="0" y2="1">
@@ -270,7 +330,29 @@ export default function HourglassPage() {
                 <g
                   className="compound-travelling-marker"
                   transform={`translate(${markerX} ${markerY})`}
-                  aria-hidden="true"
+                  role="slider"
+                  tabIndex="0"
+                  aria-label="Drag to explore the monthly interest payout by date"
+                  aria-valuemin={ANIMATION_START_MONTH}
+                  aria-valuemax={MONTHS}
+                  aria-valuenow={animationMonth.toFixed(1)}
+                  aria-valuetext={`${markerMonthYear}, ${interestCurrency.format(displayedMonthlyPayout)} monthly interest`}
+                  onPointerDown={startDraggingMarker}
+                  onKeyDown={event => {
+                    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+                      event.preventDefault();
+                      setMarkerMonth(animationMonth + 1);
+                    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+                      event.preventDefault();
+                      setMarkerMonth(animationMonth - 1);
+                    } else if (event.key === 'Home') {
+                      event.preventDefault();
+                      setMarkerMonth(ANIMATION_START_MONTH);
+                    } else if (event.key === 'End') {
+                      event.preventDefault();
+                      setMarkerMonth(MONTHS);
+                    }
+                  }}
                 >
                   <circle className="compound-endpoint-halo" r="10" />
                   <circle className="compound-endpoint" r="5" />
@@ -304,7 +386,7 @@ export default function HourglassPage() {
 
           <p className="compound-disclaimer">
             Assumes the monthly investment shown above is added at each month’s end and interest
-            is paid out monthly using the effective monthly equivalent of a 6.5% annual rate,
+            is paid out monthly using the effective monthly equivalent of a {annualRatePercent}% annual rate,
             based on the principal already
             invested. Payouts are not reinvested, so this illustration does not include
             compounding. Actual rates, payout rules, fees and returns depend on the product and
