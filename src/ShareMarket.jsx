@@ -1,5 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { banks } from './Investments.jsx';
+
+const bankQuoteSymbols = {
+  axis: 'BSE:AXISBANK',
+  canara: 'BSE:CANBK',
+  idfc: 'BSE:IDFCFIRSTB',
+  kotak: 'BSE:KOTAKBANK',
+  ujjivan: 'BSE:UJJIVANSFB'
+};
 
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -78,6 +86,102 @@ function MonthlyInterestChart({
         </div>
       </div>
     </div>
+  );
+}
+
+function CurrentBankSharePrices() {
+  const sectionRef = useRef(null);
+  const widgetRefs = useRef([]);
+  const widgetLoadedRef = useRef(false);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+    const page = section.closest('.share-market-page') || section;
+
+    const loadWidget = () => {
+      if (page.hidden || widgetLoadedRef.current) return;
+
+      widgetLoadedRef.current = true;
+      banks.forEach((bank, index) => {
+        const widget = widgetRefs.current[index];
+        if (!widget) return;
+
+        const script = document.createElement('script');
+        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-tickers.js';
+        script.async = true;
+        script.type = 'text/javascript';
+        script.textContent = JSON.stringify({
+          symbols: [{
+            proName: bankQuoteSymbols[bank.id],
+            title: bank.label
+          }],
+          colorTheme: 'light',
+          isTransparent: false,
+          showSymbolLogo: true,
+          locale: 'en'
+        });
+        script.onerror = () => {
+          widgetLoadedRef.current = false;
+          setLoadError(true);
+        };
+        widget.appendChild(script);
+      });
+    };
+
+    loadWidget();
+    const observer = new MutationObserver(loadWidget);
+    observer.observe(page, { attributes: true, attributeFilter: ['hidden'] });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="share-quotes-section"
+      aria-labelledby="shareQuotesTitle"
+    >
+      <div className="share-quotes-heading">
+        <div>
+          <span className="share-market-kicker">INDEPENDENT MARKET DATA</span>
+          <h2 id="shareQuotesTitle">Today’s bank share prices</h2>
+          <p>
+            Share prices are shown in INR, with the daily percentage change. Quotes may be delayed;
+            outside market hours, the latest available price is shown.
+          </p>
+        </div>
+      </div>
+      <div className="tradingview-widget-container">
+        <div className="tradingview-bank-quotes">
+          {banks.map((bank, index) => (
+            <div
+              className="tradingview-bank-quote"
+              key={bank.id}
+              ref={element => { widgetRefs.current[index] = element; }}
+            >
+              <div className="tradingview-widget-container__widget" />
+              <span className="tradingview-quote-currency" aria-hidden="true">INR</span>
+            </div>
+          ))}
+        </div>
+        <div className="tradingview-widget-copyright">
+          <a
+            href="https://www.tradingview.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Market data provided by TradingView
+          </a>
+        </div>
+      </div>
+      {loadError && (
+        <p className="share-quotes-error" role="status">
+          Market quotes could not be loaded. Check your connection and reload the page.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -165,6 +269,8 @@ export default function ShareMarket() {
             </div>
           </div>
 
+          <CurrentBankSharePrices />
+
           <section className="share-growth-summary" aria-label="Investment growth summary">
             <div className="share-growth-message">
               <span className="share-growth-icon" aria-hidden="true">↗</span>
@@ -201,16 +307,6 @@ export default function ShareMarket() {
 
           <div className="share-input-list">
             {results.map(result => {
-              const trend = result.change > 0
-                ? 'up'
-                : result.change < 0
-                  ? 'down'
-                  : 'unchanged';
-              const trendLabel = trend === 'up'
-                ? 'increased'
-                : trend === 'down'
-                  ? 'decreased'
-                  : 'no change';
               return (
                 <div className="share-input-row" key={result.bank.id}>
                   <div className="share-bank-identity">
@@ -218,19 +314,6 @@ export default function ShareMarket() {
                       <img src={result.bank.logo} alt="" />
                     </span>
                     <strong>{result.bank.label}</strong>
-                    <span
-                      className={`share-price-indicator is-${trend}`}
-                      role="img"
-                      aria-label={`Share price ${money.format(result.currentInterest)}, ${trendLabel} from previous month`}
-                    >
-                      <small>SHARE PRICE</small>
-                      <span>
-                        {money.format(result.currentInterest)}
-                        <b aria-hidden="true">
-                          {trend === 'up' ? '↗' : trend === 'down' ? '↘' : '↔'}
-                        </b>
-                      </span>
-                    </span>
                   </div>
                   <label className="share-amount-field">
                     <span className="share-mobile-label">Previous month investment</span>
@@ -293,7 +376,7 @@ export default function ShareMarket() {
             <div className="share-results-heading">
               <div>
                 <h2 id="shareResultsTitle">Monthly interest by bank</h2>
-                <p>The estimated interest is used as the example “share price.”</p>
+                <p>Compare estimated interest from your monthly bank investments.</p>
               </div>
               <span>Previous month vs current month</span>
             </div>
@@ -327,7 +410,7 @@ export default function ShareMarket() {
           </section>
 
           <p className="share-market-disclaimer">
-            Estimates use each bank’s annual rate and a monthly compounding estimate. Interest is visually emphasized in the chart for clarity; displayed amounts show the actual estimates. Actual bank rates and interest may differ. This is not a real share price or investment recommendation.
+            Market quotes are provided independently by TradingView and may be delayed; outside market hours, the latest available price may be shown. Interest comparisons below are estimates based on the rates and investment amounts you enter, not share prices or investment recommendations.
           </p>
         </section>
       </main>
