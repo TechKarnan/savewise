@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const MONTHLY_INVESTMENT = 100_000;
+const DEFAULT_MONTHLY_INVESTMENT = 100_000;
 const YEARS = 10;
 const MONTHS = YEARS * 12;
 const ANIMATION_START_MONTH = 0;
@@ -26,13 +26,24 @@ function getPoint(month, amount, maxValue) {
   return `${x.toFixed(1)},${y.toFixed(1)}`;
 }
 
-function getInvestedPrincipal(month, initialInvestment, monthlyInvestment) {
-  return initialInvestment + monthlyInvestment * Math.max(0, month);
+function getProjectionValueAtMonth(projection, month, valueKey) {
+  const lowerMonth = Math.floor(month);
+  const upperMonth = Math.min(projection.length - 1, lowerMonth + 1);
+  const progress = month - lowerMonth;
+  return projection[lowerMonth][valueKey]
+    + (projection[upperMonth][valueKey] - projection[lowerMonth][valueKey]) * progress;
+}
+
+function formatCompoundAxisValue(value) {
+  if (value >= 10_000_000) return `₹${(value / 10_000_000).toFixed(1)}Cr`;
+  if (value >= 100_000) return `₹${(value / 100_000).toFixed(1)}L`;
+  return value === 0 ? '₹0' : `₹${Math.round(value / 1_000)}k`;
 }
 
 export default function HourglassPage() {
   const [initialInvestment, setInitialInvestment] = useState(0);
-  const [additionalMonthlyInvestment, setAdditionalMonthlyInvestment] = useState(0);
+  const [monthlyInvestment, setMonthlyInvestment] = useState(DEFAULT_MONTHLY_INVESTMENT);
+  const [monthlyCompoundInvestment, setMonthlyCompoundInvestment] = useState(0);
   const [annualRatePercent, setAnnualRatePercent] = useState(6.5);
   const [animationMonth, setAnimationMonth] = useState(ANIMATION_START_MONTH);
   const isDraggingMarkerRef = useRef(false);
@@ -109,35 +120,55 @@ export default function HourglassPage() {
         animationMonth,
         Math.max(ANIMATION_START_MONTH, (chartX - CHART.left) / (CHART.right - CHART.left) * MONTHS),
       );
-      const expectedY = CHART.bottom
-        - getInvestedPrincipal(selectedMonth, initialInvestment, monthlyInvestment)
-          * monthlyRate / axisMax
-          * (CHART.bottom - CHART.top);
+      const expectedBaseY = CHART.bottom
+        - getProjectionValueAtMonth(projection, selectedMonth, 'basePayout')
+          / axisMax * (CHART.bottom - CHART.top);
+      const expectedCompoundY = CHART.bottom
+        - getProjectionValueAtMonth(projection, selectedMonth, 'compoundValue')
+          / compoundAxisMax * (CHART.bottom - CHART.top);
       if (
         chartX < CHART.left
         || chartX > markerX
         || chartY < CHART.top
         || chartY > CHART.bottom
-        || Math.abs(chartY - expectedY) > 18
+        || Math.min(Math.abs(chartY - expectedBaseY), Math.abs(chartY - expectedCompoundY)) > 18
       ) return;
     }
     setMarkerMonth(selectedMonth);
   }
 
-  const monthlyInvestment = MONTHLY_INVESTMENT + additionalMonthlyInvestment;
   const monthlyRate = (1 + annualRatePercent / 100) ** (1 / 12) - 1;
-  const projection = Array.from({ length: MONTHS + 1 }, (_, month) => ({
-    month,
-    monthlyPayout: getInvestedPrincipal(month, initialInvestment, monthlyInvestment) * monthlyRate,
-  }));
-  const finalMonthlyPayout = projection[MONTHS].monthlyPayout;
-  const totalInterestPaid = initialInvestment * monthlyRate * MONTHS
-    + monthlyInvestment * monthlyRate * MONTHS * (MONTHS + 1) / 2;
-  const totalPrincipalInvested = initialInvestment + monthlyInvestment * MONTHS;
-  const axisStep = Math.max(1_000, Math.ceil(finalMonthlyPayout * 1.25 / 7_000) * 1_000);
+  const projection = [{
+    month: 0,
+    basePayout: initialInvestment * monthlyRate,
+    compoundValue: 0,
+  }];
+  for (
+    let month = 1, baseValue = initialInvestment, compoundValue = 0;
+    month <= MONTHS;
+    month += 1
+  ) {
+    baseValue += monthlyInvestment;
+    compoundValue = (compoundValue + monthlyCompoundInvestment) * (1 + monthlyRate);
+    projection.push({
+      month,
+      basePayout: baseValue * monthlyRate,
+      compoundValue,
+    });
+  }
+  const finalBasePayout = projection[MONTHS].basePayout;
+  const finalCompoundValue = projection[MONTHS].compoundValue;
+  const compoundPrincipal = monthlyCompoundInvestment * MONTHS;
+  const finalCompoundInterest = finalCompoundValue - compoundPrincipal;
+  const axisStep = Math.max(1_000, Math.ceil(finalBasePayout * 1.25 / 7_000) * 1_000);
   const axisMax = axisStep * 7;
-  const currentPayout = getInvestedPrincipal(animationMonth, initialInvestment, monthlyInvestment)
-    * monthlyRate;
+  const compoundAxisStep = Math.max(
+    1_000,
+    Math.ceil(finalCompoundValue * 1.25 / 7_000) * 1_000,
+  );
+  const compoundAxisMax = compoundAxisStep * 7;
+  const currentBasePayout = getProjectionValueAtMonth(projection, animationMonth, 'basePayout');
+  const currentCompoundValue = getProjectionValueAtMonth(projection, animationMonth, 'compoundValue');
   const markerDate = new Date(
     START_DATE.getFullYear(),
     START_DATE.getMonth() + Math.floor(animationMonth - ANIMATION_START_MONTH),
@@ -147,20 +178,24 @@ export default function HourglassPage() {
     month: 'short',
     year: 'numeric',
   }).format(markerDate);
-  const [markerX, markerY] = getPoint(animationMonth, currentPayout, axisMax).split(',').map(Number);
-  const payoutLine = [
+  const [markerX, markerY] = getPoint(animationMonth, currentBasePayout, axisMax).split(',').map(Number);
+  const markerCompoundY = Number(getPoint(animationMonth, currentCompoundValue, compoundAxisMax).split(',')[1]);
+  const basePayoutLine = [
     ...projection
       .filter(({ month }) => month < animationMonth)
-      .map(({ month, monthlyPayout }) => getPoint(month, monthlyPayout, axisMax)),
+      .map(({ month, basePayout }) => getPoint(month, basePayout, axisMax)),
     `${markerX},${markerY}`,
   ].join(' ');
-  const payoutArea = `${CHART.left},${CHART.bottom} ${payoutLine} ${markerX},${CHART.bottom}`;
+  const compoundValueLine = [
+    ...projection
+      .filter(({ month }) => month < animationMonth)
+      .map(({ month, compoundValue }) => getPoint(month, compoundValue, compoundAxisMax)),
+    `${markerX},${markerCompoundY}`,
+  ].join(' ');
+  const basePayoutArea = `${CHART.left},${CHART.bottom} ${basePayoutLine} ${markerX},${CHART.bottom}`;
   const displayedMonth = Math.floor(animationMonth);
-  const displayedMonthlyPayout = getInvestedPrincipal(
-    displayedMonth,
-    initialInvestment,
-    monthlyInvestment,
-  ) * monthlyRate;
+  const displayedBasePayout = getProjectionValueAtMonth(projection, displayedMonth, 'basePayout');
+  const displayedCompoundValue = getProjectionValueAtMonth(projection, displayedMonth, 'compoundValue');
   const markerTextAnchor = markerX > CHART.right - 120 ? 'end' : 'start';
   const markerTextX = markerX > CHART.right - 120 ? -12 : 12;
 
@@ -187,16 +222,17 @@ export default function HourglassPage() {
 
         <section className="compound-panel">
           <div className="compound-heading">
-            <span className="share-market-kicker">MONTHLY INTEREST PAYOUTS</span>
+            <span className="share-market-kicker">MONTHLY INVESTMENT GROWTH</span>
             <h1 id="hourglassTitle">Small steps. A bigger future.</h1>
             <p>
-              See estimated monthly interest payouts based on the same effective monthly-rate method used in the bank comparison.
+              Compare monthly interest payouts with the growth of a separately compounded monthly investment.
             </p>
           </div>
 
           <div className="compound-assumption">
             <span><strong>{currency.format(initialInvestment)}</strong> initial investment</span>
-            <span><strong>{currency.format(monthlyInvestment)}</strong> invested monthly</span>
+            <span><strong>{currency.format(monthlyInvestment)}</strong> monthly non-compound investment</span>
+            <span><strong>{currency.format(monthlyCompoundInvestment)}</strong> monthly compound investment</span>
             <span><strong>{annualRatePercent}%</strong> effective annual rate</span>
             <span><strong>10 years</strong> of monthly investing</span>
           </div>
@@ -222,7 +258,26 @@ export default function HourglassPage() {
               <small>One-time amount invested at the start</small>
             </label>
             <label className="compound-extra-input">
-              <span>Add to monthly investment</span>
+              <span>Monthly non-compound investment</span>
+              <span className="compound-extra-input-control">
+                <span aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="10000"
+                  inputMode="numeric"
+                  value={monthlyInvestment}
+                  aria-label="Monthly non-compound investment amount"
+                  onChange={event => {
+                    const amount = Number(event.target.value);
+                    setMonthlyInvestment(Number.isFinite(amount) ? Math.max(0, amount) : 0);
+                  }}
+                />
+              </span>
+              <small>Monthly contribution; payout interest is not reinvested</small>
+            </label>
+            <label className="compound-extra-input">
+              <span>Monthly compound investment</span>
               <span className="compound-extra-input-control">
                 <span aria-hidden="true">₹</span>
                 <input
@@ -230,15 +285,15 @@ export default function HourglassPage() {
                   min="0"
                   step="1000"
                   inputMode="numeric"
-                  value={additionalMonthlyInvestment}
-                  aria-label="Additional amount to invest each month"
+                  value={monthlyCompoundInvestment}
+                  aria-label="Monthly compound investment amount"
                   onChange={event => {
                     const amount = Number(event.target.value);
-                    setAdditionalMonthlyInvestment(Number.isFinite(amount) ? Math.max(0, amount) : 0);
+                    setMonthlyCompoundInvestment(Number.isFinite(amount) ? Math.max(0, amount) : 0);
                   }}
                 />
               </span>
-              <small>Added to the monthly ₹1 lakh investment</small>
+              <small>Added to the initial investment and compounded monthly</small>
             </label>
             <label className="compound-extra-input">
               <span>Annual interest rate</span>
@@ -265,11 +320,12 @@ export default function HourglassPage() {
           <div className="compound-chart-card">
             <div className="compound-chart-heading">
               <div>
-                <strong>Estimated monthly interest payout</strong>
-                <span>Paid out monthly, not reinvested · {annualRatePercent}% effective annual rate</span>
+                <strong>Monthly interest payout + compounded investment value</strong>
+                <span>Non-compound payout stays separate · {annualRatePercent}% effective annual rate</span>
               </div>
               <div className="compound-legend" aria-hidden="true">
-                <span><i className="compound-legend-growth" /> Monthly payout</span>
+                <span><i className="compound-legend-growth" /> Monthly interest payout (left scale)</span>
+                <span><i className="compound-legend-additional" /> Compound investment value from ₹0 (right scale)</span>
               </div>
             </div>
 
@@ -278,7 +334,7 @@ export default function HourglassPage() {
                 className="compound-chart"
                 viewBox="0 0 800 350"
                 role="img"
-                aria-label={`Estimated monthly interest payout reaches ${interestCurrency.format(finalMonthlyPayout)} in year 10 at a ${annualRatePercent} percent effective annual rate`}
+                aria-label={`After 10 years, monthly non-compound interest is ${interestCurrency.format(finalBasePayout)} and the compound investment value is ${currency.format(finalCompoundValue)}, at ${annualRatePercent} percent effective annual rate`}
                 onClick={resumeFromGraphPoint}
                 onPointerMove={dragMarker}
                 onPointerUp={stopDraggingMarker}
@@ -301,6 +357,23 @@ export default function HourglassPage() {
                     </g>
                   );
                 })}
+                {(initialInvestment > 0 || monthlyCompoundInvestment > 0) && Array.from(
+                  { length: 8 },
+                  (_, index) => index * compoundAxisStep,
+                ).map(value => {
+                  const y = CHART.bottom - value / compoundAxisMax * (CHART.bottom - CHART.top);
+                  return (
+                    <text
+                      className="compound-axis-label compound-additional-axis-label"
+                      key={`compound-${value}`}
+                      x={CHART.right + 12}
+                      y={y + 4}
+                      textAnchor="start"
+                    >
+                      {formatCompoundAxisValue(value)}
+                    </text>
+                  );
+                })}
                 {[0, 2, 4, 6, 8, 10].map(year => {
                   const x = CHART.left + year / YEARS * (CHART.right - CHART.left);
                   return (
@@ -312,10 +385,10 @@ export default function HourglassPage() {
                     </g>
                   );
                 })}
-                <polygon className="compound-growth-area" points={payoutArea} />
+                <polygon className="compound-growth-area" points={basePayoutArea} />
                 <polyline
                   className="compound-line-hitarea"
-                  points={payoutLine}
+                  points={basePayoutLine}
                   role="button"
                   tabIndex="0"
                   aria-label="Restart the animation from this point on the graph"
@@ -326,17 +399,60 @@ export default function HourglassPage() {
                     }
                   }}
                 />
-                <polyline className="compound-growth-line" points={payoutLine} />
+                <polyline className="compound-growth-line" points={basePayoutLine} />
+                {(initialInvestment > 0 || monthlyCompoundInvestment > 0) && (
+                  <>
+                    <polyline className="compound-additional-line" points={compoundValueLine} />
+                    <g
+                      className="compound-travelling-marker compound-additional-marker"
+                      transform={`translate(${markerX} ${markerCompoundY})`}
+                      role="slider"
+                      tabIndex="0"
+                      aria-label="Drag to explore the monthly compound investment value by date"
+                      aria-valuemin={ANIMATION_START_MONTH}
+                      aria-valuemax={MONTHS}
+                      aria-valuenow={animationMonth.toFixed(1)}
+                      aria-valuetext={`${markerMonthYear}, ${currency.format(displayedCompoundValue)} compound investment value`}
+                      onPointerDown={startDraggingMarker}
+                      onKeyDown={event => {
+                        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+                          event.preventDefault();
+                          setMarkerMonth(animationMonth + 1);
+                        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+                          event.preventDefault();
+                          setMarkerMonth(animationMonth - 1);
+                        } else if (event.key === 'Home') {
+                          event.preventDefault();
+                          setMarkerMonth(ANIMATION_START_MONTH);
+                        } else if (event.key === 'End') {
+                          event.preventDefault();
+                          setMarkerMonth(MONTHS);
+                        }
+                      }}
+                    >
+                      <circle className="compound-endpoint-halo" r="10" />
+                      <circle className="compound-endpoint" r="5" />
+                      <text
+                        className="compound-endpoint-label compound-additional-label"
+                        x={markerTextX}
+                        y="18"
+                        textAnchor={markerTextAnchor}
+                      >
+                        {markerMonthYear} · {currency.format(displayedCompoundValue)}
+                      </text>
+                    </g>
+                  </>
+                )}
                 <g
                   className="compound-travelling-marker"
                   transform={`translate(${markerX} ${markerY})`}
                   role="slider"
                   tabIndex="0"
-                  aria-label="Drag to explore the monthly interest payout by date"
+                  aria-label="Drag to explore the base monthly interest payout by date"
                   aria-valuemin={ANIMATION_START_MONTH}
                   aria-valuemax={MONTHS}
                   aria-valuenow={animationMonth.toFixed(1)}
-                  aria-valuetext={`${markerMonthYear}, ${interestCurrency.format(displayedMonthlyPayout)} monthly interest`}
+                  aria-valuetext={`${markerMonthYear}, ${interestCurrency.format(displayedBasePayout)} monthly interest payout from base investment`}
                   onPointerDown={startDraggingMarker}
                   onKeyDown={event => {
                     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
@@ -362,7 +478,7 @@ export default function HourglassPage() {
                     y="-14"
                     textAnchor={markerTextAnchor}
                   >
-                    {markerMonthYear} · {interestCurrency.format(displayedMonthlyPayout)} / mo
+                    {markerMonthYear} · {interestCurrency.format(displayedBasePayout)}
                   </text>
                 </g>
               </svg>
@@ -371,26 +487,26 @@ export default function HourglassPage() {
 
           <div className="compound-results">
             <div>
-              <span>Monthly payout in year 10</span>
-              <strong>{interestCurrency.format(finalMonthlyPayout)}</strong>
+              <span>Monthly interest in year 10</span>
+              <strong>{interestCurrency.format(finalBasePayout)}</strong>
             </div>
             <div>
-              <span>Total principal invested</span>
-              <strong>{currency.format(totalPrincipalInvested)}</strong>
+              <span>Compound investment value in year 10</span>
+              <strong>{currency.format(finalCompoundValue)}</strong>
             </div>
             <div>
-              <span>Total interest paid over 10 years</span>
-              <strong>{interestCurrency.format(totalInterestPaid)}</strong>
+              <span>Interest earned on compound investment</span>
+              <strong>{currency.format(finalCompoundInterest)}</strong>
             </div>
           </div>
 
           <p className="compound-disclaimer">
-            Assumes the monthly investment shown above is added at each month’s end and interest
-            is paid out monthly using the effective monthly equivalent of a {annualRatePercent}% annual rate,
-            based on the principal already
-            invested. Payouts are not reinvested, so this illustration does not include
-            compounding. Actual rates, payout rules, fees and returns depend on the product and
-            are not guaranteed.
+            The green line shows monthly interest paid out on the initial investment and monthly
+            non-compound investment. The gold line starts at ₹0 and shows only monthly compound
+            contributions, with interest reinvested monthly; it excludes the initial investment.
+            These are separate projections. Estimates use
+            the effective monthly equivalent of a {annualRatePercent}% annual rate and are
+            illustrative, not guaranteed.
           </p>
         </section>
       </main>
