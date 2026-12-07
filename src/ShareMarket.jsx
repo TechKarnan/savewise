@@ -9,6 +9,14 @@ const bankQuoteSymbols = {
   ujjivan: 'BSE:UJJIVANSFB'
 };
 
+const bankMarketCapCategories = {
+  axis: 'Large-cap',
+  canara: 'Large-cap',
+  idfc: 'Mid-cap',
+  kotak: 'Large-cap',
+  ujjivan: 'Small-cap'
+};
+
 const bankQuoteApi = 'https://scanner.tradingview.com/india/scan';
 const bankQuoteColumns = [
   'name',
@@ -17,7 +25,8 @@ const bankQuoteColumns = [
   'change_abs',
   'exchange',
   'update_mode',
-  'update_time'
+  'update_time',
+  'float_shares_outstanding'
 ];
 
 const money = new Intl.NumberFormat('en-IN', {
@@ -138,8 +147,71 @@ function CurrentBankSharePrices() {
   const requestRef = useRef(null);
   const loadQuotesRef = useRef(null);
   const [quotes, setQuotes] = useState({});
+  const [totalInvestment, setTotalInvestment] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const parsedInvestment = Number(totalInvestment);
+  const investmentAmount = Number.isFinite(parsedInvestment) && parsedInvestment > 0
+    ? parsedInvestment
+    : 0;
+  const totalFreeFloatMarketCap = banks.reduce(
+    (total, bank) => total + (quotes[bank.id]?.freeFloatMarketCap || 0),
+    0
+  );
+  const portfolioReady = investmentAmount > 0 &&
+    banks.every(bank =>
+      quotes[bank.id]?.previousClose > 0 &&
+      quotes[bank.id]?.freeFloatMarketCap > 0
+    );
+  const shareInvestments = banks.map(bank => {
+    const quote = quotes[bank.id];
+    if (!quote || quote.previousClose <= 0) {
+      return {
+        bank,
+        quote,
+        units: 0,
+        allocationWeight: 0,
+        allocation: 0,
+        currentValue: 0,
+        purchaseCost: 0
+      };
+    }
+
+    const allocationWeight = totalFreeFloatMarketCap > 0
+      ? quote.freeFloatMarketCap / totalFreeFloatMarketCap
+      : 0;
+    const allocation = portfolioReady ? investmentAmount * allocationWeight : 0;
+    const units = Math.floor(allocation / quote.previousClose + 1e-10);
+    const purchaseCost = units * quote.previousClose;
+    const currentValue = units * quote.price;
+    return {
+      bank,
+      quote,
+      units,
+      allocationWeight,
+      allocation,
+      currentValue,
+      purchaseCost
+    };
+  });
+  const cashRemaining = portfolioReady
+    ? Math.max(0, investmentAmount - shareInvestments.reduce(
+      (total, investment) => total + investment.purchaseCost,
+      0
+    ))
+    : 0;
+  const portfolioCurrentValue = portfolioReady
+    ? cashRemaining + shareInvestments.reduce(
+      (total, investment) => total + investment.currentValue,
+      0
+    )
+    : 0;
+  const portfolioProfitLoss = portfolioReady
+    ? portfolioCurrentValue - investmentAmount
+    : 0;
+  const portfolioReturn = portfolioReady
+    ? portfolioProfitLoss / investmentAmount * 100
+    : 0;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -186,9 +258,12 @@ function CurrentBankSharePrices() {
           if (
             !Array.isArray(data) ||
             !Number.isFinite(data[1]) ||
+            data[1] <= 0 ||
             !Number.isFinite(data[2]) ||
             !Number.isFinite(data[3]) ||
-            !Number.isFinite(data[6])
+            !Number.isFinite(data[6]) ||
+            !Number.isFinite(data[7]) ||
+            data[7] <= 0
           ) {
             throw new Error(`Quote data is unavailable for ${symbol}`);
           }
@@ -197,6 +272,8 @@ function CurrentBankSharePrices() {
             price: data[1],
             percentageChange: data[2],
             change: data[3],
+            previousClose: data[1] - data[3],
+            freeFloatMarketCap: data[1] * data[7],
             updateMode: typeof data[5] === 'string' ? data[5] : '',
             timestamp: data[6]
           }];
@@ -267,9 +344,64 @@ function CurrentBankSharePrices() {
           </button>
         </div>
       </div>
+      <div className="share-investment-planner">
+        <label className="share-investment-input" htmlFor="shareInvestmentAmount">
+          <span>Total amount to invest across these five shares</span>
+          <span className="share-investment-input-wrap">
+            <b aria-hidden="true">₹</b>
+            <input
+              id="shareInvestmentAmount"
+              type="number"
+              min="0"
+              step="1000"
+              inputMode="decimal"
+              placeholder="Enter total investment"
+              value={totalInvestment}
+              onChange={event => setTotalInvestment(event.target.value)}
+            />
+          </span>
+        </label>
+        <p>
+          Many index funds use free-float market-cap weights. This estimate weights these five banks
+          by share price × float shares; it is not an official index. Only whole shares are purchased,
+          and any remainder stays as cash. Daily gain or loss is estimated from the previous close
+          and excludes fees and taxes.
+        </p>
+      </div>
+      {investmentAmount > 0 && (
+        portfolioReady ? (
+          <div className="share-investment-summary" aria-live="polite">
+            <div>
+              <span>Total budget</span>
+              <strong>{money.format(investmentAmount)}</strong>
+            </div>
+            <div>
+              <span>Current value</span>
+              <strong>{money.format(portfolioCurrentValue)}</strong>
+            </div>
+            <div>
+              <span>Cash remaining</span>
+              <strong>{money.format(cashRemaining)}</strong>
+            </div>
+            <div className={portfolioProfitLoss >= 0 ? 'is-up' : 'is-down'}>
+              <span>Today’s profit / loss</span>
+              <strong>
+                {portfolioProfitLoss > 0 ? '+' : portfolioProfitLoss < 0 ? '−' : ''}
+                {money.format(Math.abs(portfolioProfitLoss))}
+                {' '}({portfolioReturn > 0 ? '+' : ''}{portfolioReturn.toFixed(2)}%)
+              </strong>
+            </div>
+          </div>
+        ) : (
+          <p className="share-investment-wait" role="status">
+            {loading
+              ? 'Loading all five quotes and float-share data to calculate the portfolio…'
+              : 'Portfolio calculation is unavailable until quotes and float-share data load for all five banks.'}
+          </p>
+        )
+      )}
       <div className="share-quote-cards">
-        {banks.map(bank => {
-          const quote = quotes[bank.id];
+        {shareInvestments.map(({ bank, quote, units, allocationWeight, allocation }) => {
           const isUp = quote?.percentageChange > 0;
           const isDown = quote?.percentageChange < 0;
           const [exchange, ticker] = bankQuoteSymbols[bank.id].split(':');
@@ -282,6 +414,9 @@ function CurrentBankSharePrices() {
                 <div className="share-quote-bank-identity">
                   <strong>{bank.label}</strong>
                   <span>{ticker} · {exchange}</span>
+                  <small className={`share-quote-cap-category share-quote-cap-${bankMarketCapCategories[bank.id].toLowerCase().replace('-cap', '')}`}>
+                    {bankMarketCapCategories[bank.id]}
+                  </small>
                 </div>
                 <span className="share-quote-currency">INR</span>
               </div>
@@ -317,6 +452,20 @@ function CurrentBankSharePrices() {
                       View on TradingView ↗
                     </a>
                   </div>
+                  {investmentAmount > 0 && (
+                    <div className="share-quote-investment">
+                      {portfolioReady && (
+                        <div>
+                          <span>Estimated share of budget</span>
+                          <strong>{(allocationWeight * 100).toFixed(2)}%</strong>
+                        </div>
+                      )}
+                      <div className="share-quote-investment-shares">
+                        <span>Whole shares to buy</span>
+                        <strong>{units} {units === 1 ? 'share' : 'shares'}</strong>
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 <p className="share-quote-pending">
