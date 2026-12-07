@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { banks } from './Investments.jsx';
+import { BankLogo, banks } from './Investments.jsx';
 
 const bankQuoteSymbols = {
   axis: 'BSE:AXISBANK',
@@ -8,6 +8,17 @@ const bankQuoteSymbols = {
   kotak: 'BSE:KOTAKBANK',
   ujjivan: 'BSE:UJJIVANSFB'
 };
+
+const bankQuoteApi = 'https://scanner.tradingview.com/india/scan';
+const bankQuoteColumns = [
+  'name',
+  'close',
+  'change',
+  'change_abs',
+  'exchange',
+  'update_mode',
+  'update_time'
+];
 
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -43,6 +54,39 @@ function formatCompactPrincipal(amount) {
     return `₹${(amount / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
   }
   return principalMoney.format(amount);
+}
+
+function formatQuoteTimestamp(timestamp) {
+  const date = new Date(timestamp * 1000);
+  const indiaTimeParts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date);
+  const indiaHour = Number(indiaTimeParts.find(part => part.type === 'hour')?.value);
+  const indiaMinute = Number(indiaTimeParts.find(part => part.type === 'minute')?.value);
+  const dateLabel = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    month: 'short',
+    day: 'numeric'
+  }).format(date);
+  const timeLabel = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  }).format(date);
+  const isAfterMarketClose = indiaHour * 60 + indiaMinute >= 15 * 60 + 30;
+
+  return `${isAfterMarketClose ? 'At close on' : 'As of'} ${dateLabel}, ${timeLabel} GMT+5:30`;
+}
+
+function getQuoteDelayLabel(updateMode) {
+  const delaySeconds = Number(updateMode.match(/delayed_streaming_(\d+)/)?.[1]);
+  return Number.isFinite(delaySeconds) && delaySeconds > 0
+    ? `Delayed by ${Math.round(delaySeconds / 60)} min`
+    : 'Delayed market data';
 }
 
 function MonthlyInterestChart({
@@ -91,50 +135,103 @@ function MonthlyInterestChart({
 
 function CurrentBankSharePrices() {
   const sectionRef = useRef(null);
-  const widgetRefs = useRef([]);
-  const widgetLoadedRef = useRef(false);
-  const [loadError, setLoadError] = useState(false);
+  const requestRef = useRef(null);
+  const loadQuotesRef = useRef(null);
+  const [quotes, setQuotes] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return undefined;
     const page = section.closest('.share-market-page') || section;
 
-    const loadWidget = () => {
-      if (page.hidden || widgetLoadedRef.current) return;
+    const loadQuotes = async () => {
+      if (page.hidden || document.hidden) return;
 
-      widgetLoadedRef.current = true;
-      banks.forEach((bank, index) => {
-        const widget = widgetRefs.current[index];
-        if (!widget) return;
+      requestRef.current?.abort();
+      const controller = new AbortController();
+      requestRef.current = controller;
+      setLoading(true);
+      setLoadError('');
 
-        const script = document.createElement('script');
-        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-tickers.js';
-        script.async = true;
-        script.type = 'text/javascript';
-        script.textContent = JSON.stringify({
-          symbols: [{
-            proName: bankQuoteSymbols[bank.id],
-            title: bank.label
-          }],
-          colorTheme: 'light',
-          isTransparent: false,
-          showSymbolLogo: true,
-          locale: 'en'
+      try {
+        const response = await fetch(bankQuoteApi, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            symbols: {
+              tickers: banks.map(bank => bankQuoteSymbols[bank.id]),
+              query: { types: [] }
+            },
+            columns: bankQuoteColumns
+          }),
+          signal: controller.signal
         });
-        script.onerror = () => {
-          widgetLoadedRef.current = false;
-          setLoadError(true);
-        };
-        widget.appendChild(script);
-      });
+        if (!response.ok) {
+          throw new Error(`Quote service returned HTTP ${response.status}`);
+        }
+
+        const payload = await response.json();
+        if (!Array.isArray(payload.data)) {
+          throw new Error('Quote service returned an invalid response');
+        }
+
+        const quotesBySymbol = new Map(
+          payload.data.map(row => [row.s, row.d])
+        );
+        const nextQuotes = Object.fromEntries(banks.map(bank => {
+          const symbol = bankQuoteSymbols[bank.id];
+          const data = quotesBySymbol.get(symbol);
+          if (
+            !Array.isArray(data) ||
+            !Number.isFinite(data[1]) ||
+            !Number.isFinite(data[2]) ||
+            !Number.isFinite(data[3]) ||
+            !Number.isFinite(data[6])
+          ) {
+            throw new Error(`Quote data is unavailable for ${symbol}`);
+          }
+
+          return [bank.id, {
+            price: data[1],
+            percentageChange: data[2],
+            change: data[3],
+            updateMode: typeof data[5] === 'string' ? data[5] : '',
+            timestamp: data[6]
+          }];
+        }));
+
+        if (requestRef.current === controller) {
+          setQuotes(nextQuotes);
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError' && requestRef.current === controller) {
+          setLoadError('Share prices could not be loaded. Check your connection and try again.');
+        }
+      } finally {
+        if (requestRef.current === controller) {
+          requestRef.current = null;
+          setLoading(false);
+        }
+      }
     };
 
-    loadWidget();
-    const observer = new MutationObserver(loadWidget);
+    loadQuotesRef.current = loadQuotes;
+    loadQuotes();
+    const handleVisibilityChange = () => {
+      if (!document.hidden) loadQuotes();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const observer = new MutationObserver(loadQuotes);
     observer.observe(page, { attributes: true, attributeFilter: ['hidden'] });
 
-    return () => observer.disconnect();
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      observer.disconnect();
+      requestRef.current?.abort();
+      loadQuotesRef.current = null;
+    };
   }, []);
 
   return (
@@ -146,41 +243,94 @@ function CurrentBankSharePrices() {
       <div className="share-quotes-heading">
         <div>
           <span className="share-market-kicker">INDEPENDENT MARKET DATA</span>
-          <h2 id="shareQuotesTitle">Today’s bank share prices</h2>
+          <div className="share-quotes-title-row">
+            <h2 id="shareQuotesTitle">Today’s bank share prices</h2>
+          </div>
           <p>
-            Share prices are shown in INR, with the daily percentage change. Quotes may be delayed;
-            outside market hours, the latest available price is shown.
+            Prices and daily changes are fetched from TradingView’s scanner API. Quotes are delayed;
+            the source is unofficial and may change.
           </p>
         </div>
-      </div>
-      <div className="tradingview-widget-container">
-        <div className="tradingview-bank-quotes">
-          {banks.map((bank, index) => (
-            <div
-              className="tradingview-bank-quote"
-              key={bank.id}
-              ref={element => { widgetRefs.current[index] = element; }}
-            >
-              <div className="tradingview-widget-container__widget" />
-              <span className="tradingview-quote-currency" aria-hidden="true">INR</span>
-            </div>
-          ))}
-        </div>
-        <div className="tradingview-widget-copyright">
-          <a
-            href="https://www.tradingview.com/"
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="share-quotes-actions">
+          <img
+            className="share-market-figures"
+            src={`${import.meta.env.BASE_URL}bull-and-bear-market.jpg`}
+            alt="Bull and bear market emblem"
+          />
+          <button
+            className="share-quotes-refresh"
+            type="button"
+            onClick={() => loadQuotesRef.current?.()}
+            disabled={loading}
           >
-            Market data provided by TradingView
-          </a>
+            {loading ? 'Refreshing…' : 'Refresh prices'}
+          </button>
         </div>
       </div>
-      {loadError && (
-        <p className="share-quotes-error" role="status">
-          Market quotes could not be loaded. Check your connection and reload the page.
-        </p>
-      )}
+      <div className="share-quote-cards">
+        {banks.map(bank => {
+          const quote = quotes[bank.id];
+          const isUp = quote?.percentageChange > 0;
+          const isDown = quote?.percentageChange < 0;
+          const [exchange, ticker] = bankQuoteSymbols[bank.id].split(':');
+          const tradingViewUrl = `https://www.tradingview.com/symbols/${exchange}-${ticker}/`;
+
+          return (
+            <article className="share-quote-card" key={bank.id}>
+              <div className="share-quote-card-heading">
+                <BankLogo bank={bank} />
+                <div className="share-quote-bank-identity">
+                  <strong>{bank.label}</strong>
+                  <span>{ticker} · {exchange}</span>
+                </div>
+                <span className="share-quote-currency">INR</span>
+              </div>
+              {quote ? (
+                <>
+                  <div className="share-quote-values">
+                    <a
+                      className="share-quote-price-link"
+                      href={tradingViewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View ${bank.label} price and chart on TradingView`}
+                    >
+                      {money.format(quote.price)}
+                    </a>
+                    <span className={isUp ? 'is-up' : isDown ? 'is-down' : 'is-unchanged'}>
+                      {quote.change > 0 ? '+' : quote.change < 0 ? '−' : ''}
+                      {money.format(Math.abs(quote.change))}
+                    </span>
+                    <span className={isUp ? 'is-up' : isDown ? 'is-down' : 'is-unchanged'}>
+                      {quote.percentageChange > 0 ? '+' : quote.percentageChange < 0 ? '−' : ''}
+                      {Math.abs(quote.percentageChange).toFixed(2)}%
+                    </span>
+                  </div>
+                  <div className="share-quote-meta">
+                    <span>{formatQuoteTimestamp(quote.timestamp)}</span>
+                    <span>{getQuoteDelayLabel(quote.updateMode)}</span>
+                    <a
+                      href={tradingViewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View on TradingView ↗
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <p className="share-quote-pending">
+                  {loading ? 'Loading quote…' : 'Quote unavailable'}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      {loadError && <p className="share-quotes-error" role="alert">{loadError}</p>}
+      <p className="share-quotes-attribution">
+        Market data from TradingView. The scanner endpoint is undocumented and may change.
+      </p>
     </section>
   );
 }
