@@ -400,7 +400,7 @@ export default function App() {
       } catch (error) {
         $('statementInterest').textContent = preciseFmt.format(0);
         $('statementBankTotals').replaceChildren();
-        appendMessage(`Could not load saved notification estimates: ${error.message}`);
+        appendMessage(`Could not load saved estimates: ${error.message}`);
         return;
       }
 
@@ -442,7 +442,7 @@ export default function App() {
       if (bankTotals.size === 0) {
         const emptySummary = document.createElement('p');
         emptySummary.className = 'statement-bank-totals-empty';
-        emptySummary.textContent = 'Bank totals appear after scheduled notifications are saved.';
+        emptySummary.textContent = 'Bank totals appear after scheduled estimates are saved.';
         bankTotalsContainer.appendChild(emptySummary);
       } else {
         const fragment = document.createDocumentFragment();
@@ -468,7 +468,7 @@ export default function App() {
       if (!selectedEntries.length) {
         appendMessage(isFutureMonth
           ? 'No scheduled estimates are saved for this month yet.'
-          : 'No scheduled notification estimates have been saved for this month.');
+          : 'No scheduled estimates have been saved for this month.');
         return;
       }
 
@@ -500,9 +500,9 @@ export default function App() {
         const bankCopy = document.createElement('span');
         bankCopy.className = 'statement-bank-copy';
         const bankName = document.createElement('strong');
-        bankName.textContent = entry.bank.label + ' · INTEREST ESTIMATE';
+        bankName.textContent = entry.bank.label;
         const transactionType = document.createElement('small');
-        transactionType.textContent = 'Scheduled notification · saved Savewise estimate, not a bank transaction';
+        transactionType.textContent = 'Scheduled estimate · saved by Savewise, not a bank transaction';
         bankCopy.append(bankName, transactionType);
         bankInfo.appendChild(bankCopy);
         particulars.appendChild(bankInfo);
@@ -2329,13 +2329,13 @@ export default function App() {
             <section className="statement-bank-summary" aria-labelledby="statementBankSummaryTitle">
               <div className="statement-bank-summary-heading">
                 <h2 id="statementBankSummaryTitle">Saved estimates by bank</h2>
-                <span>Scheduled notification entries for this month</span>
+                <span>Scheduled estimate entries for this month</span>
               </div>
               <div className="statement-bank-totals" id="statementBankTotals"></div>
             </section>
 
             <p className="statement-disclaimer">
-              This page shows only estimated interest entries saved when scheduled notifications are displayed. Entries are stored in this browser and are simulations based on the configured balances and rates—not actual bank transactions or confirmed credits.
+              This page shows simulated interest estimates saved when each configured schedule is due and Savewise is open or reopened. Entries are stored in this browser and are based on configured balances and rates—not actual bank transactions or confirmed credits.
             </p>
 
             <div className="statement-table-wrap">
@@ -2352,7 +2352,7 @@ export default function App() {
             </div>
 
             <div className="statement-page-foot">
-              <span>Saved notification estimates only</span>
+              <span>Saved scheduled estimates only</span>
               <span id="statementPeriodTypeFoot">Month to date</span>
             </div>
           </section>
