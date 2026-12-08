@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="background" x1="48" y1="40" x2="462" y2="482" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#16875F"/>
+      <stop offset="1" stop-color="#0B513B"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="136" y1="108" x2="384" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9F7EE"/>
+    </linearGradient>
+    <filter id="shadow" x="85" y="72" width="342" height="354" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="12"/>
+      <feGaussianBlur stdDeviation="13"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0.02 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 0.25 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#background)"/>
+  <circle cx="414" cy="104" r="118" fill="#FFFFFF" fill-opacity=".06"/>
+  <circle cx="86" cy="430" r="154" fill="#FFFFFF" fill-opacity=".04"/>
+  <g filter="url(#shadow)">
+    <circle cx="256" cy="246" r="138" fill="url(#coin)"/>
+    <circle cx="256" cy="246" r="124" stroke="#D7EDDF" stroke-width="3"/>
+    <path d="M170 325V293C170 286.373 175.373 281 182 281H198C204.627 281 210 286.373 210 293V325H170Z" fill="#58B782"/>
+    <path d="M222 325V260C222 253.373 227.373 248 234 248H250C256.627 248 262 253.373 262 260V325H222Z" fill="#36A56D"/>
+    <path d="M274 325V224C274 217.373 279.373 212 286 212H302C308.627 212 314 217.373 314 224V325H274Z" fill="#16875F"/>
+    <path d="M164 272L222 235L267 251L342 177" stroke="#0B6848" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M308 177H342V211" stroke="#0B6848" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle cx="370" cy="366" r="43" fill="#F4C95D"/>
+  <path d="M351 366L364 379L390 350" stroke="#0B6848" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
