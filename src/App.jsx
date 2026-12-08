@@ -1,10 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Investments, { BankLogo, banks } from './Investments.jsx';
 import InvestmentJar from './InvestmentJar.jsx';
 import InterestProgress from './InterestProgress.jsx';
 import ShareMarket from './ShareMarket.jsx';
 import HourglassPage from './HourglassPage.jsx';
 import DailyInterestSimulation from './DailyInterestSimulation.jsx';
+import PinLockScreen from './PinLockScreen.jsx';
+import StatementPaymentDemo from './StatementPaymentDemo.jsx';
+import InvestorTransferTotal from './InvestorTransferTotal.jsx';
 import {
   getInterestStatementEntries,
   interestStatementUpdatedEvent
@@ -13,7 +16,11 @@ import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
 
 export default function App() {
+  const [isUnlocked, setIsUnlocked] = useState(false);
+
   useEffect(() => {
+    if (!isUnlocked) return;
+
     const $ = id => document.getElementById(id);
 
     const fmt = n =>
@@ -378,7 +385,6 @@ export default function App() {
         : isFutureMonth
           ? 'Entries appear when scheduled alerts trigger'
           : 'Saved notification history';
-      $('statementInterestLabel').textContent = 'Saved estimated interest';
       $('statementPrev').disabled = statementOffset <= -12;
       $('statementNext').disabled = statementOffset >= 12;
       rowsContainer.replaceChildren();
@@ -428,10 +434,36 @@ export default function App() {
         })
         .filter(Boolean)
         .sort((a, b) => b.createdAt - a.createdAt);
+      const selectedTransfers = savedEntries
+        .filter(entry =>
+          entry.type === 'demo-transfer' &&
+          entry.date.startsWith(`${monthKey}-`) &&
+          entry.amount > 0
+        )
+        .map(entry => {
+          const [year, month, day] = entry.date.split('-').map(Number);
+          const date = new Date(year, month - 1, day, 12);
+          const createdAt = new Date(entry.createdAt);
+          if (
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day ||
+            !Number.isFinite(createdAt.getTime())
+          ) {
+            return null;
+          }
+          return { ...entry, date, createdAt };
+        })
+        .filter(Boolean);
+      $('statementInterestLabel').textContent = selectedTransfers.length
+        ? 'Net saved estimated interest'
+        : 'Saved estimated interest';
+      const statementEntries = [...selectedEntries, ...selectedTransfers]
+        .sort((a, b) => b.createdAt - a.createdAt);
       const totalInterest = selectedEntries.reduce(
         (total, entry) => total + entry.amount,
         0
-      );
+      ) - selectedTransfers.reduce((total, entry) => total + entry.amount, 0);
       $('statementInterest').textContent = preciseFmt.format(totalInterest);
       const bankTotals = new Map();
       selectedEntries.forEach(entry => {
@@ -465,7 +497,7 @@ export default function App() {
         bankTotalsContainer.appendChild(fragment);
       }
 
-      if (!selectedEntries.length) {
+      if (!statementEntries.length) {
         appendMessage(isFutureMonth
           ? 'No scheduled estimates are saved for this month yet.'
           : 'No scheduled estimates have been saved for this month.');
@@ -473,7 +505,7 @@ export default function App() {
       }
 
       const fragment = document.createDocumentFragment();
-      selectedEntries.forEach(entry => {
+      statementEntries.forEach(entry => {
         const row = document.createElement('tr');
         const dateCell = document.createElement('td');
         dateCell.dataset.label = 'Value date';
@@ -500,24 +532,30 @@ export default function App() {
         const bankCopy = document.createElement('span');
         bankCopy.className = 'statement-bank-copy';
         const bankName = document.createElement('strong');
-        bankName.textContent = entry.bank.label;
+        bankName.textContent = entry.type === 'demo-transfer'
+          ? entry.recipient
+          : entry.bank.label;
         const transactionType = document.createElement('small');
-        transactionType.textContent = 'Scheduled estimate · saved by Savewise, not a bank transaction';
+        transactionType.textContent = entry.type === 'demo-transfer'
+          ? 'Demo transfer · no actual money moved'
+          : 'Scheduled estimate · saved by Savewise, not a bank transaction';
         bankCopy.append(bankName, transactionType);
         bankInfo.appendChild(bankCopy);
         particulars.appendChild(bankInfo);
 
         const creditCell = document.createElement('td');
-        creditCell.dataset.label = 'Estimate (₹)';
+        creditCell.dataset.label = 'Amount (₹)';
         const credit = document.createElement('strong');
-        credit.className = 'statement-credit';
-        credit.textContent = '+' + preciseFmt.format(entry.amount);
+        credit.className = entry.type === 'demo-transfer' ? 'statement-debit' : 'statement-credit';
+        credit.textContent = `${entry.type === 'demo-transfer' ? '−' : '+'}${preciseFmt.format(entry.amount)}`;
         const creditArrow = document.createElement('span');
-        creditArrow.className = 'statement-credit-arrow';
+        creditArrow.className = entry.type === 'demo-transfer' ? 'statement-debit-arrow' : 'statement-credit-arrow';
         creditArrow.setAttribute('aria-hidden', 'true');
-        creditArrow.textContent = '↙';
+        creditArrow.textContent = entry.type === 'demo-transfer' ? '↗' : '↙';
         const creditAmount = document.createElement('span');
-        creditAmount.className = 'statement-credit-amount';
+        creditAmount.className = entry.type === 'demo-transfer'
+          ? 'statement-credit-amount statement-debit-amount'
+          : 'statement-credit-amount';
         creditAmount.append(creditArrow, credit);
         creditCell.appendChild(creditAmount);
         row.append(dateCell, particulars, creditCell);
@@ -988,13 +1026,15 @@ export default function App() {
     }
 
     function render() {
+      const yearsInput = $('years');
+      if (!yearsInput) return;
       dirty = false;
 
       let years = Math.max(
         0.1,
         Math.min(
           50,
-          +$('years').value || 5
+          +yearsInput.value || 5
         )
       );
 
@@ -1568,7 +1608,11 @@ export default function App() {
       window.removeEventListener(interestStatementUpdatedEvent, handleInterestStatementChange);
       window.removeEventListener('storage', handleInterestStatementChange);
     };
-  }, []);
+  }, [isUnlocked]);
+
+  if (!isUnlocked) {
+    return <PinLockScreen onUnlock={() => setIsUnlocked(true)} />;
+  }
 
   return (
     <>
@@ -1664,6 +1708,7 @@ export default function App() {
             <Investments
               onTotalChange={total => {
                 const initialInput = document.getElementById('initial');
+                if (!initialInput) return;
                 initialInput.value = String(total);
                 initialInput.dispatchEvent(
                   new Event('input', { bubbles: true })
@@ -1842,6 +1887,7 @@ export default function App() {
               </div>
               <p>Building a brighter future, one investment at a time.</p>
             </div>
+            <InvestorTransferTotal />
           </section>
           </div>
 
@@ -2324,6 +2370,7 @@ export default function App() {
             <div className="statement-credit-summary">
               <span><i className="statement-growth-dot" aria-hidden="true"></i><span id="statementInterestLabel">Saved estimated interest</span></span>
               <strong id="statementInterest">₹0.00</strong>
+              <StatementPaymentDemo />
             </div>
 
             <section className="statement-bank-summary" aria-labelledby="statementBankSummaryTitle">
@@ -2344,7 +2391,7 @@ export default function App() {
                   <tr>
                     <th scope="col">Value date</th>
                     <th scope="col">Transaction particulars</th>
-                    <th scope="col" className="statement-credit-heading">Estimate (₹)</th>
+                    <th scope="col" className="statement-credit-heading">Amount (₹)</th>
                   </tr>
                 </thead>
                 <tbody id="statementRows"></tbody>
