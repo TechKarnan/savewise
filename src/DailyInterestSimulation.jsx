@@ -228,10 +228,6 @@ export default function DailyInterestSimulation({ compact = false }) {
         try {
           const notification = getScheduledNotificationContent(config);
           const icon = await getBankNotificationIcon(config.bank);
-          await showScheduledNotification(notification, {
-            body: notification.body,
-            icon,
-          });
           recordInterestStatementEntry({
             id: `${now.date}:${config.bankId}:${config.notifyAt}`,
             date: now.date,
@@ -243,6 +239,10 @@ export default function DailyInterestSimulation({ compact = false }) {
             createdAt: new Date().toISOString(),
             calculationMethod: 'effective-daily-compound-v1',
             type: 'scheduled-estimate'
+          });
+          await showScheduledNotification(notification, {
+            body: notification.body,
+            icon
           });
           recordNotificationSent(now.date, config.bankId, config.notifyAt, notificationStateKey);
           retryAfterRef.current.delete(notificationKey);
