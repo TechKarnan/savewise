@@ -1611,7 +1611,16 @@ export default function App() {
   }, [isUnlocked]);
 
   if (!isUnlocked) {
-    return <PinLockScreen onUnlock={() => setIsUnlocked(true)} />;
+    return (
+      <PinLockScreen
+        onUnlock={() => {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('view');
+          window.history.replaceState({}, '', url);
+          setIsUnlocked(true);
+        }}
+      />
+    );
   }
 
   return (
