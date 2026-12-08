@@ -222,7 +222,7 @@ export default function HourglassPage() {
 
         <section className="compound-panel">
           <div className="compound-heading">
-            <span className="share-market-kicker">MONTHLY INVESTMENT GROWTH</span>
+            <span className="share-market-kicker">EXPLORE INVESTMENT GROWTH</span>
             <h1 id="hourglassTitle">Small steps. A bigger future.</h1>
             <p>
               Compare monthly interest payouts with the growth of a separately compounded monthly investment.

@@ -1971,7 +1971,7 @@ export default function App() {
               <a className="statement-card-link" href="?view=hourglass" data-page-link="hourglass">
                 <span className="statement-link-icon" aria-hidden="true">↗</span>
                 <span>
-                  <strong>Explore monthly interest payouts</strong>
+                  <strong>Explore investment growth</strong>
                   <small>See estimated payouts at a 6.5% annual rate</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
