@@ -4,6 +4,7 @@ import InvestmentJar from './InvestmentJar.jsx';
 import InterestProgress from './InterestProgress.jsx';
 import ShareMarket from './ShareMarket.jsx';
 import HourglassPage from './HourglassPage.jsx';
+import TechIndustryPage from './TechIndustryPage.jsx';
 import DailyInterestSimulation from './DailyInterestSimulation.jsx';
 import PinLockScreen from './PinLockScreen.jsx';
 import StatementPaymentDemo from './StatementPaymentDemo.jsx';
@@ -17,6 +18,9 @@ import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.j
 
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [currentView, setCurrentView] = useState(
+    () => new URLSearchParams(window.location.search).get('view') || 'dashboard'
+  );
 
   useEffect(() => {
     if (!isUnlocked) return;
@@ -1301,16 +1305,21 @@ export default function App() {
       const showingStatement = currentView === 'statement';
       const showingShares = currentView === 'shares';
       const showingHourglass = currentView === 'hourglass';
-      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass;
+      const showingTechPulse = currentView === 'tech';
+      setCurrentView(currentView || 'dashboard');
+      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass || showingTechPulse;
       $('bankStatementPage').hidden = !showingStatement;
       $('shareMarketPage').hidden = !showingShares;
       $('hourglassPage').hidden = !showingHourglass;
+      $('techPulsePage').hidden = !showingTechPulse;
       document.title = showingStatement
         ? 'Estimated Interest Statement — Savewise'
         : showingShares
           ? 'Bank Loans & Deposits — Savewise'
           : showingHourglass
             ? 'Steady Investment Growth — Savewise'
+            : showingTechPulse
+              ? 'Technology Industry Intelligence — Savewise'
             : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
@@ -1320,7 +1329,7 @@ export default function App() {
         event.preventDefault();
         const view = link.dataset.pageLink;
         const url = new URL(window.location.href);
-        if (view === 'statement' || view === 'shares' || view === 'hourglass') {
+        if (view === 'statement' || view === 'shares' || view === 'hourglass' || view === 'tech') {
           url.searchParams.set('view', view);
         } else {
           url.searchParams.delete('view');
@@ -1465,6 +1474,7 @@ export default function App() {
           const url = new URL(window.location.href);
           url.searchParams.delete('view');
           window.history.replaceState({}, '', url);
+          setCurrentView('dashboard');
           setIsUnlocked(true);
         }}
       />
@@ -1844,6 +1854,19 @@ export default function App() {
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
+              <a className="statement-card-link statement-card-link--tech" href="?view=tech" data-page-link="tech">
+                <span className="statement-link-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="8" />
+                    <path d="M4 12h16M12 4c2.2 2.2 3.2 4.9 3.2 8s-1 5.8-3.2 8c-2.2-2.2-3.2-4.9-3.2-8s1-5.8 3.2-8Z" />
+                  </svg>
+                </span>
+                <span className="statement-link-copy">
+                  <strong>Explore technology trends</strong>
+                  <small>Discover skills, industry signals, and market data</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
 
             <InvestmentJar />
@@ -2107,6 +2130,7 @@ export default function App() {
 
       <ShareMarket />
       <HourglassPage />
+      <TechIndustryPage active={currentView === 'tech'} />
     </>
   );
 }
