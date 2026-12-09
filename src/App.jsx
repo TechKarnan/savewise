@@ -247,16 +247,8 @@ export default function App() {
       'contribution',
       'frequency',
       'rate',
-      'years',
-      'goal'
+      'years'
     ];
-
-    function dateAt(day) {
-      let d = new Date();
-      d.setHours(12, 0, 0, 0);
-      d.setDate(d.getDate() + day);
-      return d;
-    }
 
     function addDays(d, n) {
       let x = new Date(d);
@@ -1119,9 +1111,6 @@ export default function App() {
       $('endBadge').textContent =
         years + '-year outlook';
 
-      $('endBalance').textContent =
-        fmt(end);
-
       let groups =
         periodGroups(
           daily,
@@ -1217,115 +1206,17 @@ export default function App() {
         { growth: true }
       );
 
-      let goal = Math.max(
-        1,
-        +$('goal').value || 1
-      );
-
-      let pct =
-        (end / goal) * 100;
-
-      let shown =
-        Math.min(100, pct);
-
-      let remaining =
-        Math.max(
-          0,
-          goal - end
-        );
-
-      $('goalPct').textContent =
-        shown.toFixed(1) + '%';
-
-      $('goalRemaining').textContent =
-        remaining
-          ? fmt(remaining) +
-            ' remaining'
-          : 'Goal reached!';
-
       let gardenMessage =
         'Your investments are quietly becoming a growth engine.';
 
       let gardenSub =
         'Savings from all your banks are working together to create future returns.';
 
-      if (pct >= 100) {
-        gardenMessage =
-          'Your growth engine has reached the destination!';
-
-        gardenSub =
-          'Consistent contributions and compound growth have turned your plan into lasting wealth.';
-      } else if (pct >= 75) {
-        gardenMessage =
-          'Your wealth engine is gaining momentum!';
-
-        gardenSub =
-          'Keep investing steadily — each cycle gives your growing balance more power.';
-      } else if (pct >= 50) {
-        gardenMessage =
-          'Your investments are now building fresh returns.';
-
-        gardenSub =
-          'Regular deposits and reinvested interest are accelerating the journey.';
-      } else if (pct >= 25) {
-        gardenMessage =
-          'Every strong engine starts with a first investment.';
-
-        gardenSub =
-          'Bring savings together across banks, reinvest the returns, and give time to work.';
-      }
-
       $('gardenMessage').textContent =
         gardenMessage;
 
       $('gardenSub').textContent =
         gardenSub;
-
-      const goalProgress = $('goalProgress');
-      updateGrowthProgress(goalProgress, shown);
-      goalProgress.setAttribute(
-        'aria-valuetext',
-        shown.toFixed(1) + '% of savings goal'
-      );
-
-      $('goalCurrent').textContent =
-        fmt(end) + ' projected';
-
-      $('goalTarget').textContent =
-        'Goal: ' + compact(goal);
-
-      $('goalStatus').textContent =
-        end >= goal
-          ? 'Goal reached 🎉'
-          : 'In progress';
-
-      document
-        .querySelectorAll('.mile')
-        .forEach(el => {
-          el.classList.toggle(
-            'done',
-            pct >= +el.dataset.m
-          );
-        });
-
-      let hit = null;
-
-      let goalSim = simulate(
-        Math.min(
-          365 * 100,
-          Math.max(
-            days,
-            365 * 100
-          )
-        )
-      );
-
-      for (let r of goalSim.daily) {
-        if (r.balance >= goal) {
-          hit = r;
-          break;
-        }
-      }
 
       function updateInterestProgress(
         todayInterest,
@@ -1340,45 +1231,6 @@ export default function App() {
         $('todayInterestValue').textContent = compact(todayInterest);
         $('cumulativeInterestValue').textContent = compact(cumulativeInterest);
         updateTimeProgress();
-      }
-
-      if (end >= goal) {
-        $('goalDate').textContent =
-          'Within your plan 🎉';
-
-        $('goalDateNote').textContent =
-          'Your projected balance reaches this goal by ' +
-          dateAt(days).toLocaleDateString(
-            'en-IN',
-            {
-              month: 'long',
-              year: 'numeric'
-            }
-          );
-      } else if (hit) {
-        $('goalDate').textContent =
-          hit.date.toLocaleDateString(
-            'en-IN',
-            {
-              month: 'long',
-              year: 'numeric'
-            }
-          );
-
-        $('goalDateNote').textContent =
-          'About ' +
-          Math.floor(hit.day / 365) +
-          ' years and ' +
-          Math.round(
-            (hit.day % 365) / 30
-          ) +
-          ' months from today';
-      } else {
-        $('goalDate').textContent =
-          'Not reached yet';
-
-        $('goalDateNote').textContent =
-          'Try increasing your contribution or duration.';
       }
 
       updateStatement();
@@ -1403,8 +1255,7 @@ export default function App() {
           'initial',
           'contribution',
           'rate',
-          'years',
-          'goal'
+          'years'
         ];
 
         const invalid =
@@ -1429,11 +1280,10 @@ export default function App() {
         if (
           Number($('years').value) <= 0 ||
           Number($('years').value) > 50 ||
-          Number($('rate').value) > 100 ||
-          Number($('goal').value) <= 0
+          Number($('rate').value) > 100
         ) {
           $('calculationStatus').textContent =
-            'Duration must be greater than 0 and at most 50 years, annual interest at most 100%, and goal greater than 0.';
+            'Duration must be greater than 0 and at most 50 years, and annual interest at most 100%.';
 
           return;
         }
@@ -1458,7 +1308,7 @@ export default function App() {
       document.title = showingStatement
         ? 'Estimated Interest Statement — Savewise'
         : showingShares
-          ? 'Bank Share Examples — Savewise'
+          ? 'Bank Loans & Deposits — Savewise'
           : showingHourglass
             ? 'Steady Investment Growth — Savewise'
             : 'Savewise — Savings Growth Tracker';
@@ -1525,8 +1375,7 @@ export default function App() {
                 'initial',
                 'contribution',
                 'rate',
-                'years',
-                'goal'
+                'years'
               ];
 
               const invalid =
@@ -1551,11 +1400,10 @@ export default function App() {
               if (
                 Number($('years').value) <= 0 ||
                 Number($('years').value) > 50 ||
-                Number($('rate').value) > 100 ||
-                Number($('goal').value) <= 0
+                Number($('rate').value) > 100
               ) {
                 $('calculationStatus').textContent =
-                  'Check duration, interest rate and savings goal before changing the chart.';
+                  'Check duration and annual interest before changing the chart.';
 
                 return;
               }
@@ -1718,14 +1566,14 @@ export default function App() {
               onTotalChange={total => {
                 const initialInput = document.getElementById('initial');
                 if (!initialInput) return;
-                initialInput.value = String(total);
+                initialInput.value = String(1225000 + total);
                 initialInput.dispatchEvent(
                   new Event('input', { bubbles: true })
                 );
               }}
             />
 
-            <div className="field">
+            <div className="field initial-total-field">
               <label htmlFor="initial">
                 Initial investments
                 <span className="hint">
@@ -1738,7 +1586,7 @@ export default function App() {
                 type="number"
                 min="0"
                 step="1000"
-                defaultValue="0"
+                defaultValue="1225000"
                 readOnly
                 aria-describedby="initialInvestmentsHelp"
               />
@@ -1760,7 +1608,7 @@ export default function App() {
                 type="number"
                 min="0"
                 step="500"
-                defaultValue="30000"
+                defaultValue="100000"
               />
             </div>
 
@@ -1804,7 +1652,7 @@ export default function App() {
                   min="0"
                   max="100"
                   step=".1"
-                  defaultValue="7"
+                  defaultValue="6.5"
                 />
               </div>
 
@@ -1819,27 +1667,10 @@ export default function App() {
                   min=".1"
                   max="50"
                   step=".5"
-                  defaultValue="5"
+                  defaultValue="1"
                 />
               </div>
 
-            </div>
-
-            <div className="field">
-              <label htmlFor="goal">
-                Savings goal
-                <span className="hint">
-                  ₹
-                </span>
-              </label>
-
-              <input
-                id="goal"
-                type="number"
-                min="1"
-                step="10000"
-                defaultValue="500000"
-              />
             </div>
 
             <div className="note">
@@ -1973,6 +1804,48 @@ export default function App() {
 
             </div>
 
+            <div className="dashboard-feature-links">
+              <a className="statement-card-link statement-card-link--statement" href="?view=statement" data-page-link="statement">
+                <span className="statement-link-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 9h18L12 4 3 9Z" />
+                    <path d="M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18" />
+                  </svg>
+                </span>
+                <span className="statement-link-copy">
+                  <strong>View bank interest statement</strong>
+                  <small>Daily estimated interest credits by bank</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
+              <a className="statement-card-link statement-card-link--compare" href="?view=shares" data-page-link="shares">
+                <span className="statement-link-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 19V5m0 14h17" />
+                    <path d="M8 16v-5h3v5m2 0V7h3v9m2 0v-3h3v3" />
+                  </svg>
+                </span>
+                <span className="statement-link-copy">
+                  <strong>Compare bank loans and deposits</strong>
+                  <small>Compare reported balances across banks by quarter</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
+              <a className="statement-card-link statement-card-link--growth" href="?view=hourglass" data-page-link="hourglass">
+                <span className="statement-link-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 18 10 12l4 3 6-8" />
+                    <path d="M14 7h6v6" />
+                  </svg>
+                </span>
+                <span className="statement-link-copy">
+                  <strong>Explore investment growth</strong>
+                  <small>See estimated payouts at a 6.5% annual rate</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+
             <InvestmentJar />
 
             <InterestProgress />
@@ -2006,31 +1879,6 @@ export default function App() {
                   aria-label="Interest earned per interval bar chart"
                 ></canvas>
               </div>
-
-              <a className="statement-card-link" href="?view=statement" data-page-link="statement">
-                <span className="statement-link-icon" aria-hidden="true">₹</span>
-                <span>
-                  <strong>View bank interest statement</strong>
-                  <small>Daily estimated interest credits by bank</small>
-                </span>
-                <span className="statement-link-arrow" aria-hidden="true">→</span>
-              </a>
-              <a className="statement-card-link" href="?view=shares" data-page-link="shares">
-                <span className="statement-link-icon" aria-hidden="true">↗</span>
-                <span>
-                  <strong>See bank share prices rise and fall</strong>
-                  <small>Simple example graphs for all five banks</small>
-                </span>
-                <span className="statement-link-arrow" aria-hidden="true">→</span>
-              </a>
-              <a className="statement-card-link" href="?view=hourglass" data-page-link="hourglass">
-                <span className="statement-link-icon" aria-hidden="true">↗</span>
-                <span>
-                  <strong>Explore investment growth</strong>
-                  <small>See estimated payouts at a 6.5% annual rate</small>
-                </span>
-                <span className="statement-link-arrow" aria-hidden="true">→</span>
-              </a>
 
             </div>
 
@@ -2166,164 +2014,6 @@ export default function App() {
                   <i className="dot dot-dark"></i>
                   Total balance
                 </span>
-              </div>
-
-            </div>
-
-            <div className="two">
-
-              <div className="panel">
-
-                <div className="section-head">
-
-                  <div>
-                    <h2>
-                      Your savings goal
-                    </h2>
-
-                    <p>
-                      Every deposit gets you closer.
-                    </p>
-                  </div>
-
-                  <span
-                    className="pill"
-                    id="goalStatus"
-                  >
-                    In progress
-                  </span>
-
-                </div>
-
-                <div className="goal-row">
-                  <strong id="goalPct">
-                    0%
-                  </strong>
-
-                  <small id="goalRemaining">
-                    — remaining
-                  </small>
-                </div>
-
-                <div
-                  className="progress"
-                  id="goalProgress"
-                  role="progressbar"
-                  aria-label="Savings goal progress"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow="0"
-                  aria-valuetext="0% of savings goal"
-                >
-                  <span className="progress-fill" aria-hidden="true" />
-                  <span className="progress-label" aria-hidden="true">0.0%</span>
-                </div>
-
-                <div className="goal-foot">
-                  <span id="goalCurrent">
-                    ₹0 saved
-                  </span>
-
-                  <span id="goalTarget">
-                    Goal: ₹5 lakh
-                  </span>
-                </div>
-
-                <div className="milestones">
-                  <span
-                    className="mile"
-                    data-m="25"
-                  >
-                    25%
-                  </span>
-
-                  <span
-                    className="mile"
-                    data-m="50"
-                  >
-                    50%
-                  </span>
-
-                  <span
-                    className="mile"
-                    data-m="75"
-                  >
-                    75%
-                  </span>
-
-                  <span
-                    className="mile"
-                    data-m="100"
-                  >
-                    100% 🎉
-                  </span>
-                </div>
-
-              </div>
-
-              <div className="panel">
-
-                <h2>
-                  Goal timeline
-                </h2>
-
-                <p className="sub">
-                  Estimated using the same
-                  savings and interest assumptions.
-                </p>
-
-                <div
-                  style={{
-                    fontSize: '12px',
-                    color: 'var(--muted)'
-                  }}
-                >
-                  Estimated date to reach your goal
-                </div>
-
-                <div
-                  id="goalDate"
-                  style={{
-                    fontSize: '20px',
-                    fontWeight: '800',
-                    margin: '8px 0'
-                  }}
-                >
-                  Calculating…
-                </div>
-
-                <div
-                  id="goalDateNote"
-                  style={{
-                    fontSize: '11px',
-                    color: 'var(--muted)'
-                  }}
-                >
-                  Based on your current plan
-                </div>
-
-                <div className="timeline-divider"></div>
-
-                <div
-                  style={{
-                    fontSize: '12px',
-                    color: 'var(--muted)'
-                  }}
-                >
-                  Balance at the end of your plan
-                </div>
-
-                <div
-                  id="endBalance"
-                  style={{
-                    fontSize: '20px',
-                    fontWeight: '800',
-                    marginTop: '5px'
-                  }}
-                >
-                  —
-                </div>
-
               </div>
 
             </div>
