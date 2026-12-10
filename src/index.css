@@ -974,16 +974,6 @@ canvas { display: block; width: 100%; height: 100%; }
 .growth-engine { z-index: 3; display: flex; flex-direction: column; align-items: center; }
 .growth-engine .stage-label { margin-bottom: 5px; }
 .engine-core { position: relative; width: 112px; height: 112px; display: grid; place-items: center; border: 1px solid #a9d3ba; border-radius: 50%; background: radial-gradient(circle, #e6f7ec 0 32%, #d8efe2 33% 48%, #fff 49% 68%, #e3f2e8 69%); box-shadow: 0 10px 25px rgba(37,108,73,.13), inset 0 0 18px #fff; }
-.engine-monitor-scene { position: absolute; z-index: 2; top: 50%; left: 50%; width: 148px; height: auto; overflow: visible; transform: translate(-50%, -50%); }
-.monitor-snapshot { transform-box: fill-box; transform-origin: center; animation: snapshot-check 3.8s ease-in-out infinite; }
-.snapshot-left { animation-delay: .4s; }
-.snapshot-right { animation-delay: 1.6s; }
-.snapshot-top { animation-delay: 2.7s; }
-.monitor-person { transform-box: fill-box; transform-origin: center bottom; animation: monitor-review 4.8s ease-in-out infinite; }
-.monitor-status-light { animation: monitor-status 2.8s ease-in-out infinite; }
-@keyframes snapshot-check { 0%, 12%, 100% { opacity: .68; transform: translateY(2px) scale(.96); } 22%, 62% { opacity: 1; transform: translateY(-2px) scale(1.03); } }
-@keyframes monitor-review { 0%, 36%, 58%, 100% { transform: translateX(0) rotate(0); } 44% { transform: translateX(-3px) rotate(-2deg); } 52% { transform: translateX(3px) rotate(2deg); } }
-@keyframes monitor-status { 50% { opacity: .55; } }
 .engine-ring { position: absolute; border: 1px solid #78bc96; border-radius: 50%; animation: engineTurn 7s linear infinite; }
 .ring-one { inset: 12px; border-style: dashed; } .ring-two { inset: 25px; border-color: #b4d7c2; animation-direction: reverse; }
 .engine-symbol { z-index: 2; display: grid; width: 45px; height: 45px; place-items: center; border-radius: 14px; background: linear-gradient(145deg, #22a873, #087953); color: #fff; font-size: 25px; font-weight: 900; box-shadow: 0 8px 16px rgba(22,135,95,.22); }
@@ -1452,10 +1442,8 @@ canvas { display: block; width: 100%; height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
-  .engine-flow-dot, .engine-ring, .engine-spark, .monitor-snapshot,
-  .monitor-person, .monitor-status-light,
+  .engine-flow-dot, .engine-ring, .engine-spark,
   .progress-fill, .tech-chart-track span { transition: none; }
   .progress-fill::after { animation: none; }
   .tech-chart-bar { animation: none; transform: none; }
-  .monitor-snapshot, .monitor-person, .monitor-status-light { animation: none; }
 }

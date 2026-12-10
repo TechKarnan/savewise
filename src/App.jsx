@@ -1980,40 +1980,13 @@ export default function App() {
                     <div className="engine-core">
                       <span className="engine-ring ring-one" />
                       <span className="engine-ring ring-two" />
-                      <svg className="engine-monitor-scene" viewBox="0 0 168 120" aria-hidden="true">
-                        <g className="monitor-snapshot snapshot-left">
-                          <rect x="3" y="23" width="38" height="30" rx="5" fill="#fff" stroke="#cfe3d5" />
-                          <circle cx="12" cy="33" r="3" fill="#16875f" />
-                          <path d="M19 32h15M9 42h25M9 47h17" stroke="#a9cbb5" strokeWidth="2" strokeLinecap="round" />
-                        </g>
-                        <g className="monitor-snapshot snapshot-right">
-                          <rect x="127" y="17" width="38" height="32" rx="5" fill="#fff" stroke="#cfe3d5" />
-                          <path d="M134 41V34l6-4 5 5 6-10 7 3" fill="none" stroke="#16875f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                          <path d="M134 44h25" stroke="#d7e8dc" strokeWidth="2" />
-                        </g>
-                        <g className="monitor-snapshot snapshot-top">
-                          <rect x="61" y="2" width="46" height="25" rx="5" fill="#fff" stroke="#cfe3d5" />
-                          <path d="M68 19V14l6-3 5 4 6-7 7 3 8-5" fill="none" stroke="#53ae7d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        </g>
-                        <path d="M33 62h102l9 35H24Z" fill="#eaf4ed" stroke="#bdd8c7" strokeWidth="2" strokeLinejoin="round" />
-                        <path d="M40 68h88l5 22H35Z" fill="#fff" stroke="#d8e9de" />
-                        <path d="M47 84V78l9-5 8 6 8-9 10 5 9-9 9 5 10-7 11 4" fill="none" stroke="#16875f" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                        <g className="monitor-person">
-                          <circle cx="84" cy="42" r="12" fill="#e8b99a" />
-                          <path d="M72 40c0-11 5-16 13-16 7 0 12 6 11 15-3-3-6-5-10-5-4 0-8 2-14 6Z" fill="#29483a" />
-                          <path d="M65 64c2-11 9-17 19-17s17 6 19 17l-5 22H70Z" fill="#16875f" />
-                          <path d="M69 56 56 67l-9 7 4 5 18-8 8-11M99 56l10 9 7 4-3 6-14-6-7-8" fill="#e8b99a" stroke="#d5a485" strokeWidth="2" strokeLinejoin="round" />
-                          <path d="M78 83v9m12-9v9" stroke="#29483a" strokeWidth="4" strokeLinecap="round" />
-                        </g>
-                        <path d="M18 101h132l-8 8H26Z" fill="#7fb894" stroke="#65a77c" strokeWidth="2" strokeLinejoin="round" />
-                        <circle className="monitor-status-light" cx="139" cy="96" r="3" fill="#42ad7a" />
-                      </svg>
+                      <span className="engine-symbol" aria-hidden="true">₹</span>
                       <span className="engine-spark spark-one">✦</span>
                       <span className="engine-spark spark-two">✦</span>
                     </div>
                     <div className="engine-status">
                       <span className="engine-live-dot" />
-                      Monitoring snapshots
+                      Compounding returns
                     </div>
                   </div>
 
