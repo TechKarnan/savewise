@@ -4,16 +4,25 @@ export default function InvestmentJar() {
   return (
     <section className="investment-jar-panel" aria-labelledby="investmentJarTitle">
       <div className="investment-jar-intro">
-        <span className="investment-jar-kicker">YOUR MONEY AT WORK</span>
-        <h2 id="investmentJarTitle">Silently, steadily, growing</h2>
-        <p>Every contribution is a seed. Time and compounding help it grow.</p>
+        <span className="investment-jar-kicker">EARNINGS THAT BUY BACK YOUR TIME</span>
+        <h2 id="investmentJarTitle">Buy more time...!</h2>
+        <p>See how long your earnings could give you the freedom to live on your terms.</p>
       </div>
 
       <div className="investment-jar-visual" aria-hidden="true">
         <div className="investment-jar-neck" />
         <div className="investment-jar-glass" id="investmentJarGlass">
-          <div className="investment-jar-interest" />
+          <div className="investment-jar-number investment-jar-number-remaining">
+            <span id="investmentJarRemaining">20 years</span>
+          </div>
+          <div className="investment-jar-coverage" />
           <div className="investment-jar-principal" />
+          <div className="investment-jar-number investment-jar-number-principal">
+            <span id="investmentJarPrincipalLabel">₹0</span>
+          </div>
+          <div className="investment-jar-number investment-jar-number-coverage">
+            <span id="investmentJarCoverageLabel">0 years</span>
+          </div>
           <span className="investment-jar-shine" />
         </div>
         <div className="investment-jar-base" />
@@ -24,13 +33,12 @@ export default function InvestmentJar() {
           <span><i />Your total contributions</span>
           <strong id="investmentJarPrincipal">₹0</strong>
         </div>
-        <div className="investment-jar-value interest">
-          <span><i />Interest earned</span>
-          <strong id="investmentJarInterest">₹0</strong>
+        <div className="investment-jar-value coverage">
+          <span><i />At ₹25,000/month</span>
+          <strong id="investmentJarCoverage">0 years</strong>
         </div>
         <p id="investmentJarNote">
-          Jar layers match your total contributions and interest earned across
-          the selected plan.
+          Estimated from total contributions only; excludes interest and inflation.
         </p>
       </div>
     </section>

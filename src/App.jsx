@@ -16,6 +16,9 @@ import {
 import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
 
+const MONTHLY_LIVING_EXPENSES = 25_000;
+const JAR_COVERAGE_SCALE_YEARS = 20;
+
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [currentView, setCurrentView] = useState(
@@ -49,23 +52,39 @@ export default function App() {
       element.setAttribute('aria-valuenow', progress.toFixed(1));
     }
 
-    function updateInvestmentJar(principal, interest) {
-      const total = principal + interest;
-      const jarFillPercent = total > 0 ? 72 : 0;
-      const principalLevel = total > 0
-        ? (principal / total) * jarFillPercent
-        : 0;
-      const interestLevel = total > 0
-        ? (interest / total) * jarFillPercent
-        : 0;
-
+    function updateInvestmentJar(principal) {
+      const jarFillPercent = principal > 0 ? 72 : 0;
+      const yearsCovered = principal / (MONTHLY_LIVING_EXPENSES * 12);
+      const coverageLevel = Math.min(
+        yearsCovered / JAR_COVERAGE_SCALE_YEARS,
+        1
+      ) * jarFillPercent;
+      const principalLevel = jarFillPercent - coverageLevel;
+      const formattedYears = new Intl.NumberFormat('en-IN', {
+        maximumFractionDigits: 1
+      }).format(yearsCovered);
+      const yearUnit = yearsCovered === 1 ? 'year' : 'years';
+      const yearsRemaining = Math.max(
+        0,
+        JAR_COVERAGE_SCALE_YEARS - yearsCovered
+      );
+      const formattedRemaining = new Intl.NumberFormat('en-IN', {
+        maximumFractionDigits: 1
+      }).format(yearsRemaining);
       $('investmentJarPrincipal').textContent = compact(principal);
-      $('investmentJarInterest').textContent = compact(interest);
+      $('investmentJarCoverage').textContent =
+        formattedYears + ' ' + yearUnit;
+      $('investmentJarPrincipalLabel').textContent = compact(principal);
+      $('investmentJarCoverageLabel').textContent =
+        formattedYears + (yearsCovered === 1 ? ' year' : ' years');
+      $('investmentJarRemaining').textContent =
+        formattedRemaining + (yearsRemaining === 1 ? ' year' : ' years');
       const jar = $('investmentJarGlass');
       jar.style.setProperty('--jar-principal-level', principalLevel + '%');
-      jar.style.setProperty('--jar-interest-level', interestLevel + '%');
+      jar.style.setProperty('--jar-coverage-level', coverageLevel + '%');
+      jar.style.setProperty('--jar-fill-percent', jarFillPercent + '%');
       $('investmentJarNote').textContent =
-        'Jar layers match your total contributions and interest earned across the selected plan.';
+        'Estimated from total contributions only; excludes interest and inflation.';
     }
 
     function updateTimeProgress() {
@@ -1067,7 +1086,7 @@ export default function App() {
       let cumulativeInterest = monthToDateSim.interest;
       let projectedMonthInterest = fullMonthSim.interest;
 
-      updateInvestmentJar(sim.principal, sim.interest);
+      updateInvestmentJar(sim.principal);
       updateInterestProgress(
         todayInterest,
         cumulativeInterest,
