@@ -62,25 +62,23 @@ export default function App() {
         yearsCovered / JAR_COVERAGE_SCALE_YEARS,
         1
       ) * 100;
-      const monthsRemaining = Math.max(
-        0,
-        JAR_COVERAGE_SCALE_YEARS * 12 - monthsCovered
-      );
+      const formatDurationValue = months => {
+        const isAtLeastYear = months >= 12;
+        const value = isAtLeastYear ? months / 12 : months;
+        return new Intl.NumberFormat('en-IN', {
+          maximumFractionDigits: 1
+        }).format(value);
+      };
       const formatDuration = months => {
         const isAtLeastYear = months >= 12;
         const value = isAtLeastYear ? months / 12 : months;
-        const formattedValue = new Intl.NumberFormat('en-IN', {
-        maximumFractionDigits: 1
-        }).format(value);
-        return `${formattedValue} ${isAtLeastYear
+        const unit = isAtLeastYear
           ? (value === 1 ? 'year' : 'years')
-          : (value === 1 ? 'month' : 'months')}`;
+          : (value === 1 ? 'month' : 'months');
+        return `${formatDurationValue(months)} ${unit}`;
       };
       $('investmentJarIncome').textContent = compact(spendableAmount);
       $('investmentJarCoverage').textContent = formatDuration(monthsCovered);
-      $('investmentJarCoverageLabel').textContent = formatDuration(monthsCovered);
-      $('investmentJarRemaining').textContent =
-        formatDuration(monthsRemaining);
       const jar = $('investmentJarGlass');
       jar.style.setProperty('--jar-coverage-level', coverageLevel + '%');
       jar.style.setProperty(
@@ -113,6 +111,15 @@ export default function App() {
       const elapsedThisMonth =
         (now.getTime() - startOfMonth) /
         (startOfNextMonth - startOfMonth);
+      const daysInMonth = new Date(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        0
+      ).getDate();
+      const daysElapsed = now.getDate();
+      const monthJar = $('monthProgressJarGlass');
+      const monthProgress = daysElapsed / daysInMonth * 100;
+      monthJar.style.setProperty('--month-progress-level', monthProgress + '%');
 
       const progressItems = [
         {
