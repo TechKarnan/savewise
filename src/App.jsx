@@ -16,7 +16,7 @@ import {
 import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
 
-const MONTHLY_LIVING_EXPENSES = 25_000;
+const MONTHLY_LIVING_EXPENSES = 15_000;
 const CONTRIBUTION_SHARE = 0.1;
 const JAR_COVERAGE_SCALE_YEARS = 10;
 

@@ -6,7 +6,7 @@ export default function InvestmentJar() {
       <div className="investment-jar-intro">
         <span className="investment-jar-kicker">10% OF TOTAL CONTRIBUTIONS</span>
         <h2 id="investmentJarTitle">Buy more time...!</h2>
-        <p>See how long 10% could cover life at ₹25,000 per month.</p>
+        <p>See how long 10% could cover life at ₹15,000 per month.</p>
       </div>
 
       <div className="investment-jar-visual" aria-hidden="true">
@@ -31,7 +31,7 @@ export default function InvestmentJar() {
           <strong id="investmentJarIncome">₹0</strong>
         </div>
         <div className="investment-jar-value coverage">
-          <span><i />At ₹25,000/month</span>
+          <span><i />At ₹15,000/month</span>
           <strong id="investmentJarCoverage">0 years</strong>
         </div>
         <p id="investmentJarNote">
