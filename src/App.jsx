@@ -17,7 +17,8 @@ import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
 
 const MONTHLY_LIVING_EXPENSES = 25_000;
-const JAR_COVERAGE_SCALE_YEARS = 20;
+const CONTRIBUTION_SHARE = 0.1;
+const JAR_COVERAGE_SCALE_YEARS = 10;
 
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
@@ -53,38 +54,41 @@ export default function App() {
     }
 
     function updateInvestmentJar(principal) {
-      const jarFillPercent = principal > 0 ? 72 : 0;
-      const yearsCovered = principal / (MONTHLY_LIVING_EXPENSES * 12);
+      const spendableAmount = principal * CONTRIBUTION_SHARE;
+      const yearsCovered = spendableAmount
+        / (MONTHLY_LIVING_EXPENSES * 12);
+      const monthsCovered = yearsCovered * 12;
       const coverageLevel = Math.min(
         yearsCovered / JAR_COVERAGE_SCALE_YEARS,
         1
-      ) * jarFillPercent;
-      const principalLevel = jarFillPercent - coverageLevel;
-      const formattedYears = new Intl.NumberFormat('en-IN', {
-        maximumFractionDigits: 1
-      }).format(yearsCovered);
-      const yearUnit = yearsCovered === 1 ? 'year' : 'years';
-      const yearsRemaining = Math.max(
+      ) * 100;
+      const monthsRemaining = Math.max(
         0,
-        JAR_COVERAGE_SCALE_YEARS - yearsCovered
+        JAR_COVERAGE_SCALE_YEARS * 12 - monthsCovered
       );
-      const formattedRemaining = new Intl.NumberFormat('en-IN', {
+      const formatDuration = months => {
+        const isAtLeastYear = months >= 12;
+        const value = isAtLeastYear ? months / 12 : months;
+        const formattedValue = new Intl.NumberFormat('en-IN', {
         maximumFractionDigits: 1
-      }).format(yearsRemaining);
-      $('investmentJarPrincipal').textContent = compact(principal);
-      $('investmentJarCoverage').textContent =
-        formattedYears + ' ' + yearUnit;
-      $('investmentJarPrincipalLabel').textContent = compact(principal);
-      $('investmentJarCoverageLabel').textContent =
-        formattedYears + (yearsCovered === 1 ? ' year' : ' years');
+        }).format(value);
+        return `${formattedValue} ${isAtLeastYear
+          ? (value === 1 ? 'year' : 'years')
+          : (value === 1 ? 'month' : 'months')}`;
+      };
+      $('investmentJarIncome').textContent = compact(spendableAmount);
+      $('investmentJarCoverage').textContent = formatDuration(monthsCovered);
+      $('investmentJarCoverageLabel').textContent = formatDuration(monthsCovered);
       $('investmentJarRemaining').textContent =
-        formattedRemaining + (yearsRemaining === 1 ? ' year' : ' years');
+        formatDuration(monthsRemaining);
       const jar = $('investmentJarGlass');
-      jar.style.setProperty('--jar-principal-level', principalLevel + '%');
       jar.style.setProperty('--jar-coverage-level', coverageLevel + '%');
-      jar.style.setProperty('--jar-fill-percent', jarFillPercent + '%');
+      jar.style.setProperty(
+        '--jar-remaining-level',
+        Math.max(0, 100 - coverageLevel) + '%'
+      );
       $('investmentJarNote').textContent =
-        'Estimated from total contributions only; excludes interest and inflation.';
+        'Estimate uses 10% of total contributions as a one-time amount; excludes growth, inflation and taxes.';
     }
 
     function updateTimeProgress() {
