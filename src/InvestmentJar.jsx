@@ -35,22 +35,66 @@ export default function InvestmentJar() {
         </div>
       </section>
 
-      <section className="month-progress-jar-panel" aria-labelledby="monthProgressJarTitle">
+      <section className="month-progress-plant-panel" aria-labelledby="monthProgressPlantTitle">
         <div className="month-progress-jar-copy">
           <span className="investment-jar-kicker">A LITTLE PROGRESS, EVERY DAY</span>
-          <h2 id="monthProgressJarTitle">This month’s progress</h2>
-          <p>Watch the month fill up, one day at a time.</p>
+          <h2 id="monthProgressPlantTitle">This month’s progress</h2>
+          <p>Watch your plant grow each day, with fruit ready to harvest on the last day.</p>
         </div>
-        <div className="month-progress-jar-visual" aria-hidden="true">
-          <div className="investment-jar-neck" />
-          <div
-            className="investment-jar-glass month-progress-jar-glass"
-            id="monthProgressJarGlass"
+        <div className="month-progress-plant-visual" aria-hidden="true">
+          <svg
+            className="month-progress-plant"
+            id="monthProgressPlant"
+            viewBox="0 0 160 170"
+            role="presentation"
           >
-            <div className="month-progress-jar-liquid" />
-            <span className="investment-jar-shine" />
-          </div>
-          <div className="investment-jar-base" />
+            <defs>
+              <linearGradient id="monthTreeBark" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#79583b" />
+                <stop offset=".48" stopColor="#a77a4e" />
+                <stop offset="1" stopColor="#76553b" />
+              </linearGradient>
+              <radialGradient id="monthTreeFoliage" cx=".35" cy=".25" r=".8">
+                <stop offset="0" stopColor="#9acb79" />
+                <stop offset=".65" stopColor="#57965c" />
+                <stop offset="1" stopColor="#39734b" />
+              </radialGradient>
+              <radialGradient id="monthTreeFruit" cx=".3" cy=".25" r=".8">
+                <stop offset="0" stopColor="#ffba7d" />
+                <stop offset=".55" stopColor="#df6547" />
+                <stop offset="1" stopColor="#ae4839" />
+              </radialGradient>
+            </defs>
+            <ellipse className="month-plant-ground" cx="80" cy="151" rx="57" ry="9" />
+            <path className="month-plant-soil" d="M25 146 Q80 137 135 146 L130 154 Q80 160 30 154Z" />
+            <ellipse className="month-plant-seed" cx="80" cy="140" rx="6" ry="4" />
+            <g className="month-plant-stage month-plant-sprout">
+              <path className="month-plant-sprout-stem" d="M80 144 C77 137 84 132 80 126 C78 123 78 120 80 117" />
+              <path className="month-plant-sprout-leaf" d="M80 129 C69 128 67 120 72 117 C78 119 81 124 80 129Z" />
+              <path className="month-plant-sprout-leaf" d="M80 124 C88 122 91 116 87 113 C82 115 79 119 80 124Z" />
+            </g>
+            <g className="month-plant-stage month-plant-sapling">
+              <path className="month-plant-sapling-trunk" d="M77 146 C78 125 76 106 79 84 Q80 79 82 84 C85 107 82 126 84 146Z" />
+              <path className="month-plant-sapling-branch" d="M80 119 Q67 111 59 99 M81 107 Q94 99 101 87 M80 94 Q72 87 69 78" />
+              <ellipse className="month-plant-sapling-leaf" cx="57" cy="96" rx="8" ry="4" transform="rotate(32 57 96)" />
+              <ellipse className="month-plant-sapling-leaf" cx="103" cy="84" rx="8" ry="4" transform="rotate(-35 103 84)" />
+              <ellipse className="month-plant-sapling-leaf" cx="68" cy="75" rx="7" ry="4" transform="rotate(45 68 75)" />
+              <ellipse className="month-plant-sapling-leaf" cx="82" cy="80" rx="7" ry="4" transform="rotate(-25 82 80)" />
+            </g>
+            <g className="month-plant-stage month-plant-tree">
+              <path className="month-plant-tree-trunk" d="M74 147 C78 124 75 101 78 77 C79 68 80 58 80 49 Q84 58 85 72 C88 99 83 125 88 147Z" />
+              <path className="month-plant-tree-branch" d="M80 116 Q66 105 53 89 M82 108 Q98 98 110 79 M79 91 Q68 78 64 63 M83 88 Q94 75 98 60 M80 72 Q76 62 73 53" />
+              <g className="month-plant-canopy">
+                <path d="M79 31 C73 29 68 34 66 40 C59 35 51 39 51 47 C43 46 39 53 43 60 C36 66 39 74 47 77 C42 84 47 92 56 91 C59 99 68 100 74 94 C81 100 89 97 91 91 C100 97 109 91 108 83 C118 82 121 73 115 67 C121 59 116 51 108 50 C109 42 102 37 95 40 C92 32 85 29 79 31Z" />
+              </g>
+            </g>
+            <g className="month-plant-fruits">
+              <path className="month-plant-fruit-stem" d="M55 62 Q55 57 59 55 M104 65 Q104 60 108 58 M50 79 Q50 75 54 73" />
+              <path className="month-plant-fruit" d="M55 60 C49 60 48 66 52 70 C55 73 60 70 61 66 C61 63 59 60 55 60Z" />
+              <path className="month-plant-fruit" d="M104 63 C98 63 97 69 101 73 C104 76 109 73 110 69 C110 66 108 63 104 63Z" />
+              <path className="month-plant-fruit" d="M50 77 C45 77 44 82 48 86 C51 89 56 86 56 82 C56 79 54 77 50 77Z" />
+            </g>
+          </svg>
         </div>
       </section>
     </Fragment>

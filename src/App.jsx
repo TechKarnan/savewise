@@ -117,9 +117,36 @@ export default function App() {
         0
       ).getDate();
       const daysElapsed = now.getDate();
-      const monthJar = $('monthProgressJarGlass');
-      const monthProgress = daysElapsed / daysInMonth * 100;
-      monthJar.style.setProperty('--month-progress-level', monthProgress + '%');
+      const monthPlant = $('monthProgressPlant');
+      const monthProgress = Math.min(
+        1,
+        Math.max(0, (daysElapsed - 1 + elapsedToday) / daysInMonth)
+      );
+      monthPlant.style.setProperty(
+        '--seed-opacity',
+        Math.max(0, 1 - monthProgress / 0.12)
+      );
+      monthPlant.style.setProperty(
+        '--sprout-growth',
+        Math.min(1, Math.max(0, (monthProgress - 0.08) / 0.18))
+      );
+      monthPlant.style.setProperty(
+        '--sprout-opacity',
+        Math.max(0, 1 - Math.max(0, monthProgress - 0.23) / 0.08)
+      );
+      monthPlant.style.setProperty(
+        '--sapling-growth',
+        Math.min(1, Math.max(0, (monthProgress - 0.18) / 0.34))
+      );
+      monthPlant.style.setProperty(
+        '--sapling-opacity',
+        Math.max(0, 1 - Math.max(0, monthProgress - 0.48) / 0.12)
+      );
+      monthPlant.style.setProperty(
+        '--tree-growth',
+        Math.min(1, Math.max(0, (monthProgress - 0.48) / 0.48))
+      );
+      monthPlant.dataset.harvestReady = String(daysElapsed === daysInMonth);
 
       const progressItems = [
         {

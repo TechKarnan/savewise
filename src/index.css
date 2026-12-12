@@ -907,15 +907,30 @@ canvas { display: block; width: 100%; height: 100%; }
 .investment-jar-value.coverage i { background: #edaa38; }
 .investment-jar-value.coverage strong { color: #aa6c0c; }
 .investment-jar-values > p { margin: 0; color: #8490a2; font-size: 9px; line-height: 1.5; }
-.month-progress-jar-panel { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(92px, 12vw, 112px); align-items: center; gap: clamp(12px, 2vw, 20px); margin-top: 14px; padding: clamp(14px, 2vw, 20px); border: 1px solid #d5e8db; border-radius: 16px; background: linear-gradient(120deg, #f3faf5, #fff 70%); box-shadow: var(--shadow); }
+.month-progress-plant-panel { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 17vw, 190px); align-items: center; gap: clamp(12px, 2vw, 20px); margin-top: 14px; padding: clamp(14px, 2vw, 20px); border: 1px solid #d5e8db; border-radius: 16px; background: linear-gradient(120deg, #f3faf5, #fff 70%); box-shadow: var(--shadow); }
 .month-progress-jar-copy { min-width: 0; overflow-wrap: anywhere; }
 .month-progress-jar-copy .investment-jar-kicker { display: block; font-size: clamp(7px, 1.1vw, 9px); }
 .month-progress-jar-copy h2 { margin: 4px 0; color: #234b38; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.25; }
 .month-progress-jar-copy p { max-width: 38ch; margin: 0; color: #688273; font-size: clamp(11px, 1vw, 12px); line-height: 1.5; }
-.month-progress-jar-visual { position: relative; width: 100px; height: 132px; margin: 0 auto; }
-.month-progress-jar-glass { --month-progress-level: 0%; background: linear-gradient(110deg, #e3f2e7, #d4eadb 48%, #e8f5ec); }
-.month-progress-jar-liquid { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: var(--month-progress-level); border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #62c895, #18966b); transition: height .8s cubic-bezier(.2,.8,.2,1); }
-.month-progress-jar-liquid::before { position: absolute; top: -4px; left: -20%; width: 140%; height: 8px; border-radius: 50%; background: rgba(215,255,232,.48); content: ""; animation: jar-liquid-float 1.2s ease-in-out infinite alternate; }
+.month-progress-plant-visual { width: min(100%, 184px); aspect-ratio: 16 / 17; margin: 0 auto; }
+.month-progress-plant { display: block; width: 100%; height: 100%; overflow: visible; }
+.month-plant-ground { fill: #b6d7a7; }
+.month-plant-soil { fill: #9b7656; }
+.month-plant-seed { fill: #70452d; opacity: var(--seed-opacity, 1); transition: opacity .8s ease; }
+.month-plant-stage { transform-box: view-box; transform-origin: 50% 86%; transition: transform .7s cubic-bezier(.22,.61,.36,1), opacity .55s ease; }
+.month-plant-sprout { opacity: var(--sprout-opacity, 0); transform: scaleY(var(--sprout-growth, 0)); }
+.month-plant-sapling { opacity: var(--sapling-opacity, 0); transform: scaleY(var(--sapling-growth, 0)); }
+.month-plant-tree { opacity: var(--tree-growth, 0); transform: scaleY(var(--tree-growth, 0)); }
+.month-plant-sprout-stem { fill: none; stroke: #568f51; stroke-linecap: round; stroke-width: 3; }
+.month-plant-sprout-leaf, .month-plant-sapling-leaf { fill: #72a95e; stroke: #4f854c; stroke-width: 1; }
+.month-plant-sapling-trunk { fill: url(#monthTreeBark); }
+.month-plant-sapling-branch, .month-plant-tree-branch { fill: none; stroke: #8c6847; stroke-linecap: round; stroke-width: 3; }
+.month-plant-tree-trunk { fill: url(#monthTreeBark); }
+.month-plant-canopy { fill: url(#monthTreeFoliage); stroke: #4c8553; stroke-linejoin: round; stroke-width: 1.2; }
+.month-plant-fruits { opacity: 0; transition: opacity .6s ease; }
+.month-plant-fruit { fill: url(#monthTreeFruit); stroke: #a74b38; stroke-width: .8; }
+.month-plant-fruit-stem { fill: none; stroke: #69543b; stroke-linecap: round; stroke-width: 1.5; }
+.month-progress-plant[data-harvest-ready="true"] .month-plant-fruits { opacity: 1; }
 
 .interest-progress { padding: 18px; }
 .interest-progress-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -1106,8 +1121,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .investment-jar-visual { grid-column: 1; grid-row: 2; }
   .investment-jar-values { grid-column: 2; grid-row: 2; grid-template-columns: 1fr; gap: 7px; }
   .investment-jar-values > p { grid-column: 1/-1; }
-  .month-progress-jar-panel { grid-template-columns: minmax(0, 1fr) 100px; gap: 12px; padding: 15px 16px; }
-  .month-progress-jar-visual { grid-column: 2; grid-row: 1; }
+  .month-progress-plant-panel { grid-template-columns: minmax(0, 1fr) clamp(112px, 20vw, 140px); gap: 12px; padding: 15px 16px; }
+  .month-progress-plant-visual { grid-column: 2; grid-row: 1; width: 100%; }
   .month-progress-jar-copy { grid-column: 1; }
   .interest-progress-grid { grid-template-columns: 1fr 1fr; }
   .interest-progress-card:nth-child(3) { grid-column: 1/-1; }
@@ -1195,8 +1210,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .investment-jar-visual { width: 100px; }
   .investment-jar-values { grid-template-columns: 1fr; }
   .investment-jar-values > p { grid-column: 1; }
-  .month-progress-jar-panel { grid-template-columns: minmax(0, 1fr) 84px; gap: 8px; padding: 13px; border-radius: 13px; }
-  .month-progress-jar-visual { width: 100px; transform: scale(.84); transform-origin: center; }
+  .month-progress-plant-panel { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 15px; border-radius: 13px; }
+  .month-progress-plant-visual { grid-column: 1; grid-row: 2; width: min(48vw, 148px); }
   .month-progress-jar-copy .investment-jar-kicker { letter-spacing: .07em; }
   .month-progress-jar-copy h2 { font-size: clamp(15px, 4.5vw, 17px); }
   .month-progress-jar-copy p { font-size: 11px; }
@@ -1477,7 +1492,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .engine-flow-dot, .engine-ring, .engine-spark,
   .progress-fill, .tech-chart-track span { transition: none; }
   .investment-jar-remaining::before, .investment-jar-coverage::before,
-  .month-progress-jar-liquid::before { animation: none; }
+  .month-plant-stage, .month-plant-seed, .month-plant-fruits { transition: none; }
   .progress-fill::after { animation: none; }
   .tech-chart-bar { animation: none; transform: none; }
 }
