@@ -629,15 +629,15 @@ input[type="number"]::-webkit-outer-spin-button {
 .loan-deposit-mobile-metric > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: #64766b; font-size: 11px; }
 .loan-deposit-mobile-metric strong { color: #344b3e; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .loan-deposit-mobile-track { height: 8px; overflow: hidden; border-radius: 99px; background: #eef2ef; }
-.loan-deposit-mobile-track span { display: block; min-width: 3px; height: 100%; border-radius: inherit; }
+.loan-deposit-mobile-track span { display: block; min-width: 3px; height: 100%; border-radius: inherit; transform: scaleX(0); transform-origin: left center; animation: loanDepositMobileBarGrow 4500ms cubic-bezier(.22,.75,.25,1) both; }
 .loan-deposit-mobile-track .loan { background: #ef5c93; }
 .loan-deposit-mobile-track .deposit { background: #05b4c9; }
 .loan-deposit-mobile-scale { margin: 0; color: #829087; font-size: 9px; text-align: right; }
 .loan-deposit-gridline { stroke: #e7ece8; stroke-width: 1; }
 .loan-deposit-baseline { stroke: #7e8982; stroke-width: 1.4; }
 .loan-deposit-y-label { fill: #52675a; font-family: inherit; font-size: 13px; }
-.loan-deposit-loan-bar { fill: #ef5c93; }
-.loan-deposit-deposit-bar { fill: #05b4c9; }
+.loan-deposit-loan-bar { fill: #ef5c93; transform-box: fill-box; transform: scaleY(0); transform-origin: center bottom; animation: loanDepositBarGrow 4500ms cubic-bezier(.22,.75,.25,1) both; }
+.loan-deposit-deposit-bar { fill: #05b4c9; transform-box: fill-box; transform: scaleY(0); transform-origin: center bottom; animation: loanDepositBarGrow 4500ms cubic-bezier(.22,.75,.25,1) both; }
 .loan-deposit-bar-value { fill: #4c6254; font-family: inherit; font-size: 10px; font-weight: 750; }
 .loan-deposit-bank-label { fill: #344b3e; font-family: inherit; font-size: 11px; font-weight: 750; }
 .loan-deposit-status-badge-bg { stroke-width: 1; }
@@ -648,6 +648,8 @@ input[type="number"]::-webkit-outer-spin-button {
 .loan-deposit-status-badge.is-safe { fill: #176345; }
 .loan-deposit-status-badge.is-warn { fill: #88610a; }
 .loan-deposit-status-badge.is-danger { fill: #a53131; }
+@keyframes loanDepositBarGrow { to { transform: scaleY(1); } }
+@keyframes loanDepositMobileBarGrow { to { transform: scaleX(1); } }
 .loan-deposit-footnote { margin: 12px 0 0; color: #829087; font-size: 9px; line-height: 1.55; }
 .share-investment-planner { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.25fr); align-items: end; gap: 16px; margin: 16px 0; padding: 14px; border: 1px solid #dcebe0; border-radius: 11px; background: #f7fbf7; }
 .share-investment-input { display: grid; gap: 7px; color: #40594a; font-size: 12px; font-weight: 750; }
@@ -1497,4 +1499,6 @@ canvas { display: block; width: 100%; height: 100%; }
   .month-plant-stage, .month-plant-seed, .month-plant-fruits { transition: none; }
   .progress-fill::after { animation: none; }
   .tech-chart-bar { animation: none; transform: none; }
+  .loan-deposit-loan-bar, .loan-deposit-deposit-bar,
+  .loan-deposit-mobile-track span { animation: none; transform: none; }
 }

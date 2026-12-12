@@ -192,6 +192,7 @@ function BankLoanDepositChart() {
 
       <div className="loan-deposit-chart-scroll">
         <svg
+          key={selectedQuarter}
           className="loan-deposit-chart loan-deposit-desktop-chart"
           viewBox={`0 0 ${chart.width} ${chart.height}`}
           role="img"
@@ -232,6 +233,7 @@ function BankLoanDepositChart() {
                   <>
                     <rect
                       className="loan-deposit-loan-bar"
+                      style={{ animationDelay: `${index * 220}ms` }}
                       x={loanX}
                       y={loanY}
                       width={barWidth}
@@ -254,6 +256,7 @@ function BankLoanDepositChart() {
                   <>
                     <rect
                       className="loan-deposit-deposit-bar"
+                      style={{ animationDelay: `${index * 220 + 110}ms` }}
                       x={depositX}
                       y={depositY}
                       width={barWidth}
@@ -294,8 +297,8 @@ function BankLoanDepositChart() {
         </svg>
       </div>
 
-      <div className="loan-deposit-mobile-chart" aria-label={`${quarter.label} loan and deposit chart by bank`}>
-        {rows.map(({ bank, loans, deposits, balanceStatus }) => (
+      <div key={selectedQuarter} className="loan-deposit-mobile-chart" aria-label={`${quarter.label} loan and deposit chart by bank`}>
+        {rows.map(({ bank, loans, deposits, balanceStatus }, index) => (
           <article className="loan-deposit-mobile-bank" key={bank.id}>
             <div className="loan-deposit-mobile-bank-heading">
               <h3>{bank.label}</h3>
@@ -318,7 +321,10 @@ function BankLoanDepositChart() {
               >
                 <span
                   className="loan"
-                  style={{ width: `${rupeesInTrillion(loans) / chart.maxValueTrillion * 100}%` }}
+                  style={{
+                    width: `${rupeesInTrillion(loans) / chart.maxValueTrillion * 100}%`,
+                    animationDelay: `${index * 220}ms`
+                  }}
                 />
               </div>
             </div>
@@ -337,7 +343,10 @@ function BankLoanDepositChart() {
               >
                 <span
                   className="deposit"
-                  style={{ width: `${rupeesInTrillion(deposits) / chart.maxValueTrillion * 100}%` }}
+                  style={{
+                    width: `${rupeesInTrillion(deposits) / chart.maxValueTrillion * 100}%`,
+                    animationDelay: `${index * 220 + 110}ms`
+                  }}
                 />
               </div>
             </div>
