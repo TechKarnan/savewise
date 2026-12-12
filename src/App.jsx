@@ -1891,12 +1891,13 @@ export default function App() {
                 <span className="statement-link-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
                     <path d="M4 19V5m0 14h17" />
-                    <path d="M8 16v-5h3v5m2 0V7h3v9m2 0v-3h3v3" />
+                    <path d="m7 15 4-4 3 2 6-7" />
+                    <path d="M16 6h4v4" />
                   </svg>
                 </span>
                 <span className="statement-link-copy">
-                  <strong>Compare bank loans and deposits</strong>
-                  <small>Compare reported balances across banks by quarter</small>
+                  <strong>Bank share prices &amp; investment</strong>
+                  <small>View reference prices and estimate monthly interest</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
@@ -1916,8 +1917,8 @@ export default function App() {
               <a className="statement-card-link statement-card-link--tech" href="?view=tech" data-page-link="tech">
                 <span className="statement-link-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="8" />
-                    <path d="M4 12h16M12 4c2.2 2.2 3.2 4.9 3.2 8s-1 5.8-3.2 8c-2.2-2.2-3.2-4.9-3.2-8s1-5.8 3.2-8Z" />
+                    <rect x="7" y="7" width="10" height="10" rx="2" />
+                    <path d="M10 10h4v4h-4zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" />
                   </svg>
                 </span>
                 <span className="statement-link-copy">

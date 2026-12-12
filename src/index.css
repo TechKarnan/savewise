@@ -606,19 +606,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-market-heading p { margin: 0; color: #687b70; font-size: 15px; line-height: 1.55; }
 .share-quotes-section { margin: 22px 36px 0; padding: 20px; border: 1px solid #dcebe0; border-radius: 15px; background: linear-gradient(135deg, #f8fcf8, #fff); }
 .share-quotes-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.loan-deposit-heading { flex-wrap: wrap; }
 .share-quotes-title-row { display: flex; align-items: center; gap: 10px; }
 .share-quotes-heading h2 { margin: 5px 0; color: #244b36; font-size: 19px; }
 .share-quotes-actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 8px; }
 .share-market-figures { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
 .share-quotes-heading p { margin: 0; color: #718177; font-size: 12px; line-height: 1.5; }
-.loan-deposit-quarter-field { display: grid; flex: 0 0 auto; gap: 5px; color: #52675a; font-size: 11px; font-weight: 750; }
-.loan-deposit-quarter-field select { min-width: 130px; padding: 9px 30px 9px 10px; border: 1px solid #cfe2d4; border-radius: 8px; background: #fff; color: #244b36; font: inherit; font-size: 12px; cursor: pointer; }
-.loan-deposit-quarter-field select:focus-visible { outline: 2px solid #16875f; outline-offset: 2px; }
-.loan-deposit-sync-notice { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 10px; padding: 11px 13px; border: 1px solid #d6e5f2; border-radius: 9px; background: #f3f8fc; color: #35556e; }
-.loan-deposit-sync-icon { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; border-radius: 50%; background: #e1eef8; color: #2e6a94; font-size: 17px; font-weight: 800; }
-.loan-deposit-sync-notice strong { display: block; font-size: 11px; line-height: 1.4; }
-.loan-deposit-sync-notice p { margin: 3px 0 0; color: #637b8d; font-size: 10px; line-height: 1.45; }
 .share-quotes-refresh { flex: 0 0 auto; padding: 9px 13px; border: 1px solid #cfe2d4; border-radius: 9px; background: #fff; color: #176345; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
 .share-quotes-refresh:hover:not(:disabled) { border-color: #69a985; background: #f3faf5; }
 .share-quotes-refresh:disabled { cursor: wait; opacity: .65; }
@@ -655,47 +647,28 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-quote-pending { margin: 18px 0 4px; color: #718177; font-size: 13px; }
 .share-quotes-error { margin: 8px 0 0; color: #a44736; font-size: 12px; }
 .share-quotes-attribution { margin: 12px 0 0; color: #829087; font-size: 10px; line-height: 1.5; }
-.loan-deposit-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px 22px; margin: 12px 0 8px; color: #718177; font-size: 11px; }
-.loan-deposit-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.loan-deposit-legend i { width: 10px; height: 10px; border-radius: 50%; }
-.loan-deposit-legend i.loan { background: #ef5c93; }
-.loan-deposit-legend i.deposit { background: #05b4c9; }
-.loan-deposit-chart-scroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: #c9d9ce transparent; }
-.loan-deposit-chart { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; }
-.loan-deposit-mobile-chart { display: none; }
-.loan-deposit-mobile-bank { display: grid; gap: 12px; padding: 14px; border: 1px solid #e4ece6; border-radius: 11px; background: #fff; }
-.loan-deposit-mobile-bank-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.loan-deposit-mobile-bank h3 { margin: 0; color: #304c3b; font-size: 13px; }
-.loan-deposit-status-badge-pill { flex: 0 0 auto; padding: 4px 7px; border: 1px solid; border-radius: 999px; font-size: 9px; font-weight: 800; }
-.loan-deposit-status-badge-pill.is-safe { border-color: #b7ddc5; background: #e8f5ed; color: #176345; }
-.loan-deposit-status-badge-pill.is-warn { border-color: #eed58d; background: #fff7df; color: #88610a; }
-.loan-deposit-status-badge-pill.is-danger { border-color: #efb6b6; background: #fff0f0; color: #a53131; }
-.loan-deposit-mobile-metric { display: grid; gap: 6px; }
-.loan-deposit-mobile-metric > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: #64766b; font-size: 11px; }
-.loan-deposit-mobile-metric strong { color: #344b3e; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.loan-deposit-mobile-track { height: 8px; overflow: hidden; border-radius: 99px; background: #eef2ef; }
-.loan-deposit-mobile-track span { display: block; min-width: 3px; height: 100%; border-radius: inherit; transform: scaleX(0); transform-origin: left center; animation: loanDepositMobileBarGrow 4500ms cubic-bezier(.22,.75,.25,1) both; }
-.loan-deposit-mobile-track .loan { background: #ef5c93; }
-.loan-deposit-mobile-track .deposit { background: #05b4c9; }
-.loan-deposit-mobile-scale { margin: 0; color: #829087; font-size: 9px; text-align: right; }
-.loan-deposit-gridline { stroke: #e7ece8; stroke-width: 1; }
-.loan-deposit-baseline { stroke: #7e8982; stroke-width: 1.4; }
-.loan-deposit-y-label { fill: #52675a; font-family: inherit; font-size: 13px; }
-.loan-deposit-loan-bar { fill: #ef5c93; transform-box: fill-box; transform: scaleY(0); transform-origin: center bottom; animation: loanDepositBarGrow 4500ms cubic-bezier(.22,.75,.25,1) both; }
-.loan-deposit-deposit-bar { fill: #05b4c9; transform-box: fill-box; transform: scaleY(0); transform-origin: center bottom; animation: loanDepositBarGrow 4500ms cubic-bezier(.22,.75,.25,1) both; }
-.loan-deposit-bar-value { fill: #4c6254; font-family: inherit; font-size: 10px; font-weight: 750; }
-.loan-deposit-bank-label { fill: #344b3e; font-family: inherit; font-size: 11px; font-weight: 750; }
-.loan-deposit-status-badge-bg { stroke-width: 1; }
-.loan-deposit-status-badge-bg.is-safe { fill: #e8f5ed; stroke: #b7ddc5; }
-.loan-deposit-status-badge-bg.is-warn { fill: #fff7df; stroke: #eed58d; }
-.loan-deposit-status-badge-bg.is-danger { fill: #fff0f0; stroke: #efb6b6; }
-.loan-deposit-status-badge { font-family: inherit; font-size: 8px; font-weight: 800; }
-.loan-deposit-status-badge.is-safe { fill: #176345; }
-.loan-deposit-status-badge.is-warn { fill: #88610a; }
-.loan-deposit-status-badge.is-danger { fill: #a53131; }
-@keyframes loanDepositBarGrow { to { transform: scaleY(1); } }
-@keyframes loanDepositMobileBarGrow { to { transform: scaleX(1); } }
-.loan-deposit-footnote { margin: 12px 0 0; color: #829087; font-size: 9px; line-height: 1.55; }
+.bank-share-price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bank-share-price-card { min-width: 0; padding: 12px; border: 1px solid #e4ece6; border-radius: 11px; background: #fff; }
+.bank-share-price-card-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bank-share-price-card-heading .bank-logo-frame { width: 48px; height: 36px; flex: 0 0 48px; padding: 4px; overflow: hidden; border: 1px solid #e8eee9; border-radius: 7px; box-shadow: none; }
+.bank-share-price-card-heading .bank-logo-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bank-share-price-card-heading .bank-logo-frame-axis { background: #97144d; }
+.bank-share-price-card-heading .bank-logo-frame-canara { background: #004b7a; }
+.bank-share-price-card-heading > div { display: grid; min-width: 0; gap: 3px; }
+.bank-share-price-card-heading strong { overflow: hidden; color: #344b3e; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.bank-share-price-card-heading > div > span { color: #849087; font-size: 9px; }
+.bank-share-price-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 13px 0 9px; font-variant-numeric: tabular-nums; }
+.bank-share-price-values > strong { flex: 1 0 100%; color: #19382c; font-size: 21px; letter-spacing: -.4px; }
+.bank-share-price-values > span { font-size: 12px; font-weight: 750; }
+.bank-share-price-values .is-up { color: #108257; }
+.bank-share-price-values .is-down { color: #bd444b; }
+.bank-share-price-values .is-unchanged { color: #78867d; }
+.bank-share-price-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 10px; color: #829087; font-size: 9px; }
+.bank-share-price-pending { min-height: 45px; margin: 13px 0 9px; color: #829087; font-size: 12px; }
+.bank-share-price-card > a { display: inline-flex; align-items: center; gap: 5px; color: #176345; font-size: 10px; font-weight: 800; text-decoration: none; }
+.bank-share-price-card > a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.bank-share-price-card > a:focus-visible { outline: 2px solid #16875f; outline-offset: 3px; border-radius: 3px; }
+.bank-share-price-disclaimer { margin: 12px 0 0; color: #829087; font-size: 10px; line-height: 1.5; }
 .share-investment-planner { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.25fr); align-items: end; gap: 16px; margin: 16px 0; padding: 14px; border: 1px solid #dcebe0; border-radius: 11px; background: #f7fbf7; }
 .share-investment-input { display: grid; gap: 7px; color: #40594a; font-size: 12px; font-weight: 750; }
 .share-investment-input-wrap { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 11px; border: 1px solid #d8e5db; border-radius: 9px; background: #fff; color: #708078; }
@@ -730,9 +703,8 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-growth-metrics > div { display: grid; gap: 7px; min-width: 0; padding-left: 15px; border-left: 1px solid #d8e8dc; }
 .share-growth-metrics span { color: #708177; font-size: 11px; font-weight: 700; }
 .share-growth-metrics strong { overflow: hidden; color: #1c5238; font-size: clamp(16px, 1.8vw, 22px); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.share-growth-metrics .is-up strong { color: #108257; }
-.share-growth-metrics .is-down strong { color: #bd444b; }
-.share-growth-metrics .is-unchanged strong { color: #8a6500; }
+.share-growth-metrics > .share-growth-market-icon { display: flex; align-items: center; justify-content: center; padding-left: 12px; }
+.share-growth-market-icon img { display: block; width: 112px; height: 82px; object-fit: contain; mix-blend-mode: multiply; }
 .daily-interest-simulation { margin: 20px 36px 0; padding: 18px; border: 1px solid #dcebe0; border-radius: 14px; background: #fbfdfb; }
 .daily-interest-simulation-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .daily-interest-simulation-kicker { color: #218255; font-size: 9px; font-weight: 900; letter-spacing: 1px; }
@@ -750,7 +722,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .daily-interest-simulation-row > span { color: #718177; font-size: 10px; }
 .daily-interest-simulation-row > span:nth-of-type(2) { grid-column: 1 / -1; }
 .daily-interest-simulation-row > b { grid-column: 1 / -1; color: #176345; font-size: 12px; font-variant-numeric: tabular-nums; }
-.share-month-headings, .share-input-row { display: grid; grid-template-columns: minmax(330px, 1.35fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 16px; }
+.share-month-headings, .share-input-row { display: grid; grid-template-columns: minmax(330px, 1.35fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: 16px; }
 .share-month-headings { padding: 23px 36px 10px; color: #64766b; font-size: 12px; font-weight: 850; }
 .share-month-headings span:not(:first-child) { text-align: center; }
 .share-input-list { padding: 0 36px; }
@@ -761,40 +733,17 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-bank-identity .bank-logo-frame-axis { background: #97144d; }
 .share-bank-identity .bank-logo-frame-canara { background: #004b7a; }
 .share-bank-identity .bank-logo-frame-ujjivan img { height: auto; transform: scale(2.5); transform-origin: left center; }
-.share-bank-identity > strong { overflow: hidden; color: #344b3e; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.share-bank-identity-copy { display: grid; min-width: 0; gap: 3px; }
+.share-bank-identity-copy > strong { overflow: hidden; color: #344b3e; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.share-bank-reference-price { overflow: hidden; color: #64766b; font-size: 9px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.share-bank-interest-trend { padding: 5px 7px; border-radius: 999px; font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 850; white-space: nowrap; }
+.share-bank-interest-trend.is-up { background: #e8f5ed; color: #108257; }
+.share-bank-interest-trend.is-down { background: #fff0f0; color: #bd444b; }
+.share-bank-interest-trend.is-unchanged { background: #f0f3f0; color: #78867d; }
 .share-amount-field { display: block; min-width: 0; }
 .share-rate-field { min-width: 0; }
 .share-amount-input { height: 48px; border-radius: 11px; }
 .share-mobile-label { display: none; }
-.share-results { margin: 24px 36px 20px; padding: 21px; border: 1px solid #deebe1; border-radius: 16px; background: #f8fbf8; }
-.share-results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.share-results-heading h2 { margin: 0 0 4px; color: #31473d; font-size: 19px; }
-.share-results-heading p, .share-results-heading > span { margin: 0; color: #78877e; font-size: 12px; }
-.share-results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-.share-result-card { min-width: 0; padding: 16px; border: 1px solid #e2ebe4; border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(31,65,49,.035); }
-.share-result-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 13px) / 2); }
-.share-result-bank { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.share-result-bank > strong { color: #40594a; font-size: 14px; }
-.share-result-bank > span { font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 850; text-align: right; }
-.share-result-bank .is-up { color: #108257; }
-.share-result-bank .is-down { color: #bd444b; }
-.share-result-bank .share-no-change { padding: 5px 9px; border-radius: 999px; background: #fff3c4; color: #8a6500; font-size: 11px; }
-.bank-interest-chart { display: flex; min-height: 132px; margin-top: 16px; flex-direction: column; }
-.bank-interest-chart-legend { display: flex; min-height: 26px; align-items: center; justify-content: center; gap: 18px; color: #63766a; font-size: 11px; }
-.bank-interest-chart-legend > span { display: inline-flex; align-items: center; gap: 4px; }
-.bank-interest-chart-legend i { width: 10px; height: 10px; border-radius: 3px; background: #ef5c93; }
-.bank-interest-chart-legend i.interest { background: #05b4c9; }
-.bank-interest-periods { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; }
-.bank-interest-period { display: grid; min-width: 0; gap: 9px; }
-.bank-interest-period-values { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 10px; line-height: 1.3; }
-.bank-interest-period-values > strong { flex: 0 0 auto; color: #30483b; font-size: 13px; }
-.bank-interest-period-values > span { overflow: hidden; color: #05b4c9; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.bank-interest-track { position: relative; display: flex; width: 100%; height: 34px; overflow: hidden; border: 1px solid #e6ece7; border-radius: 8px; background: #fff; box-shadow: inset 0 1px 2px rgba(20, 52, 70, .06); }
-.bank-interest-track > .principal { position: relative; display: flex; flex: 0 0 var(--principal-progress); align-items: center; justify-content: center; overflow: visible; background: linear-gradient(90deg, #ef5c93, #f383ac); transition: flex-basis .25s ease; }
-.bank-interest-track > .principal > b { position: absolute; z-index: 1; left: 5px; padding: 2px 4px; border-radius: 4px; background: #d9437b; color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bank-interest-track > .interest { flex: 0 0 var(--interest-progress); background: linear-gradient(90deg, #05b4c9, #51cbd8); transition: flex-basis .25s ease; }
-.bank-interest-track.current > .principal { background: linear-gradient(90deg, #ef5c93, #f383ac); }
-.bank-interest-track.current > .interest { background: linear-gradient(90deg, #05b4c9, #51cbd8); }
 .share-market-disclaimer { margin: 0; padding: 15px 36px 20px; border-top: 1px solid #edf1ed; color: #7c8981; font-size: 11px; line-height: 1.6; }
 .statement-page-header { min-height: 75px; padding: 0 max(20px, calc((100% - 1040px)/2)); border-radius: 0; background: #12392d; }
 .statement-page-top { min-height: 75px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
@@ -1186,21 +1135,20 @@ canvas { display: block; width: 100%; height: 100%; }
   .hourglass-main { padding: 22px 14px 38px; }
   .compound-results { grid-template-columns: 1fr; }
   .share-market-main { padding: 24px 16px 40px; }
+  .bank-share-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .share-market-heading { align-items: flex-start; flex-direction: column; gap: 16px; padding: 26px; }
   .share-quotes-section { margin-right: 26px; margin-left: 26px; }
-  .loan-deposit-chart-scroll { display: none; }
-  .loan-deposit-mobile-chart { display: grid; gap: 9px; }
   .share-quote-cards { grid-template-columns: 1fr; }
+  .bank-share-price-grid { grid-template-columns: 1fr; }
   .share-quote-card:last-child { grid-column: auto; justify-self: stretch; width: auto; }
   .share-growth-summary { grid-template-columns: 1fr; gap: 18px; margin: 20px 26px 0; padding: 18px; }
   .share-month-headings, .share-input-list { padding-right: 26px; padding-left: 26px; }
-  .share-month-headings { grid-template-columns: minmax(250px, 1.2fr) repeat(3, minmax(0, 1fr)); font-size: 11px; }
+  .share-month-headings { grid-template-columns: minmax(250px, 1.2fr) repeat(2, minmax(0, 1fr)); font-size: 11px; }
   .share-input-row { grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px 0; }
   .share-bank-identity { grid-column: 1/-1; }
-  .share-rate-field { grid-column: 1/-1; max-width: 220px; }
+  .share-rate-field { max-width: 220px; }
   .share-mobile-label { display: block; color: #64766b; font-size: 11px; font-weight: 750; }
   .share-amount-field { display: grid; gap: 6px; }
-  .share-results { margin-right: 26px; margin-left: 26px; }
   .share-market-disclaimer { padding-right: 26px; padding-left: 26px; }
   .statement-page-header { padding-right: 14px; padding-left: 14px; }
   .branch-statement-heading { padding-right: 20px; padding-left: 20px; }
@@ -1314,10 +1262,6 @@ canvas { display: block; width: 100%; height: 100%; }
   .share-market-heading { gap: 13px; padding: 21px 17px 18px; }
   .share-quotes-section { margin: 16px 16px 0; padding: 14px; }
   .share-quotes-heading { align-items: flex-start; flex-direction: row; }
-  .loan-deposit-quarter-field { width: 100%; }
-  .loan-deposit-quarter-field select { width: 100%; }
-  .loan-deposit-sync-notice { padding: 10px; }
-  .loan-deposit-legend { font-size: 10px; }
   .share-quotes-actions { gap: 6px; }
   .share-market-figures { width: 64px; height: 64px; }
   .share-investment-planner { grid-template-columns: 1fr; gap: 9px; }
@@ -1334,7 +1278,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .share-growth-message p { font-size: 11px; }
   .share-growth-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
   .share-growth-metrics > div { gap: 5px; padding-left: 9px; }
-  .share-growth-metrics > div:last-child { grid-column: 1/-1; }
+  .share-growth-metrics > .share-growth-market-icon { grid-column: 1 / -1; padding-left: 0; }
+  .share-growth-market-icon img { width: 96px; height: 72px; }
   .share-growth-metrics span { font-size: 10px; }
   .share-growth-metrics strong { font-size: 16px; }
   .share-month-headings { display: none; }
@@ -1342,23 +1287,12 @@ canvas { display: block; width: 100%; height: 100%; }
   .share-input-row { gap: 10px; padding: 13px 0; }
   .share-bank-identity { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 7px; }
   .share-bank-identity .bank-logo-frame { width: 48px; height: 34px; }
-  .share-bank-identity > strong { font-size: 12px; }
+  .share-bank-identity-copy > strong { font-size: 12px; }
+  .share-bank-reference-price { font-size: 8px; }
+  .share-bank-interest-trend { padding: 4px 6px; font-size: 8px; }
   .share-amount-input { height: 44px; padding: 0 10px; }
   .share-amount-input input { font-size: 14px; }
   .share-mobile-label { font-size: 10px; }
-  .share-results { margin: 17px 16px; padding: 14px; }
-  .share-results-heading h2 { font-size: 17px; }
-  .share-results-heading p, .share-results-heading > span { font-size: 11px; }
-  .share-results-grid { grid-template-columns: 1fr; gap: 10px; }
-  .share-result-card { padding: 14px; }
-  .share-result-card:last-child:nth-child(odd) { grid-column: auto; width: 100%; }
-  .bank-interest-chart { min-height: 126px; }
-  .bank-interest-periods { gap: 8px; }
-  .bank-interest-period { gap: 8px; }
-  .bank-interest-period-values > strong,
-  .bank-interest-period-values > span { font-size: 11px; }
-  .bank-interest-period-values > span > small { font-size: inherit; }
-  .share-result-bank > strong { font-size: 12px; }
   .share-market-disclaimer { padding: 12px 16px 16px; font-size: 10px; }
   .branch-statement { border-radius: 12px; }
   .branch-statement-heading { padding: 18px 14px 15px; }
@@ -1564,7 +1498,5 @@ canvas { display: block; width: 100%; height: 100%; }
   .month-plant-stage, .month-plant-seed, .month-plant-fruits { transition: none; }
   .progress-fill::after { animation: none; }
   .tech-chart-bar { animation: none; transform: none; }
-  .loan-deposit-loan-bar, .loan-deposit-deposit-bar,
-  .loan-deposit-mobile-track span { animation: none; transform: none; }
   .daily-tech-loading span { animation: none; }
 }

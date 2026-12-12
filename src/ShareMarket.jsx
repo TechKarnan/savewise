@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { banks } from './Investments.jsx';
-import BankLoanDepositChart from './BankLoanDepositChart.jsx';
+import BankSharePrices from './BankSharePrices.jsx';
 
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -14,79 +14,31 @@ const principalMoney = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0
 });
 
-const interestVisualScale = 10;
-const principalReferenceAmount = 2_000_000;
+const existingPrincipals = {
+  axis: 865_000,
+  canara: 130_000,
+  kotak: 70_000,
+  idfc: 50_000,
+  ujjivan: 110_000
+};
 
 const initialInvestments = Object.fromEntries(
-  banks.map(bank => [bank.id, { previous: '', current: '' }])
+  banks.map(bank => [bank.id, ''])
 );
 
 const initialRates = Object.fromEntries(
   banks.map(bank => [bank.id, '6.5'])
 );
 
-function formatCompactPrincipal(amount) {
-  if (amount >= 10_000_000) {
-    return `₹${(amount / 10_000_000).toFixed(1).replace(/\.0$/, '')}Cr`;
-  }
-  if (amount >= 100_000) {
-    return `₹${(amount / 100_000).toFixed(1).replace(/\.0$/, '')}L`;
-  }
-  if (amount >= 1_000) {
-    return `₹${(amount / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-  }
-  return principalMoney.format(amount);
-}
-
-function MonthlyInterestChart({ currentPrincipal, currentInterest, bankName }) {
-  const scaledInterest = currentInterest * interestVisualScale;
-  const visualTotal = currentPrincipal + scaledInterest;
-  const scaleToFit = visualTotal > principalReferenceAmount
-    ? principalReferenceAmount / visualTotal
-    : 1;
-  const progressStyle = {
-    '--principal-progress': `${currentPrincipal / principalReferenceAmount * scaleToFit * 100}%`,
-    '--interest-progress': `${scaledInterest / principalReferenceAmount * scaleToFit * 100}%`
-  };
-
-  return (
-    <div
-      className="bank-interest-chart"
-      role="img"
-      aria-label={`${bankName}: current month principal ${money.format(currentPrincipal)} and estimated interest ${money.format(currentInterest)}`}
-    >
-      <div className="bank-interest-chart-legend" aria-hidden="true">
-        <span><i className="principal" />Principal</span>
-        <span><i className="interest" />Interest earned</span>
-      </div>
-      <div className="bank-interest-periods">
-        <div className="bank-interest-period">
-          <div className="bank-interest-period-values">
-            <strong>Current month</strong>
-            <span>+ {money.format(currentInterest)}</span>
-          </div>
-          <div className="bank-interest-track current" style={progressStyle} aria-hidden="true">
-            <i className="principal"><b>{formatCompactPrincipal(currentPrincipal)}</b></i>
-            <i className="interest" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function ShareMarket() {
   const [investments, setInvestments] = useState(initialInvestments);
   const [annualRates, setAnnualRates] = useState(initialRates);
 
-  const updateInvestment = (bankId, month, rawValue) => {
+  const updateInvestment = (bankId, rawValue) => {
     const value = rawValue === ''
       ? ''
       : String(Math.max(0, Number(rawValue) || 0));
-    setInvestments(previous => ({
-      ...previous,
-      [bankId]: { ...previous[bankId], [month]: value }
-    }));
+    setInvestments(previous => ({ ...previous, [bankId]: value }));
   };
 
   const updateAnnualRate = (bankId, rawValue) => {
@@ -94,39 +46,30 @@ export default function ShareMarket() {
   };
 
   const results = banks.map(bank => {
-    const previousPrincipal = Number(investments[bank.id].previous) || 0;
-    const currentPrincipal = Number(investments[bank.id].current) || 0;
+    const existingPrincipal = existingPrincipals[bank.id] || 0;
+    const previousPrincipal = existingPrincipal;
+    const currentPrincipal = existingPrincipal + (Number(investments[bank.id]) || 0);
     const rate = Math.min(100, Math.max(0, Number(annualRates[bank.id]) || 0));
     const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
     const previousInterest = previousPrincipal * monthlyRate;
     const currentInterest = currentPrincipal * monthlyRate;
     const change = currentInterest - previousInterest;
-    const changePercent = previousInterest > 0
-      ? change / previousInterest * 100
-      : null;
+    const interestTrend = change > 0 ? 'up' : change < 0 ? 'down' : 'unchanged';
 
     return {
       bank,
-      previousPrincipal,
       currentPrincipal,
       currentInterest,
-      change,
-      changePercent
+      interestTrend
     };
   });
   const portfolioSummary = results.reduce(
     (summary, result) => ({
       currentPrincipal: summary.currentPrincipal + result.currentPrincipal,
-      currentInterest: summary.currentInterest + result.currentInterest,
-      interestChange: summary.interestChange + result.change
+      currentInterest: summary.currentInterest + result.currentInterest
     }),
-    { currentPrincipal: 0, currentInterest: 0, interestChange: 0 }
+    { currentPrincipal: 0, currentInterest: 0 }
   );
-  const portfolioTrend = portfolioSummary.interestChange > 0
-    ? 'up'
-    : portfolioSummary.interestChange < 0
-      ? 'down'
-      : 'unchanged';
 
   return (
     <section
@@ -154,11 +97,9 @@ export default function ShareMarket() {
             <div>
               <span className="share-market-kicker">YOUR MONEY, GROWING WITH PURPOSE</span>
               <h1 id="shareMarketTitle">Explore bank fundamentals</h1>
-              <p>Compare loans and deposits across five banks, then estimate monthly interest from your investment inputs.</p>
+              <p>Track daily share prices across five banks and estimate interest by adding your monthly investments to existing balances.</p>
             </div>
           </div>
-
-          <BankLoanDepositChart />
 
           <section className="share-growth-summary" aria-label="Investment growth summary">
             <div className="share-growth-message">
@@ -170,26 +111,24 @@ export default function ShareMarket() {
             </div>
             <div className="share-growth-metrics">
               <div>
-                <span>Invested this month</span>
+                <span>Principal used for estimate</span>
                 <strong>{principalMoney.format(portfolioSummary.currentPrincipal)}</strong>
               </div>
               <div>
                 <span>Est. monthly interest</span>
                 <strong>{money.format(portfolioSummary.currentInterest)}</strong>
               </div>
-              <div className={`share-growth-change is-${portfolioTrend}`}>
-                <span>Interest change</span>
-                <strong>
-                  {portfolioTrend === 'up' ? '↗ +' : portfolioTrend === 'down' ? '↘ −' : '↔ '}
-                  {money.format(Math.abs(portfolioSummary.interestChange))}
-                </strong>
+              <div className="share-growth-market-icon">
+                <img
+                  src={`${import.meta.env.BASE_URL}bull-and-bear-market.jpg`}
+                  alt="Bull and bear market symbol"
+                />
               </div>
             </div>
           </section>
 
           <div className="share-month-headings" aria-hidden="true">
-            <span>Bank</span>
-            <span>Previous month investment</span>
+            <span>Bank · reference balance · estimated interest</span>
             <span>Current month investment</span>
             <span>Annual interest rate</span>
           </div>
@@ -201,10 +140,23 @@ export default function ShareMarket() {
                   <span className={`bank-logo-frame bank-logo-frame-${result.bank.id}`} aria-hidden="true">
                     <img src={result.bank.logo} alt="" />
                   </span>
-                  <strong>{result.bank.label}</strong>
+                  <div className="share-bank-identity-copy">
+                    <strong>{result.bank.label}</strong>
+                    <span className="share-bank-reference-price">
+                      Reference balance · {principalMoney.format(existingPrincipals[result.bank.id])}
+                    </span>
+                  </div>
+                  <span
+                    className={`share-bank-interest-trend is-${result.interestTrend}`}
+                    aria-label={`${result.interestTrend === 'up' ? 'Up' : result.interestTrend === 'down' ? 'Down' : 'Unchanged'}: estimated monthly interest ${money.format(result.currentInterest)}`}
+                    title="Estimated monthly interest using the reference balance and your current-month input"
+                  >
+                    {result.interestTrend === 'up' ? '↗ ' : result.interestTrend === 'down' ? '↘ ' : '↔ '}
+                    {money.format(result.currentInterest)}
+                  </span>
                 </div>
                 <label className="share-amount-field">
-                  <span className="share-mobile-label">Previous month investment</span>
+                  <span className="share-mobile-label">Additional current-month investment</span>
                   <span className="share-amount-input">
                     <b aria-hidden="true">₹</b>
                     <input
@@ -212,24 +164,9 @@ export default function ShareMarket() {
                       min="0"
                       step="1000"
                       inputMode="decimal"
-                      aria-label={`${result.bank.label} previous month investment`}
-                      value={investments[result.bank.id].previous}
-                      onChange={event => updateInvestment(result.bank.id, 'previous', event.target.value)}
-                    />
-                  </span>
-                </label>
-                <label className="share-amount-field">
-                  <span className="share-mobile-label">Current month investment</span>
-                  <span className="share-amount-input">
-                    <b aria-hidden="true">₹</b>
-                    <input
-                      type="number"
-                      min="0"
-                      step="1000"
-                      inputMode="decimal"
-                      aria-label={`${result.bank.label} current month investment`}
-                      value={investments[result.bank.id].current}
-                      onChange={event => updateInvestment(result.bank.id, 'current', event.target.value)}
+                      aria-label={`${result.bank.label} additional current-month investment`}
+                      value={investments[result.bank.id]}
+                      onChange={event => updateInvestment(result.bank.id, event.target.value)}
                     />
                   </span>
                 </label>
@@ -253,45 +190,10 @@ export default function ShareMarket() {
             ))}
           </div>
 
-          <section className="share-results" aria-labelledby="shareResultsTitle">
-            <div className="share-results-heading">
-              <div>
-                <h2 id="shareResultsTitle">Monthly interest by bank</h2>
-                <p>Compare estimated interest from your monthly bank investments.</p>
-              </div>
-              <span>Previous month vs current month</span>
-            </div>
-            <div className="share-results-grid">
-              {results.map(result => {
-                const isUp = result.change >= 0;
-                return (
-                  <article className="share-result-card" key={result.bank.id}>
-                    <div className="share-result-bank">
-                      <strong>{result.bank.label}</strong>
-                      {result.change === 0 ? (
-                        <span className="share-no-change">No change</span>
-                      ) : (
-                        <span className={isUp ? 'is-up' : 'is-down'}>
-                          {isUp ? '↗' : '↘'} {isUp ? '+' : '−'}
-                          {money.format(Math.abs(result.change))}
-                          {result.changePercent !== null &&
-                            ` (${isUp ? '+' : ''}${result.changePercent.toFixed(1)}%)`}
-                        </span>
-                      )}
-                    </div>
-                    <MonthlyInterestChart
-                      bankName={result.bank.label}
-                      currentPrincipal={result.currentPrincipal}
-                      currentInterest={result.currentInterest}
-                    />
-                  </article>
-                );
-              })}
-            </div>
-          </section>
+          <BankSharePrices />
 
           <p className="share-market-disclaimer">
-            The chart shows figures verified from public bank disclosures for the selected quarter; unverified balances are left blank rather than estimated. Reported definitions can differ by bank. Monthly interest results below are estimates based on the rates and investment amounts you enter, not financial advice.
+            TradingView quotes are shown separately from the reference balances used by the interest estimator. Reference balances are configured starting values, not live market prices. Monthly interest results are estimates based on the rates and investment amounts you enter, not financial advice.
           </p>
         </section>
       </main>
