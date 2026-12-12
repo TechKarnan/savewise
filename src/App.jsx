@@ -2052,21 +2052,18 @@ export default function App() {
                           <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="0s">
                             <mpath href="#engineCycleUnitOrbit" />
                           </animateMotion>
-                          <path className="engine-cycle-unit-arrow" d="M-14 -3 H12 M7 -8 L13 -3 L7 2" />
                           <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">UPSKILL</text>
                         </g>
                         <g className="engine-cycle-unit">
                           <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-4s">
                             <mpath href="#engineCycleUnitOrbit" />
                           </animateMotion>
-                          <path className="engine-cycle-unit-arrow" d="M-14 -3 H12 M7 -8 L13 -3 L7 2" />
                           <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">EARN</text>
                         </g>
                         <g className="engine-cycle-unit">
                           <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-8s">
                             <mpath href="#engineCycleUnitOrbit" />
                           </animateMotion>
-                          <path className="engine-cycle-unit-arrow" d="M-14 -3 H12 M7 -8 L13 -3 L7 2" />
                           <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">INVEST</text>
                         </g>
                       </svg>

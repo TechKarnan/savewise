@@ -91,10 +91,26 @@ export default function InvestmentJar() {
               </g>
             </g>
             <g className="month-plant-fruits">
-              <path className="month-plant-fruit-stem" d="M55 62 Q55 57 59 55 M104 65 Q104 60 108 58 M50 79 Q50 75 54 73" />
-              <path className="month-plant-fruit" d="M55 60 C49 60 48 66 52 70 C55 73 60 70 61 66 C61 63 59 60 55 60Z" />
-              <path className="month-plant-fruit" d="M104 63 C98 63 97 69 101 73 C104 76 109 73 110 69 C110 66 108 63 104 63Z" />
-              <path className="month-plant-fruit" d="M50 77 C45 77 44 82 48 86 C51 89 56 86 56 82 C56 79 54 77 50 77Z" />
+              <g transform="translate(56 56)">
+                <path className="month-plant-fruit-stem" d="M0 0 Q0 -5 4 -7" />
+                <path className="month-plant-fruit" d="M-1 -2 C-7 -2 -8 4 -4 8 C-1 11 4 8 5 4 C5 1 3 -2 -1 -2Z" />
+              </g>
+              <g transform="translate(102 53)">
+                <path className="month-plant-fruit-stem" d="M0 0 Q0 -5 4 -7" />
+                <path className="month-plant-fruit" d="M-1 -2 C-7 -2 -8 4 -4 8 C-1 11 4 8 5 4 C5 1 3 -2 -1 -2Z" />
+              </g>
+              <g transform="translate(44 75)">
+                <path className="month-plant-fruit-stem" d="M0 0 Q0 -5 4 -7" />
+                <path className="month-plant-fruit" d="M-1 -2 C-7 -2 -8 4 -4 8 C-1 11 4 8 5 4 C5 1 3 -2 -1 -2Z" />
+              </g>
+              <g transform="translate(115 74)">
+                <path className="month-plant-fruit-stem" d="M0 0 Q0 -5 4 -7" />
+                <path className="month-plant-fruit" d="M-1 -2 C-7 -2 -8 4 -4 8 C-1 11 4 8 5 4 C5 1 3 -2 -1 -2Z" />
+              </g>
+              <g transform="translate(80 88)">
+                <path className="month-plant-fruit-stem" d="M0 0 Q0 -5 4 -7" />
+                <path className="month-plant-fruit" d="M-1 -2 C-7 -2 -8 4 -4 8 C-1 11 4 8 5 4 C5 1 3 -2 -1 -2Z" />
+              </g>
             </g>
           </svg>
         </div>
