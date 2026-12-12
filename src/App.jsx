@@ -1921,8 +1921,8 @@ export default function App() {
                   </svg>
                 </span>
                 <span className="statement-link-copy">
-                  <strong>Explore technology trends</strong>
-                  <small>Discover skills, industry signals, and market data</small>
+                  <strong>Daily technology learning</strong>
+                  <small>Fresh reads on coding, cloud, AI, and data</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>

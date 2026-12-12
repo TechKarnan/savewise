@@ -1,80 +1,134 @@
-import React, { useState } from 'react';
-import { cloudMarket, surveyCategories, surveyLeaderboards } from './technologySurveyData.js';
+import React, { useEffect, useState } from 'react';
 
-const numberFormat = new Intl.NumberFormat('en-US');
+const categories = [
+  { id: 'languages', label: 'Languages', icon: '⌘', tag: 'programming' },
+  { id: 'cloud', label: 'Cloud', icon: '☁', tag: 'cloud' },
+  { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' },
+  { id: 'data', label: 'Data & databases', icon: '▤', tag: 'database' }
+];
 
-function SurveyLeaderboard({ data, categoryId }) {
-  const leadingTechnology = data.items[0];
-  const formatPercentage = percentage =>
-    percentage.toLocaleString('en-US', { maximumFractionDigits: 1 });
+function getArticleUrl(url) {
+  try {
+    const parsedUrl = new URL(url);
+    return parsedUrl.protocol === 'https:' && parsedUrl.hostname === 'dev.to'
+      ? parsedUrl.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 
+function TechArticleCard({ article, featured = false }) {
   return (
-    <section className="tech-survey-board" aria-labelledby={`${categoryId}-${data.year}-${data.title.replaceAll(' ', '-')}`}>
-      <div className="tech-survey-board-heading">
-        <div>
-          <h3 id={`${categoryId}-${data.year}-${data.title.replaceAll(' ', '-')}`}>{data.title}</h3>
-          <p>{data.question}</p>
-        </div>
-        <a href={data.source} target="_blank" rel="noreferrer">Source · {data.year} ↗</a>
+    <article className={`daily-tech-card${featured ? ' is-featured' : ''}`}>
+      <div className="daily-tech-card-topline">
+        <span>{featured ? 'TODAY’S FEATURED READ' : 'PICKED FOR YOU'}</span>
+        <span>{article.reading_time_minutes || 5} min read</span>
       </div>
-      <div className="tech-survey-highlight">
-        <span className="tech-survey-highlight-icon" aria-hidden="true">✦</span>
-        <div>
-          <span className="tech-survey-highlight-label">A popular place to start</span>
-          <strong>{leadingTechnology.name}</strong>
-          <small>{formatPercentage(leadingTechnology.pct)}% of respondents reported using it</small>
-        </div>
-        <strong className="tech-survey-highlight-value">{formatPercentage(leadingTechnology.pct)}<span>%</span></strong>
-      </div>
-
-      <div className="tech-adoption-chart" role="group" aria-label={`${data.year} survey usage chart`}>
-        <div className="tech-chart-axis" aria-hidden="true">
-          <span>Share of respondents</span>
-          <div className="tech-chart-axis-plot">
-            <div className="tech-chart-axis-ticks">
-              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
-            </div>
-          </div>
-          <span />
-        </div>
-        {data.items.map((item, index) => (
-          <div className="tech-chart-row" key={item.name}>
-            <div className="tech-chart-label">
-              <strong>{item.name}</strong>
-              <span>{item.count === undefined ? 'Survey result' : `${numberFormat.format(item.count)} people`}</span>
-            </div>
-            <div className="tech-chart-plot">
-              <div className="tech-chart-track">
-                <span
-                  className={`tech-chart-bar${index === 0 ? ' is-leading' : ''}`}
-                  style={{ width: `${item.pct}%` }}
-                />
-              </div>
-              <strong className="tech-chart-value">{formatPercentage(item.pct)}%</strong>
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="tech-chart-footnote">
-        {data.respondents
-          ? `Survey sample: ${numberFormat.format(data.respondents)} people. People could select multiple technologies, so percentages do not add up to 100%.`
-          : 'Latest survey category available is 2025. People could select multiple technologies, so percentages do not add up to 100%.'}
+      <h2>{article.title}</h2>
+      <p className="daily-tech-description">
+        {article.description || 'Open this community post to explore the topic and examples.'}
       </p>
-    </section>
+      {article.tag_list.length > 0 && (
+        <div className="daily-tech-tags" aria-label="Article topics">
+          {article.tag_list.slice(0, 3).map(tag => <span key={tag}>#{tag}</span>)}
+        </div>
+      )}
+      <div className="daily-tech-card-footer">
+        <span>
+          {article.user?.name ? `By ${article.user.name}` : 'DEV community'}
+          {article.published_at && ` · ${new Intl.DateTimeFormat('en', {
+            month: 'short',
+            day: 'numeric'
+          }).format(new Date(article.published_at))}`}
+        </span>
+        <a href={article.url} target="_blank" rel="noreferrer">
+          Read article <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </article>
   );
 }
 
 export default function TechIndustryPage({ active }) {
-  const [selectedCategory, setSelectedCategory] = useState('frontend-backend');
-  const selectedGroups = surveyLeaderboards[selectedCategory];
-  const categoryLabel = surveyCategories.find(category => category.id === selectedCategory)?.label;
+  const [selectedCategory, setSelectedCategory] = useState(categories[0].id);
+  const [articles, setArticles] = useState([]);
+  const [status, setStatus] = useState('idle');
+  const [retry, setRetry] = useState(0);
+  const [today, setToday] = useState(() => new Date());
+  const selectedTopic = categories.find(category => category.id === selectedCategory);
+  const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+  const todayLabel = new Intl.DateTimeFormat('en', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  }).format(today);
+
+  useEffect(() => {
+    if (!active) return undefined;
+
+    const updateDate = () => setToday(new Date());
+    updateDate();
+    const intervalId = window.setInterval(updateDate, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return undefined;
+
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      tag: selectedTopic.tag,
+      top: '1',
+      per_page: '6'
+    });
+
+    async function loadArticles() {
+      setStatus('loading');
+      setArticles([]);
+
+      try {
+        const response = await fetch(`https://dev.to/api/articles?${query}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+          headers: { Accept: 'application/vnd.forem.api-v1+json' }
+        });
+        if (!response.ok) {
+          throw new Error(`DEV returned ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (!Array.isArray(result)) {
+          throw new Error('DEV returned an unexpected response');
+        }
+
+        const validArticles = result
+          .map(article => ({
+            ...article,
+            url: getArticleUrl(article.url),
+            tag_list: Array.isArray(article.tag_list) ? article.tag_list : []
+          }))
+          .filter(article => article.id && article.title && article.url);
+
+        setArticles(validArticles);
+        setStatus(validArticles.length ? 'loaded' : 'empty');
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        console.error('Unable to load daily technology articles:', error);
+        setStatus('error');
+      }
+    }
+
+    loadArticles();
+    return () => controller.abort();
+  }, [active, selectedTopic.tag, retry, todayKey]);
 
   return (
     <section id="techPulsePage" className="tech-pulse-page" aria-labelledby="techPulseTitle" hidden={!active}>
       <header className="statement-page-header">
         <div className="statement-page-top">
           <a className="statement-brand" href="?" data-page-link="dashboard">✦ save<span>wise</span></a>
-          <span className="statement-page-tag">GLOBAL TECHNOLOGY INTELLIGENCE</span>
+          <span className="statement-page-tag">YOUR DAILY TECH BREAK</span>
         </div>
       </header>
 
@@ -83,26 +137,32 @@ export default function TechIndustryPage({ active }) {
           <span aria-hidden="true">←</span> Back to savings dashboard
         </a>
 
-        <section className="tech-explorer" aria-labelledby="techPulseTitle">
-          <div className="tech-explorer-heading">
-            <div>
-              <span className="tech-pulse-kicker">STACK OVERFLOW DEVELOPER SURVEY</span>
-              <h1 id="techPulseTitle">Find your next thing to learn</h1>
-              <p>See what developers use, then pick a skill that sparks your curiosity.</p>
+        <section className="daily-tech-page" aria-labelledby="techPulseTitle">
+          <div className="daily-tech-heading">
+            <div className="daily-tech-heading-copy">
+              <span className="tech-pulse-kicker">A LITTLE LEARNING, EVERY DAY</span>
+              <h1 id="techPulseTitle">Explore technology</h1>
+              <p>Fresh reads on languages, cloud, AI, and data. Pick one idea and learn at your own pace.</p>
             </div>
-            <a href="https://survey.stackoverflow.co/2026/technology/" target="_blank" rel="noreferrer">
-              Official 2026 survey ↗
-            </a>
+            <div className="daily-tech-date">
+              <span aria-hidden="true">✦</span>
+              <div><small>TODAY</small><strong>{todayLabel}</strong></div>
+            </div>
           </div>
 
-          <div className="tech-category-tabs" role="tablist" aria-label="Technology categories">
-            {surveyCategories.map(category => (
+          <div className="daily-tech-prompt">
+            <span className="daily-tech-prompt-icon" aria-hidden="true">☕</span>
+            <p><strong>Your 10-minute tech break</strong> Read a short intro, notice one new idea, and try explaining it in your own words.</p>
+          </div>
+
+          <div className="daily-tech-categories" role="tablist" aria-label="Choose a technology topic">
+            {categories.map(category => (
               <button
                 type="button"
                 role="tab"
-                id={`tech-tab-${category.id}`}
+                id={`daily-tech-tab-${category.id}`}
                 aria-selected={selectedCategory === category.id}
-                aria-controls="techCategoryPanel"
+                aria-controls="dailyTechPanel"
                 className={selectedCategory === category.id ? 'active' : ''}
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
@@ -112,138 +172,64 @@ export default function TechIndustryPage({ active }) {
             ))}
           </div>
 
-          <div id="techCategoryPanel" role="tabpanel" aria-labelledby={`tech-tab-${selectedCategory}`}>
-            <div className="tech-live-status">
-              <span className="tech-status-dot loaded" />
-              Official survey data · {categoryLabel} · updated annually
-              <a href="https://survey.stackoverflow.co/2026/technology/" target="_blank" rel="noreferrer">
-                View methodology
-              </a>
+          <div
+            id="dailyTechPanel"
+            className="daily-tech-content"
+            role="tabpanel"
+            aria-labelledby={`daily-tech-tab-${selectedCategory}`}
+            aria-live="polite"
+          >
+            <div className="daily-tech-feed-status">
+              <span className={`tech-status-dot ${status === 'loaded' ? 'loaded' : status === 'error' ? 'error' : status === 'loading' ? 'loading' : ''}`} />
+              {status === 'loaded' && `Today’s ${selectedTopic.label.toLowerCase()} reads from the DEV community`}
+              {status === 'loading' && 'Finding today’s reads…'}
+              {status === 'error' && 'Could not load today’s reads.'}
+              {status === 'empty' && 'No recent reads found for this topic.'}
+              {status === 'idle' && 'Choose a topic to find today’s reads.'}
+              <a href="https://dev.to/" target="_blank" rel="noreferrer">Source: DEV ↗</a>
             </div>
 
-            <aside className="tech-update-reminder" role="note" aria-label="Annual data update reminder">
-              <span className="tech-update-reminder-icon" aria-hidden="true">↻</span>
-              <p>
-                <strong>Annual data update reminder</strong>
-                These are saved survey figures and can change with each report. Check for the 2027
-                Developer Survey results when published, then update this snapshot. A release date
-                hasn’t been announced, and this page does not sync automatically.
-              </p>
-              <a href="https://survey.stackoverflow.co/" target="_blank" rel="noreferrer">
-                Check survey ↗
-              </a>
-            </aside>
-
-            {selectedGroups.map(data => (
-              <SurveyLeaderboard
-                data={data}
-                categoryId={selectedCategory}
-                key={`${data.year}-${data.title}`}
-              />
-            ))}
-
-            {selectedCategory === 'cloud' && (
-              <section className="tech-market-panel" aria-labelledby="cloudMarketTitle">
-                <div className="tech-market-header">
-                  <div>
-                    <span className="tech-pulse-kicker">GLOBAL MARKET SNAPSHOT · Q3 2026</span>
-                    <h3 id="cloudMarketTitle">Cloud infrastructure services</h3>
-                  </div>
-                  <a
-                    href="https://www.srgresearch.com/articles/cloud-market-growth-rate-surges-to-well-over-50-per-year-q3-revenues-reach-168-billion"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Source: Synergy Research ↗
-                  </a>
-                </div>
-                <div
-                  className="tech-revenue-chart"
-                  role="img"
-                  aria-label="Cloud infrastructure services revenue: 167.7 billion US dollars in Q3 2026, 55 percent year-over-year growth, 558 billion US dollars trailing twelve months"
-                >
-                  <div className="tech-revenue-bar">
-                    <span>Quarterly revenue · Q3 2026</span><strong>$167.7B</strong><i style={{ width: '30%' }} />
-                  </div>
-                  <div className="tech-revenue-bar growth">
-                    <span>Year-over-year growth</span><strong>55%</strong><i style={{ width: '55%' }} />
-                  </div>
-                  <div className="tech-revenue-bar trailing">
-                    <span>Trailing 12-month revenue</span><strong>$558B</strong><i style={{ width: '100%' }} />
-                  </div>
-                </div>
-                <p className="tech-market-footnote">Revenue bars are scaled to $558B; growth is scaled to 100%.</p>
-                <div className="tech-share-title">
-                  <strong>Provider share of the global market</strong>
-                  <span>Q3 2026 · market share, not developer adoption</span>
-                </div>
-                <div
-                  className="tech-share-bar"
-                  role="img"
-                  aria-label="Cloud market share: AWS 26%, Microsoft Azure 19%, Google Cloud 16%, other providers 39%"
-                >
-                  {cloudMarket.map(provider => (
-                    <span
-                      key={provider.name}
-                      style={{ width: `${provider.share}%`, background: provider.color }}
-                      title={`${provider.name}: ${provider.share}%`}
-                    />
-                  ))}
-                </div>
-                <div className="tech-share-legend">
-                  {cloudMarket.map(provider => (
-                    <span key={provider.name}>
-                      <i style={{ background: provider.color }} />{provider.name}<strong>{provider.share}%</strong>
-                    </span>
-                  ))}
-                </div>
-                <p className="tech-market-footnote">
-                  This market includes IaaS, PaaS, and hosted private cloud services. Provider shares measure
-                  suppliers’ portions of this market; this is separate from survey respondents’ cloud usage.
-                </p>
-              </section>
-            )}
-
-            {selectedCategory === 'ai' && (
-              <section className="tech-market-panel tech-ai-market" aria-labelledby="aiMarketTitle">
-                <div className="tech-market-header">
-                  <div>
-                    <span className="tech-pulse-kicker">AI INFRASTRUCTURE · Q3 2026</span>
-                    <h3 id="aiMarketTitle">AI is reshaping cloud demand</h3>
-                  </div>
-                  <a
-                    href="https://www.srgresearch.com/articles/cloud-market-growth-rate-surges-to-well-over-50-per-year-q3-revenues-reach-168-billion"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Source: Synergy Research ↗
-                  </a>
-                </div>
-                <div className="tech-ai-callout">
-                  <span>About 1 in 3 dollars spent on cloud computing goes to AI-related services.</span>
-                  <div className="tech-ai-chart-track"><i /></div>
-                  <strong>≈⅓</strong>
-                </div>
-                <p className="tech-market-footnote">
-                  An estimate of spending on AI-related cloud services, not total AI-industry revenue.
-                </p>
-              </section>
-            )}
-
-            <aside className="tech-data-note">
-              <strong>About these numbers</strong>
-              <p>
-                Percentages show the share of survey respondents who reported using each technology—not
-                market share or revenue. The 2026 survey does not provide separate framework adoption results,
-                so the latest available web-framework comparison is from 2025. These annual survey results
-                update when a new survey is released, not in real time.
-              </p>
-              <div>
-                <a href="https://survey.stackoverflow.co/2026/technology/" target="_blank" rel="noreferrer">2026 survey ↗</a>
-                <a href="https://survey.stackoverflow.co/2025/technology" target="_blank" rel="noreferrer">2025 survey ↗</a>
+            {status === 'loading' && (
+              <div className="daily-tech-loading" aria-label="Loading articles">
+                <span /><span /><span />
               </div>
-            </aside>
+            )}
+
+            {status === 'error' && (
+              <div className="daily-tech-message">
+                <strong>Let’s try that again.</strong>
+                <p>Check your connection and reload the daily picks.</p>
+                <button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button>
+              </div>
+            )}
+
+            {status === 'empty' && (
+              <div className="daily-tech-message">
+                <strong>No fresh posts in this topic yet.</strong>
+                <p>Try another topic or come back later for new community reads.</p>
+              </div>
+            )}
+
+            {status === 'loaded' && (
+              <>
+                <TechArticleCard article={articles[0]} featured />
+                {articles.length > 1 && (
+                  <div className="daily-tech-more">
+                    <h2>More to explore</h2>
+                    <div className="daily-tech-grid">
+                      {articles.slice(1).map(article => (
+                        <TechArticleCard article={article} key={article.id} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
+
+          <p className="daily-tech-note">
+            Daily picks are public community articles from DEV. Short descriptions are written by each article’s author; reading time and article content may vary.
+          </p>
         </section>
       </main>
     </section>

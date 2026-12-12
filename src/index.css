@@ -498,6 +498,51 @@ input[type="number"]::-webkit-outer-spin-button {
 .tech-data-note a { color: #25815a; font-size: 8px; font-weight: 800; text-decoration: none; }
 .tech-data-note a:hover { text-decoration: underline; }
 .tech-data-note small { display: block; margin-top: 8px; color: #919b94; font-size: 8px; line-height: 1.45; }
+.daily-tech-page { overflow: hidden; border: 1px solid #dce8df; border-radius: 22px; background: #fff; box-shadow: 0 16px 42px rgba(28,73,48,.075); }
+.daily-tech-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 30px 32px 22px; background: radial-gradient(ellipse at 92% 8%, rgba(196,237,210,.56), transparent 38%), linear-gradient(120deg,#fff 25%,#f6fbf7); }
+.daily-tech-heading h1 { margin: 7px 0 6px; color: #19382c; font-size: clamp(26px,4vw,36px); letter-spacing: -1px; }
+.daily-tech-heading p { max-width: 580px; margin: 0; color: #687b70; font-size: 14px; line-height: 1.55; }
+.daily-tech-date { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 10px 13px; border: 1px solid #dcebe0; border-radius: 12px; background: rgba(255,255,255,.82); color: #16875f; }
+.daily-tech-date > span { font-size: 21px; }
+.daily-tech-date div { display: grid; gap: 3px; }
+.daily-tech-date small { color: #718177; font-size: 8px; font-weight: 850; letter-spacing: .8px; }
+.daily-tech-date strong { color: #294d3a; font-size: 11px; }
+.daily-tech-prompt { display: flex; align-items: center; gap: 12px; margin: 0 28px 20px; padding: 12px 15px; border: 1px solid #e8dfc7; border-radius: 11px; background: #fffaf0; }
+.daily-tech-prompt-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: #fff0cf; font-size: 18px; }
+.daily-tech-prompt p { margin: 0; color: #786b50; font-size: 11px; line-height: 1.5; }
+.daily-tech-prompt strong { display: block; margin-bottom: 2px; color: #795b1e; font-size: 12px; }
+.daily-tech-categories { display: flex; gap: 8px; overflow-x: auto; padding: 0 28px 16px; border-bottom: 1px solid #edf1ed; scrollbar-width: thin; }
+.daily-tech-categories button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 9px 13px; border: 1px solid #e2eae4; border-radius: 9px; background: #fff; color: #607267; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+.daily-tech-categories button > span { color: #159164; font-size: 15px; }
+.daily-tech-categories button.active { border-color: #b8ddc4; background: #edf8f0; color: #176444; }
+.daily-tech-categories button:focus-visible, .daily-tech-message button:focus-visible { outline: 2px solid #16875f; outline-offset: 2px; }
+.daily-tech-content { padding: 12px 28px 4px; }
+.daily-tech-feed-status { display: flex; min-height: 30px; align-items: center; gap: 9px; color: #718177; font-size: 10px; }
+.daily-tech-feed-status > a { margin-left: auto; color: #16875f; font-size: 10px; font-weight: 800; text-decoration: none; }
+.daily-tech-feed-status > a:hover, .daily-tech-card-footer a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.daily-tech-card { display: flex; min-width: 0; flex-direction: column; padding: 17px; border: 1px solid #e4ece6; border-radius: 13px; background: #fff; }
+.daily-tech-card.is-featured { margin: 8px 0 21px; padding: 22px; border-color: #d3e8d8; background: radial-gradient(ellipse at 100% 0, #eaf6ed, transparent 47%), #fbfdfb; }
+.daily-tech-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #16875f; font-size: 9px; font-weight: 850; letter-spacing: .6px; }
+.daily-tech-card-topline > span:last-child { padding: 5px 8px; border-radius: 999px; background: #edf5ef; color: #607267; font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+.daily-tech-card h2 { margin: 12px 0 7px; color: #244b36; font-size: 19px; line-height: 1.35; }
+.daily-tech-card:not(.is-featured) h2 { margin-top: 10px; font-size: 14px; }
+.daily-tech-description { display: -webkit-box; overflow: hidden; margin: 0; color: #687b70; font-size: 12px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.daily-tech-card:not(.is-featured) .daily-tech-description { font-size: 11px; -webkit-line-clamp: 3; }
+.daily-tech-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.daily-tech-tags span { padding: 4px 7px; border-radius: 6px; background: #f0f5f1; color: #5c7666; font-size: 9px; }
+.daily-tech-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; color: #829087; font-size: 10px; }
+.daily-tech-card-footer a { flex: 0 0 auto; color: #176b49; font-weight: 800; text-decoration: none; }
+.daily-tech-more { margin-bottom: 20px; }
+.daily-tech-more > h2 { margin: 0 0 10px; color: #294d3a; font-size: 14px; }
+.daily-tech-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+.daily-tech-loading { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; padding: 8px 0 22px; }
+.daily-tech-loading span { min-height: 145px; border: 1px solid #e7eee8; border-radius: 13px; background: linear-gradient(100deg,#f3f7f4 20%,#e9f1eb 38%,#f3f7f4 56%); background-size: 200% 100%; animation: daily-tech-shimmer 1.6s linear infinite; }
+@keyframes daily-tech-shimmer { to { background-position-x: -200%; } }
+.daily-tech-message { margin: 8px 0 20px; padding: 24px; border: 1px solid #e4ece6; border-radius: 13px; background: #fbfdfb; text-align: center; }
+.daily-tech-message strong { color: #294d3a; font-size: 15px; }
+.daily-tech-message p { margin: 7px 0 12px; color: #718177; font-size: 12px; }
+.daily-tech-message button { padding: 9px 13px; border: 1px solid #cfe2d4; border-radius: 8px; background: #fff; color: #176444; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.daily-tech-note { margin: 0; padding: 12px 28px 18px; color: #829087; font-size: 10px; line-height: 1.5; }
 .hourglass-main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
 .compound-panel { padding: clamp(22px, 4vw, 44px); border: 1px solid #dce8df; border-radius: 22px; background: radial-gradient(ellipse at 83% 8%, rgba(218,241,225,.55), transparent 35%), linear-gradient(135deg, #fff 20%, #f8fcf8 100%); box-shadow: 0 18px 48px rgba(28,73,48,.09); }
 .compound-heading { text-align: center; }
@@ -1177,6 +1222,26 @@ canvas { display: block; width: 100%; height: 100%; }
   .tech-pulse-main { width: 100%; padding: 16px 10px 28px; }
   .tech-explorer { border-radius: 14px; }
   .tech-explorer-heading h1 { font-size: 18px; }
+  .daily-tech-page { border-radius: 14px; }
+  .daily-tech-heading { align-items: flex-start; flex-direction: column; gap: 14px; padding: 21px 17px 16px; }
+  .daily-tech-heading h1 { font-size: 25px; }
+  .daily-tech-heading p { font-size: 12px; }
+  .daily-tech-date { padding: 8px 10px; }
+  .daily-tech-prompt { align-items: flex-start; margin: 0 12px 15px; padding: 10px; }
+  .daily-tech-prompt p { font-size: 10px; }
+  .daily-tech-categories { gap: 6px; padding: 0 12px 12px; }
+  .daily-tech-categories button { padding: 8px 10px; font-size: 10px; }
+  .daily-tech-content { padding: 10px 12px 2px; }
+  .daily-tech-feed-status { align-items: flex-start; flex-wrap: wrap; font-size: 9px; }
+  .daily-tech-feed-status > a { margin-left: auto; }
+  .daily-tech-card { padding: 13px; }
+  .daily-tech-card.is-featured { margin: 8px 0 17px; padding: 15px; }
+  .daily-tech-card h2 { font-size: 16px; }
+  .daily-tech-card:not(.is-featured) h2 { font-size: 13px; }
+  .daily-tech-description { font-size: 11px; }
+  .daily-tech-card-footer { align-items: flex-start; flex-direction: column; gap: 8px; padding-top: 12px; font-size: 9px; }
+  .daily-tech-grid, .daily-tech-loading { grid-template-columns: 1fr; }
+  .daily-tech-note { padding: 10px 14px 15px; font-size: 9px; }
   .tech-survey-board { margin-right: 10px; margin-left: 10px; }
   .tech-live-status { font-size: 8px; }
   .tech-update-reminder { margin-right: 10px; margin-left: 10px; }
@@ -1501,4 +1566,5 @@ canvas { display: block; width: 100%; height: 100%; }
   .tech-chart-bar { animation: none; transform: none; }
   .loan-deposit-loan-bar, .loan-deposit-deposit-bar,
   .loan-deposit-mobile-track span { animation: none; transform: none; }
+  .daily-tech-loading span { animation: none; }
 }
