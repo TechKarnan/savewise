@@ -14,7 +14,9 @@ export default function InvestmentJar() {
           <div className="investment-jar-neck" />
           <div className="investment-jar-glass" id="investmentJarGlass">
             <div className="investment-jar-remaining" />
-            <div className="investment-jar-coverage" />
+            <div className="investment-jar-coverage">
+              <span className="investment-jar-coverage-label" id="investmentJarCoverageLabel" />
+            </div>
             <span className="investment-jar-shine" />
           </div>
           <div className="investment-jar-base" />

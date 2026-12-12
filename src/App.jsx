@@ -79,6 +79,8 @@ export default function App() {
       };
       $('investmentJarIncome').textContent = compact(spendableAmount);
       $('investmentJarCoverage').textContent = formatDuration(monthsCovered);
+      $('investmentJarCoverageLabel').textContent =
+        `${formatDurationValue(monthsCovered)} ${monthsCovered >= 12 ? 'yrs' : 'mos'}`;
       const jar = $('investmentJarGlass');
       jar.style.setProperty('--jar-coverage-level', coverageLevel + '%');
       jar.style.setProperty(
@@ -2037,7 +2039,37 @@ export default function App() {
                     <div className="engine-core">
                       <span className="engine-ring ring-one" />
                       <span className="engine-ring ring-two" />
-                      <span className="engine-symbol" aria-hidden="true">₹</span>
+                      <svg
+                        className="engine-cycle-mark"
+                        viewBox="0 0 100 100"
+                        role="img"
+                        aria-label="A continuous cycle of upskill, earn, and invest"
+                      >
+                        <defs>
+                          <path id="engineCycleUnitOrbit" d="M50 20 A30 30 0 1 1 49.99 20" />
+                        </defs>
+                        <g className="engine-cycle-unit">
+                          <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="0s">
+                            <mpath href="#engineCycleUnitOrbit" />
+                          </animateMotion>
+                          <path className="engine-cycle-unit-arrow" d="M-14 -3 H12 M7 -8 L13 -3 L7 2" />
+                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">UPSKILL</text>
+                        </g>
+                        <g className="engine-cycle-unit">
+                          <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-4s">
+                            <mpath href="#engineCycleUnitOrbit" />
+                          </animateMotion>
+                          <path className="engine-cycle-unit-arrow" d="M-14 -3 H12 M7 -8 L13 -3 L7 2" />
+                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">EARN</text>
+                        </g>
+                        <g className="engine-cycle-unit">
+                          <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-8s">
+                            <mpath href="#engineCycleUnitOrbit" />
+                          </animateMotion>
+                          <path className="engine-cycle-unit-arrow" d="M-14 -3 H12 M7 -8 L13 -3 L7 2" />
+                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">INVEST</text>
+                        </g>
+                      </svg>
                       <span className="engine-spark spark-one">✦</span>
                       <span className="engine-spark spark-two">✦</span>
                     </div>
