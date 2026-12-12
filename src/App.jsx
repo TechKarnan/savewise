@@ -1554,7 +1554,7 @@ export default function App() {
           </a>
 
           <div className="tag">
-            UPSKILL · EARN · INVEST
+            EARN · UPSKILL · INVEST
           </div>
         </div>
 
@@ -1787,7 +1787,7 @@ export default function App() {
                 <span className="investor-card-label">YOUR PERSONAL WEALTH VENTURE</span>
                 <h2>Evergreen Capital</h2>
               </div>
-              <span className="investor-card-motto">UPSKILL · EARN · INVEST</span>
+              <span className="investor-card-motto">EARN · UPSKILL · INVEST</span>
             </div>
             <div className="investor-card-bottom">
               <div>
@@ -2043,7 +2043,7 @@ export default function App() {
                         className="engine-cycle-mark"
                         viewBox="0 0 100 100"
                         role="img"
-                        aria-label="A continuous cycle of upskill, earn, and invest"
+                        aria-label="A continuous cycle of earn, upskill, and invest"
                       >
                         <defs>
                           <path id="engineCycleUnitOrbit" d="M50 20 A30 30 0 1 1 49.99 20" />
@@ -2052,13 +2052,13 @@ export default function App() {
                           <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="0s">
                             <mpath href="#engineCycleUnitOrbit" />
                           </animateMotion>
-                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">UPSKILL</text>
+                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">EARN</text>
                         </g>
                         <g className="engine-cycle-unit">
                           <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-4s">
                             <mpath href="#engineCycleUnitOrbit" />
                           </animateMotion>
-                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">EARN</text>
+                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">UPSKILL</text>
                         </g>
                         <g className="engine-cycle-unit">
                           <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-8s">
@@ -2145,7 +2145,7 @@ export default function App() {
             <a className="statement-brand" href="?" data-page-link="dashboard">
               ✦ save<span>wise</span>
             </a>
-            <span className="statement-page-tag">UPSKILL · EARN · INVEST</span>
+            <span className="statement-page-tag">EARN · UPSKILL · INVEST</span>
           </div>
         </header>
 

@@ -211,7 +211,7 @@ export default function HourglassPage() {
           <a className="statement-brand" href="?" data-page-link="dashboard">
             ✦ save<span>wise</span>
           </a>
-          <span className="statement-page-tag">UPSKILL · EARN · INVEST</span>
+          <span className="statement-page-tag">EARN · UPSKILL · INVEST</span>
         </div>
       </header>
 
