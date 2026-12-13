@@ -67,7 +67,6 @@ export default function InvestmentJar() {
         <div className="month-progress-jar-copy">
           <span className="investment-jar-kicker">DAILY CONSISTENCY</span>
           <h2 id="monthProgressPlantTitle">This month’s progress</h2>
-          <p><strong>{day} of {daysInMonth} days</strong> covered for {monthLabel}.</p>
         </div>
         <div className="month-streak-visual">
           <div className="month-streak-month" aria-hidden="true">
