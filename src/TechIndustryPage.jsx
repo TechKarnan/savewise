@@ -1,11 +1,18 @@
 import React, { useEffect, useState } from 'react';
 
 const categories = [
-  { id: 'languages', label: 'Languages', icon: '⌘', tag: 'programming' },
-  { id: 'cloud', label: 'Cloud', icon: '☁', tag: 'cloud' },
-  { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' },
-  { id: 'data', label: 'Data & databases', icon: '▤', tag: 'database' }
+  { id: 'java', label: 'Java', icon: '☕', tag: 'java' },
+  { id: 'springboot', label: 'Spring Boot', icon: '🍃', tag: 'springboot' },
+  { id: 'react', label: 'React', icon: '⚛', tag: 'react' },
+  { id: 'angular', label: 'Angular', icon: '△', tag: 'angular' },
+  { id: 'aws', label: 'AWS', icon: '☁', tag: 'aws' },
+  { id: 'docker', label: 'Docker', icon: '▣', tag: 'docker' },
+  { id: 'kubernetes', label: 'Kubernetes', icon: '⎈', tag: 'kubernetes' },
+  { id: 'python', label: 'Python', icon: '⌘', tag: 'python' },
+  { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' }
 ];
+
+const freshArticleWindow = 24 * 60 * 60 * 1000;
 
 function getArticleUrl(url) {
   try {
@@ -77,24 +84,23 @@ export default function TechIndustryPage({ active }) {
     if (!active) return undefined;
 
     const controller = new AbortController();
-    const query = new URLSearchParams({
-      tag: selectedTopic.tag,
-      top: '1',
-      per_page: '6'
-    });
-
     async function loadArticles() {
       setStatus('loading');
       setArticles([]);
 
       try {
+        const query = new URLSearchParams({
+          tag: selectedTopic.tag,
+          top: '1',
+          per_page: '30'
+        });
         const response = await fetch(`https://dev.to/api/articles?${query}`, {
           cache: 'no-store',
           signal: controller.signal,
           headers: { Accept: 'application/vnd.forem.api-v1+json' }
         });
         if (!response.ok) {
-          throw new Error(`DEV returned ${response.status}`);
+          throw new Error(`DEV returned ${response.status} for ${selectedTopic.tag}`);
         }
 
         const result = await response.json();
@@ -102,13 +108,34 @@ export default function TechIndustryPage({ active }) {
           throw new Error('DEV returned an unexpected response');
         }
 
-        const validArticles = result
-          .map(article => ({
-            ...article,
-            url: getArticleUrl(article.url),
-            tag_list: Array.isArray(article.tag_list) ? article.tag_list : []
-          }))
-          .filter(article => article.id && article.title && article.url);
+        const now = Date.now();
+        const articlesById = new Map();
+        result.forEach(article => {
+          const publishedAt = Date.parse(article.published_at);
+          const age = now - publishedAt;
+          const articleTags = Array.isArray(article.tag_list) ? article.tag_list : [];
+          const matchesTopic = articleTags.includes(selectedTopic.tag);
+          const safeUrl = getArticleUrl(article.url);
+          if (
+            article.id &&
+            article.title &&
+            safeUrl &&
+            matchesTopic &&
+            Number.isFinite(publishedAt) &&
+            age >= 0 &&
+            age <= freshArticleWindow
+          ) {
+            articlesById.set(article.id, {
+              ...article,
+              url: safeUrl,
+              tag_list: articleTags
+            });
+          }
+        });
+
+        const validArticles = [...articlesById.values()]
+          .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
+          .slice(0, 6);
 
         setArticles(validArticles);
         setStatus(validArticles.length ? 'loaded' : 'empty');
@@ -121,7 +148,7 @@ export default function TechIndustryPage({ active }) {
 
     loadArticles();
     return () => controller.abort();
-  }, [active, selectedTopic.tag, retry, todayKey]);
+  }, [active, selectedTopic.tags, retry, todayKey]);
 
   return (
     <section id="techPulsePage" className="tech-pulse-page" aria-labelledby="techPulseTitle" hidden={!active}>
@@ -142,7 +169,7 @@ export default function TechIndustryPage({ active }) {
             <div className="daily-tech-heading-copy">
               <span className="tech-pulse-kicker">A LITTLE LEARNING, EVERY DAY</span>
               <h1 id="techPulseTitle">Explore technology</h1>
-              <p>Fresh reads on languages, cloud, AI, and data. Pick one idea and learn at your own pace.</p>
+              <p>Fresh reads on Java, Spring Boot, React, Angular, AWS, Docker, Kubernetes, Python, and AI.</p>
             </div>
             <div className="daily-tech-date">
               <span aria-hidden="true">✦</span>
@@ -184,7 +211,7 @@ export default function TechIndustryPage({ active }) {
               {status === 'loaded' && `Today’s ${selectedTopic.label.toLowerCase()} reads from the DEV community`}
               {status === 'loading' && 'Finding today’s reads…'}
               {status === 'error' && 'Could not load today’s reads.'}
-              {status === 'empty' && 'No recent reads found for this topic.'}
+              {status === 'empty' && 'No articles from the last 24 hours for this topic.'}
               {status === 'idle' && 'Choose a topic to find today’s reads.'}
               <a href="https://dev.to/" target="_blank" rel="noreferrer">Source: DEV ↗</a>
             </div>
@@ -205,8 +232,8 @@ export default function TechIndustryPage({ active }) {
 
             {status === 'empty' && (
               <div className="daily-tech-message">
-                <strong>No fresh posts in this topic yet.</strong>
-                <p>Try another topic or come back later for new community reads.</p>
+                <strong>No new posts in this topic in the last 24 hours.</strong>
+                <p>Try another topic or come back tomorrow for fresh community reads.</p>
               </div>
             )}
 
@@ -228,7 +255,7 @@ export default function TechIndustryPage({ active }) {
           </div>
 
           <p className="daily-tech-note">
-            Daily picks are public community articles from DEV. Short descriptions are written by each article’s author; reading time and article content may vary.
+            Daily picks are public DEV community articles published in the last 24 hours. The feed refreshes when you open this page, change topics, and each new day. Article descriptions and reading times are provided by their authors.
           </p>
         </section>
       </main>

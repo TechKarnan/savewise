@@ -9,14 +9,6 @@ const bankQuoteSymbols = {
   ujjivan: 'BSE:UJJIVANSFB'
 };
 
-const bankMarketCapCategories = {
-  axis: 'Large-cap',
-  canara: 'Mid-cap',
-  idfc: 'Mid-cap',
-  kotak: 'Large-cap',
-  ujjivan: 'Small-cap'
-};
-
 const quoteApi = 'https://scanner.tradingview.com/india/scan';
 const quoteColumns = [
   'name',
@@ -28,6 +20,7 @@ const quoteColumns = [
 ];
 const portfolioStorageKey = 'savewise-bank-index-portfolio-v1';
 const portfolioBudget = 100_000;
+const marketCapRankingRange = [0, 600];
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -43,6 +36,40 @@ const quoteTime = new Intl.DateTimeFormat('en-IN', {
 
 function formatSignedMoney(value) {
   return `${value > 0 ? '+' : value < 0 ? '−' : ''}${inr.format(Math.abs(value))}`;
+}
+
+function getMarketCapCategories(rows) {
+  const seenTickers = new Set();
+  const rankedCompanies = [];
+
+  rows.forEach(row => {
+    const ticker = row.d?.[0];
+    const marketCap = row.d?.[1];
+    if (
+      typeof ticker === 'string' &&
+      Number.isFinite(marketCap) &&
+      !seenTickers.has(ticker)
+    ) {
+      seenTickers.add(ticker);
+      rankedCompanies.push(ticker);
+    }
+  });
+
+  if (rankedCompanies.length < 250) {
+    throw new Error('Market-cap ranking did not include enough companies');
+  }
+
+  const rankByTicker = new Map(rankedCompanies.map((ticker, index) => [ticker, index + 1]));
+  return Object.fromEntries(banks.map(bank => {
+    const ticker = bankQuoteSymbols[bank.id].split(':')[1];
+    const rank = rankByTicker.get(ticker);
+    const category = !rank || rank > 250
+      ? 'Small-cap'
+      : rank <= 100
+        ? 'Large-cap'
+        : 'Mid-cap';
+    return [bank.id, category];
+  }));
 }
 
 function isValidPortfolio(value) {
@@ -113,7 +140,7 @@ function createPortfolio(quotes) {
   };
 }
 
-function BankSharePriceCard({ bank, quote, holding, loading }) {
+function BankSharePriceCard({ bank, quote, holding, marketCapCategory, loading }) {
   const symbol = bankQuoteSymbols[bank.id];
   const [exchange, ticker] = symbol.split(':');
   const tradingViewUrl = `https://www.tradingview.com/symbols/${exchange}-${ticker}/`;
@@ -145,9 +172,11 @@ function BankSharePriceCard({ bank, quote, holding, loading }) {
           </div>
           <div className="bank-share-price-meta">
             <span>{quoteTime.format(new Date(quote.timestamp * 1000))} IST</span>
-            <span className={`bank-share-cap-badge is-${bankMarketCapCategories[bank.id].toLowerCase().replace('-', '')}`}>
-              {bankMarketCapCategories[bank.id]}
-            </span>
+            {marketCapCategory && (
+              <span className={`bank-share-cap-badge is-${marketCapCategory.toLowerCase().replace('-', '')}`}>
+                {marketCapCategory}
+              </span>
+            )}
           </div>
           {holding && (
             <div className="bank-share-price-holding">
@@ -176,10 +205,12 @@ export default function BankSharePrices() {
   const portfolioRef = useRef(null);
   const storageBlockedRef = useRef(false);
   const [quotes, setQuotes] = useState({});
+  const [marketCapCategories, setMarketCapCategories] = useState({});
   const [portfolio, setPortfolio] = useState(null);
   const [storageReady, setStorageReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [marketCapError, setMarketCapError] = useState('');
   const [storageError, setStorageError] = useState('');
 
   useEffect(() => {
@@ -281,6 +312,43 @@ export default function BankSharePrices() {
           }
         }
       }
+
+      try {
+        const rankingResponse = await fetch(quoteApi, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            filter: [{ left: 'market_cap_basic', operation: 'nempty' }],
+            options: { lang: 'en' },
+            markets: ['india'],
+            symbols: { query: { types: [] }, tickers: [] },
+            columns: ['name', 'market_cap_basic'],
+            sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' },
+            range: marketCapRankingRange
+          }),
+          signal: controller.signal
+        });
+
+        if (!rankingResponse.ok) {
+          throw new Error(`TradingView market-cap scanner returned HTTP ${rankingResponse.status}`);
+        }
+
+        const rankingPayload = await rankingResponse.json();
+        if (!Array.isArray(rankingPayload.data)) {
+          throw new Error('TradingView market-cap scanner returned an invalid response');
+        }
+
+        const categories = getMarketCapCategories(rankingPayload.data);
+        if (requestRef.current === controller) {
+          setMarketCapCategories(categories);
+          setMarketCapError('');
+        }
+      } catch (rankingError) {
+        if (rankingError.name === 'AbortError') throw rankingError;
+        if (requestRef.current === controller) {
+          setMarketCapError('Market-cap categories could not be refreshed.');
+        }
+      }
     } catch (requestError) {
       if (requestError.name !== 'AbortError' && requestRef.current === controller) {
         setError('Share prices could not be loaded. Please try refreshing.');
@@ -327,10 +395,7 @@ export default function BankSharePrices() {
       0
     )
     : 0;
-  const previousCloseValue = currentValue - dailyChange;
-  const dailyChangePercent = previousCloseValue > 0 ? dailyChange / previousCloseValue * 100 : 0;
   const totalChange = portfolio ? currentValue - portfolio.investedAmount : 0;
-  const totalChangePercent = portfolio ? totalChange / portfolio.investedAmount * 100 : 0;
   const quotesReady = banks.every(bank => Number.isFinite(quotes[bank.id]?.price));
 
   return (
@@ -363,11 +428,11 @@ export default function BankSharePrices() {
           </div>
           <div className={dailyChange >= 0 ? 'is-up' : 'is-down'}>
             <span>Today’s change</span>
-            <strong>{formatSignedMoney(dailyChange)} ({dailyChangePercent >= 0 ? '+' : ''}{dailyChangePercent.toFixed(2)}%)</strong>
+            <strong>{formatSignedMoney(dailyChange)}</strong>
           </div>
           <div className={totalChange >= 0 ? 'is-up' : 'is-down'}>
-            <span>Overall gain or loss since your ₹1 lakh investment</span>
-            <strong>{formatSignedMoney(totalChange)} ({totalChangePercent >= 0 ? '+' : ''}{totalChangePercent.toFixed(2)}%)</strong>
+            <span>Overall gain or loss</span>
+            <strong>{formatSignedMoney(totalChange)}</strong>
           </div>
           <div>
             <span>Uninvested cash (whole shares)</span>
@@ -393,15 +458,17 @@ export default function BankSharePrices() {
             bank={bank}
             quote={quotes[bank.id]}
             holding={portfolio?.holdings[bank.id]}
+            marketCapCategory={marketCapCategories[bank.id]}
             loading={loading}
           />
         ))}
       </div>
 
       {error && <p className="share-quotes-error" role="alert">{error}</p>}
+      {marketCapError && <p className="share-quotes-error" role="status">{marketCapError}</p>}
       {storageError && <p className="share-quotes-error" role="alert">{storageError}</p>}
       <p className="bank-share-price-disclaimer">
-        Shares are allocated by each bank’s free-float market-cap weight. Only whole shares are held, so the remaining cash stays uninvested rather than being used to favor lower-priced stocks. Holdings are saved on this device and are not rebalanced daily. Quotes may be delayed and the TradingView scanner endpoint is undocumented.
+        Cap labels use each company’s rank in TradingView’s Indian market-cap scan: top 100 large-cap, next 150 mid-cap, remainder small-cap. This is an estimate, not the official AMFI list. Shares are allocated by each bank’s free-float market-cap weight. Only whole shares are held, so the remaining cash stays uninvested rather than being used to favor lower-priced stocks. Holdings are saved on this device and are not rebalanced daily. Quotes may be delayed and the TradingView scanner endpoint is undocumented.
       </p>
     </section>
   );
