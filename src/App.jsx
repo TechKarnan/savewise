@@ -1876,10 +1876,7 @@ export default function App() {
             <div className="dashboard-feature-links">
               <a className="statement-card-link statement-card-link--statement" href="?view=statement" data-page-link="statement">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M3 9h18L12 4 3 9Z" />
-                    <path d="M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18" />
-                  </svg>
+                  <img src="/bank-interest-icon.jpg" alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>View bank interest statement</strong>
@@ -1889,11 +1886,7 @@ export default function App() {
               </a>
               <a className="statement-card-link statement-card-link--compare" href="?view=shares" data-page-link="shares">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M4 19V5m0 14h17" />
-                    <path d="m7 15 4-4 3 2 6-7" />
-                    <path d="M16 6h4v4" />
-                  </svg>
+                  <img src="/stock-market-icon.webp" alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>Bank share prices &amp; investment</strong>
@@ -1903,10 +1896,7 @@ export default function App() {
               </a>
               <a className="statement-card-link statement-card-link--growth" href="?view=hourglass" data-page-link="hourglass">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M4 18 10 12l4 3 6-8" />
-                    <path d="M14 7h6v6" />
-                  </svg>
+                  <img src="/financial-growth-icon.webp" alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>Explore investment growth</strong>
@@ -1916,10 +1906,7 @@ export default function App() {
               </a>
               <a className="statement-card-link statement-card-link--tech" href="?view=tech" data-page-link="tech">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <rect x="7" y="7" width="10" height="10" rx="2" />
-                    <path d="M10 10h4v4h-4zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" />
-                  </svg>
+                  <img src="/macbook.jpg" alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>Daily technology learning</strong>

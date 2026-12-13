@@ -393,6 +393,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-card-link:focus-visible { outline: 3px solid #61a982; outline-offset: 3px; }
 .statement-link-icon { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #e4f4e9; color: #087953; }
 .statement-link-icon svg { width: 23px; height: 23px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.statement-link-icon img { display: block; width: 42px; height: 42px; border-radius: 6px; object-fit: contain; }
 .statement-card-link--compare .statement-link-icon { background: #fff0f5; color: #df4d86; }
 .statement-card-link--growth .statement-link-icon { background: #e8f8fa; color: #0796a7; }
 .statement-card-link--tech .statement-link-icon { background: #f0edff; color: #6b5acb; }
@@ -502,6 +503,13 @@ input[type="number"]::-webkit-outer-spin-button {
 .daily-tech-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 30px 32px 22px; background: radial-gradient(ellipse at 92% 8%, rgba(196,237,210,.56), transparent 38%), linear-gradient(120deg,#fff 25%,#f6fbf7); }
 .daily-tech-heading h1 { margin: 7px 0 6px; color: #19382c; font-size: clamp(26px,4vw,36px); letter-spacing: -1px; }
 .daily-tech-heading p { max-width: 580px; margin: 0; color: #687b70; font-size: 14px; line-height: 1.55; }
+.daily-tech-topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 28px 32px 32px; }
+.daily-tech-topic-card { display: grid; grid-template-columns: 42px 1fr 20px; align-items: center; min-height: 78px; padding: 12px 14px; border: 1px solid #dde9e1; border-radius: 14px; background: #fbfdfb; color: #294d3a; text-decoration: none; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.daily-tech-topic-card:hover { transform: translateY(-2px); border-color: #a9cfb5; background: #f4faf6; box-shadow: 0 10px 24px rgba(28,73,48,.09); }
+.daily-tech-topic-card:focus-visible { outline: 2px solid #16875f; outline-offset: 3px; }
+.daily-tech-topic-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; background: #edf7f0; color: #159164; font-size: 17px; }
+.daily-tech-topic-label { font-size: 14px; font-weight: 850; }
+.daily-tech-topic-arrow { color: #16875f; font-size: 14px; font-weight: 900; text-align: right; }
 .daily-tech-date { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 10px 13px; border: 1px solid #dcebe0; border-radius: 12px; background: rgba(255,255,255,.82); color: #16875f; }
 .daily-tech-date > span { font-size: 21px; }
 .daily-tech-date div { display: grid; gap: 3px; }
@@ -1183,6 +1191,10 @@ canvas { display: block; width: 100%; height: 100%; }
   .daily-tech-heading { align-items: flex-start; flex-direction: column; gap: 14px; padding: 21px 17px 16px; }
   .daily-tech-heading h1 { font-size: 25px; }
   .daily-tech-heading p { font-size: 12px; }
+  .daily-tech-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 18px 12px 20px; }
+  .daily-tech-topic-card { grid-template-columns: 38px 1fr 16px; min-height: 68px; padding: 9px 10px; border-radius: 11px; }
+  .daily-tech-topic-icon { width: 34px; height: 34px; font-size: 15px; }
+  .daily-tech-topic-label { font-size: 11px; }
   .daily-tech-date { padding: 8px 10px; }
   .daily-tech-prompt { align-items: flex-start; margin: 0 12px 15px; padding: 10px; }
   .daily-tech-prompt p { font-size: 10px; }
