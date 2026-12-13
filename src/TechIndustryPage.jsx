@@ -9,7 +9,8 @@ const categories = [
   { id: 'docker', label: 'Docker', icon: '▣', tag: 'docker' },
   { id: 'kubernetes', label: 'Kubernetes', icon: '⎈', tag: 'kubernetes' },
   { id: 'python', label: 'Python', icon: '⌘', tag: 'python' },
-  { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' }
+  { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' },
+  { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' }
 ];
 
 export default function TechIndustryPage({ active }) {
