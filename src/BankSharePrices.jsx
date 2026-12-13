@@ -9,8 +9,25 @@ const bankQuoteSymbols = {
   ujjivan: 'BSE:UJJIVANSFB'
 };
 
+const bankMarketCapCategories = {
+  axis: 'Large-cap',
+  canara: 'Mid-cap',
+  idfc: 'Mid-cap',
+  kotak: 'Large-cap',
+  ujjivan: 'Small-cap'
+};
+
 const quoteApi = 'https://scanner.tradingview.com/india/scan';
-const quoteColumns = ['name', 'close', 'change', 'change_abs', 'update_mode', 'update_time'];
+const quoteColumns = [
+  'name',
+  'close',
+  'change',
+  'change_abs',
+  'update_time',
+  'float_shares_outstanding'
+];
+const portfolioStorageKey = 'savewise-bank-index-portfolio-v1';
+const portfolioBudget = 100_000;
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -24,14 +41,79 @@ const quoteTime = new Intl.DateTimeFormat('en-IN', {
   timeStyle: 'short'
 });
 
-function getDelayLabel(updateMode) {
-  const delaySeconds = Number(updateMode.match(/delayed_streaming_(\d+)/)?.[1]);
-  return Number.isFinite(delaySeconds) && delaySeconds > 0
-    ? `Delayed ${Math.round(delaySeconds / 60)} min`
-    : 'Market data';
+function formatSignedMoney(value) {
+  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${inr.format(Math.abs(value))}`;
 }
 
-function BankSharePriceCard({ bank, quote, loading }) {
+function isValidPortfolio(value) {
+  return value?.version === 1 &&
+    value.investedAmount === portfolioBudget &&
+    Number.isFinite(value.cash) && value.cash >= 0 &&
+    Number.isFinite(value.purchaseCost) && value.purchaseCost >= 0 &&
+    banks.every(bank =>
+      Number.isInteger(value.holdings?.[bank.id]?.shares) &&
+      value.holdings[bank.id].shares >= 0 &&
+      Number.isFinite(value.holdings[bank.id].weight) &&
+      value.holdings[bank.id].weight > 0 &&
+      Number.isFinite(value.holdings[bank.id].allocation) &&
+      value.holdings[bank.id].allocation > 0
+    );
+}
+
+function alignLegacyPortfolio(portfolio, quotes) {
+  if (portfolio.allocationMethod === 'float-market-cap-whole-share-v2') {
+    return portfolio;
+  }
+
+  let cash = portfolio.cash;
+  const holdings = Object.fromEntries(
+    banks.map(bank => [bank.id, { ...portfolio.holdings[bank.id] }])
+  );
+  banks.forEach(bank => {
+    const price = quotes[bank.id].price;
+    const sharesAtMarketCapWeight = Math.floor(holdings[bank.id].allocation / price);
+    const sharesToMoveToCash = Math.max(0, holdings[bank.id].shares - sharesAtMarketCapWeight);
+    holdings[bank.id].shares -= sharesToMoveToCash;
+    cash += sharesToMoveToCash * price;
+  });
+
+  return {
+    ...portfolio,
+    holdings,
+    cash,
+    allocationMethod: 'float-market-cap-whole-share-v2'
+  };
+}
+
+function createPortfolio(quotes) {
+  const totalFreeFloatMarketCap = banks.reduce(
+    (total, bank) => total + quotes[bank.id].freeFloatMarketCap,
+    0
+  );
+  const holdings = {};
+  let purchaseCost = 0;
+
+  banks.forEach(bank => {
+    const quote = quotes[bank.id];
+    const weight = quote.freeFloatMarketCap / totalFreeFloatMarketCap;
+    const allocation = portfolioBudget * weight;
+    const shares = Math.floor(allocation / quote.price);
+    purchaseCost += shares * quote.price;
+    holdings[bank.id] = { shares, weight, allocation };
+  });
+
+  return {
+    version: 1,
+    investedAmount: portfolioBudget,
+    purchaseCost,
+    cash: portfolioBudget - purchaseCost,
+    investedAt: new Date().toISOString(),
+    allocationMethod: 'float-market-cap-whole-share-v2',
+    holdings
+  };
+}
+
+function BankSharePriceCard({ bank, quote, holding, loading }) {
   const symbol = bankQuoteSymbols[bank.id];
   const [exchange, ticker] = symbol.split(':');
   const tradingViewUrl = `https://www.tradingview.com/symbols/${exchange}-${ticker}/`;
@@ -63,8 +145,17 @@ function BankSharePriceCard({ bank, quote, loading }) {
           </div>
           <div className="bank-share-price-meta">
             <span>{quoteTime.format(new Date(quote.timestamp * 1000))} IST</span>
-            <span>{getDelayLabel(quote.updateMode)}</span>
+            <span className={`bank-share-cap-badge is-${bankMarketCapCategories[bank.id].toLowerCase().replace('-', '')}`}>
+              {bankMarketCapCategories[bank.id]}
+            </span>
           </div>
+          {holding && (
+            <div className="bank-share-price-holding">
+              <span>Your shares</span>
+              <strong>{holding.shares} {holding.shares === 1 ? 'share' : 'shares'}</strong>
+              <small>{(holding.weight * 100).toFixed(2)}% initial allocation</small>
+            </div>
+          )}
         </>
       ) : (
         <p className="bank-share-price-pending">
@@ -82,11 +173,48 @@ function BankSharePriceCard({ bank, quote, loading }) {
 export default function BankSharePrices() {
   const sectionRef = useRef(null);
   const requestRef = useRef(null);
+  const portfolioRef = useRef(null);
+  const storageBlockedRef = useRef(false);
   const [quotes, setQuotes] = useState({});
+  const [portfolio, setPortfolio] = useState(null);
+  const [storageReady, setStorageReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [storageError, setStorageError] = useState('');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(portfolioStorageKey);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (!isValidPortfolio(parsed)) {
+          storageBlockedRef.current = true;
+          setStorageError('Saved portfolio data is invalid. It was left unchanged; clear this app’s saved portfolio data to start a new one.');
+        } else {
+          portfolioRef.current = parsed;
+          setPortfolio(parsed);
+        }
+      }
+    } catch {
+      setStorageError('Local storage is unavailable. Your portfolio will only be kept until this page is closed.');
+    } finally {
+      setStorageReady(true);
+    }
+  }, []);
+
+  const savePortfolio = useCallback(nextPortfolio => {
+    portfolioRef.current = nextPortfolio;
+    setPortfolio(nextPortfolio);
+    try {
+      localStorage.setItem(portfolioStorageKey, JSON.stringify(nextPortfolio));
+      setStorageError('');
+    } catch {
+      setStorageError('Could not save your portfolio to local storage. Your current session will continue, but the portfolio may not persist after closing this page.');
+    }
+  }, []);
 
   const loadQuotes = useCallback(async () => {
+    if (!storageReady) return;
     if (document.hidden || sectionRef.current?.closest('.share-market-page')?.hidden) return;
 
     requestRef.current?.abort();
@@ -127,7 +255,7 @@ export default function BankSharePrices() {
           !Number.isFinite(data[1]) || data[1] <= 0 ||
           !Number.isFinite(data[2]) ||
           !Number.isFinite(data[3]) ||
-          typeof data[4] !== 'string' ||
+          !Number.isFinite(data[4]) || data[4] <= 0 ||
           !Number.isFinite(data[5]) || data[5] <= 0
         ) {
           throw new Error(`Quote data is unavailable for ${symbol}`);
@@ -137,12 +265,22 @@ export default function BankSharePrices() {
           price: data[1],
           change: data[2],
           changeAbs: data[3],
-          updateMode: data[4],
-          timestamp: data[5]
+          timestamp: data[4],
+          freeFloatMarketCap: data[1] * data[5]
         }];
       }));
 
-      if (requestRef.current === controller) setQuotes(nextQuotes);
+      if (requestRef.current === controller) {
+        setQuotes(nextQuotes);
+        if (!portfolioRef.current && !storageBlockedRef.current) {
+          savePortfolio(createPortfolio(nextQuotes));
+        } else if (portfolioRef.current) {
+          const alignedPortfolio = alignLegacyPortfolio(portfolioRef.current, nextQuotes);
+          if (alignedPortfolio !== portfolioRef.current) {
+            savePortfolio(alignedPortfolio);
+          }
+        }
+      }
     } catch (requestError) {
       if (requestError.name !== 'AbortError' && requestRef.current === controller) {
         setError('Share prices could not be loaded. Please try refreshing.');
@@ -153,9 +291,10 @@ export default function BankSharePrices() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [savePortfolio, storageReady]);
 
   useEffect(() => {
+    if (!storageReady) return undefined;
     const section = sectionRef.current;
     if (!section) return undefined;
     const page = section.closest('.share-market-page') || section;
@@ -174,7 +313,25 @@ export default function BankSharePrices() {
       requestRef.current?.abort();
       requestRef.current = null;
     };
-  }, [loadQuotes]);
+  }, [loadQuotes, storageReady]);
+
+  const currentValue = portfolio
+    ? portfolio.cash + banks.reduce(
+      (total, bank) => total + portfolio.holdings[bank.id].shares * (quotes[bank.id]?.price || 0),
+      0
+    )
+    : 0;
+  const dailyChange = portfolio
+    ? banks.reduce(
+      (total, bank) => total + portfolio.holdings[bank.id].shares * (quotes[bank.id]?.changeAbs || 0),
+      0
+    )
+    : 0;
+  const previousCloseValue = currentValue - dailyChange;
+  const dailyChangePercent = previousCloseValue > 0 ? dailyChange / previousCloseValue * 100 : 0;
+  const totalChange = portfolio ? currentValue - portfolio.investedAmount : 0;
+  const totalChangePercent = portfolio ? totalChange / portfolio.investedAmount * 100 : 0;
+  const quotesReady = banks.every(bank => Number.isFinite(quotes[bank.id]?.price));
 
   return (
     <section
@@ -186,7 +343,7 @@ export default function BankSharePrices() {
         <div>
           <span className="share-market-kicker">DAILY MARKET QUOTES · BSE</span>
           <h2 id="bankSharePricesTitle">Bank share prices</h2>
-          <p>Prices and daily changes fetched from TradingView’s scanner.</p>
+          <p>₹1,00,000 index-style investment, allocated by free-float market capitalization.</p>
         </div>
         <button
           className="share-quotes-refresh"
@@ -198,20 +355,53 @@ export default function BankSharePrices() {
         </button>
       </div>
 
+      {portfolio && quotesReady ? (
+        <div className="share-investment-summary bank-index-portfolio-summary" aria-live="polite">
+          <div>
+            <span>Current portfolio value</span>
+            <strong>{inr.format(currentValue)}</strong>
+          </div>
+          <div className={dailyChange >= 0 ? 'is-up' : 'is-down'}>
+            <span>Today’s change</span>
+            <strong>{formatSignedMoney(dailyChange)} ({dailyChangePercent >= 0 ? '+' : ''}{dailyChangePercent.toFixed(2)}%)</strong>
+          </div>
+          <div className={totalChange >= 0 ? 'is-up' : 'is-down'}>
+            <span>Overall gain or loss since your ₹1 lakh investment</span>
+            <strong>{formatSignedMoney(totalChange)} ({totalChangePercent >= 0 ? '+' : ''}{totalChangePercent.toFixed(2)}%)</strong>
+          </div>
+          <div>
+            <span>Uninvested cash (whole shares)</span>
+            <strong>{inr.format(portfolio.cash)}</strong>
+          </div>
+        </div>
+      ) : (
+        <p className="share-investment-wait" role="status">
+          {portfolio
+            ? loading
+              ? 'Refreshing share prices for your saved portfolio…'
+              : 'Current share prices are unavailable, so your saved portfolio value cannot be updated.'
+            : loading
+              ? 'Loading share prices and setting up your ₹1,00,000 index-style portfolio…'
+              : 'Your ₹1,00,000 portfolio will be set up when all five share prices are available.'}
+        </p>
+      )}
+
       <div className="bank-share-price-grid">
         {banks.map(bank => (
           <BankSharePriceCard
             key={bank.id}
             bank={bank}
             quote={quotes[bank.id]}
+            holding={portfolio?.holdings[bank.id]}
             loading={loading}
           />
         ))}
       </div>
 
       {error && <p className="share-quotes-error" role="alert">{error}</p>}
+      {storageError && <p className="share-quotes-error" role="alert">{storageError}</p>}
       <p className="bank-share-price-disclaimer">
-        Quotes may be delayed. TradingView’s scanner endpoint is undocumented and may change.
+        Shares are allocated by each bank’s free-float market-cap weight. Only whole shares are held, so the remaining cash stays uninvested rather than being used to favor lower-priced stocks. Holdings are saved on this device and are not rebalanced daily. Quotes may be delayed and the TradingView scanner endpoint is undocumented.
       </p>
     </section>
   );

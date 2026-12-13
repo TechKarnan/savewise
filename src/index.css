@@ -657,6 +657,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .bank-share-price-card-heading > div { display: grid; min-width: 0; gap: 3px; }
 .bank-share-price-card-heading strong { overflow: hidden; color: #344b3e; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .bank-share-price-card-heading > div > span { color: #849087; font-size: 9px; }
+.bank-share-cap-badge { width: fit-content; margin-top: 2px; padding: 3px 6px; border-radius: 999px; font-size: 9px; font-style: normal; font-weight: 750; line-height: 1.2; }
+.bank-share-cap-badge.is-largecap { background: #e8f5ed; color: #176345; }
+.bank-share-cap-badge.is-midcap { background: #fff5df; color: #88610a; }
+.bank-share-cap-badge.is-smallcap { background: #f0edff; color: #6652a3; }
 .bank-share-price-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 13px 0 9px; font-variant-numeric: tabular-nums; }
 .bank-share-price-values > strong { flex: 1 0 100%; color: #19382c; font-size: 21px; letter-spacing: -.4px; }
 .bank-share-price-values > span { font-size: 12px; font-weight: 750; }
@@ -684,6 +688,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-quote-investment .is-up { color: #108257; }
 .share-investment-summary .is-down strong,
 .share-quote-investment .is-down { color: #bd444b; }
+.bank-index-portfolio-summary { margin: 0 0 12px; }
+.bank-share-price-holding { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 8px; margin-top: 9px; padding-top: 9px; border-top: 1px solid #edf1ed; }
+.bank-share-price-holding > span { color: #718177; font-size: 10px; font-weight: 700; }
+.bank-share-price-holding > strong { color: #176345; font-size: 12px; text-align: right; }
+.bank-share-price-holding > small { grid-column: 1 / -1; color: #829087; font-size: 9px; }
 .share-investment-wait { margin: 0 0 14px; color: #718177; font-size: 12px; }
 .share-quote-investment { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #edf1ed; }
 .share-quote-investment > div { display: grid; gap: 3px; min-width: 0; }

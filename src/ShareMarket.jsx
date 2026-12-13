@@ -128,7 +128,7 @@ export default function ShareMarket() {
           </section>
 
           <div className="share-month-headings" aria-hidden="true">
-            <span>Bank · reference balance · estimated interest</span>
+            <span>Bank · estimated monthly interest</span>
             <span>Current month investment</span>
             <span>Annual interest rate</span>
           </div>
@@ -142,9 +142,6 @@ export default function ShareMarket() {
                   </span>
                   <div className="share-bank-identity-copy">
                     <strong>{result.bank.label}</strong>
-                    <span className="share-bank-reference-price">
-                      Reference balance · {principalMoney.format(existingPrincipals[result.bank.id])}
-                    </span>
                   </div>
                   <span
                     className={`share-bank-interest-trend is-${result.interestTrend}`}
