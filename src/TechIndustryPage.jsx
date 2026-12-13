@@ -1,7 +1,7 @@
 import React from 'react';
 
 const categories = [
-  { id: 'java', label: 'Java', icon: '☕', tag: 'java' },
+  { id: 'java', label: 'Java', icon: 'JAVA', tag: 'java' },
   { id: 'springboot', label: 'Spring Boot', icon: '🍃', tag: 'spring boot' },
   { id: 'react', label: 'React', icon: '⚛', tag: 'react' },
   { id: 'angular', label: 'Angular', icon: '△', tag: 'angular' },
@@ -46,7 +46,7 @@ export default function TechIndustryPage({ active }) {
                 rel="noreferrer"
                 aria-label={`Search DEV Community for ${category.label}`}
               >
-                <span className="daily-tech-topic-icon" aria-hidden="true">{category.icon}</span>
+                <span className={`daily-tech-topic-icon${category.id === 'java' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
                 <span className="daily-tech-topic-label">{category.label}</span>
                 <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
               </a>
