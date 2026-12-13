@@ -2,30 +2,20 @@ import React, { Fragment, useEffect, useState } from 'react';
 
 export default function InvestmentJar() {
   const [today, setToday] = useState(() => new Date());
-  const [coveredThrough, setCoveredThrough] = useState(1);
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const day = today.getDate();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(today);
-  const monthDays = Array.from({ length: daysInMonth }, (_, index) => index + 1);
+  const nextYearDays = Array.from({ length: 365 }, (_, index) => {
+    const date = new Date(today);
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() + index);
+    return date;
+  });
+  const endDate = nextYearDays[nextYearDays.length - 1];
+  const yearRange = `${nextYearDays[0].toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
   useEffect(() => {
     const updateToday = () => setToday(new Date());
     const intervalId = window.setInterval(updateToday, 60_000);
     return () => window.clearInterval(intervalId);
   }, []);
-
-  useEffect(() => {
-    setCoveredThrough(1);
-    const intervalId = window.setInterval(() => {
-      setCoveredThrough(current => {
-        if (current >= day) return 1;
-        return current + 1;
-      });
-    }, 2000);
-    return () => window.clearInterval(intervalId);
-  }, [day, year, month]);
 
   return (
     <Fragment>
@@ -65,35 +55,34 @@ export default function InvestmentJar() {
 
       <section className="month-progress-streak-panel" aria-labelledby="monthProgressPlantTitle">
         <div className="month-progress-jar-copy">
-          <span className="investment-jar-kicker">DAILY CONSISTENCY</span>
-          <h2 id="monthProgressPlantTitle">This month’s progress</h2>
+          <span className="investment-jar-kicker">THE NEXT 365 DAYS</span>
+          <h2 id="monthProgressPlantTitle">Your one-year horizon</h2>
+          <p>{yearRange}</p>
         </div>
         <div className="month-streak-visual">
-          <div className="month-streak-month" aria-hidden="true">
-            {today.toLocaleDateString('en', { month: 'short' })}
-          </div>
           <div
-            className="month-streak-grid"
+            className="year-horizon-grid"
             role="img"
-            aria-label={`${day} of ${daysInMonth} days covered in ${monthLabel}`}
+            aria-label={`One-year horizon from ${yearRange}`}
           >
-            {monthDays.map(date => (
+            {nextYearDays.map((date, index) => (
               <span
                 className={[
-                  'month-streak-day',
-                  date <= coveredThrough && date <= day ? 'is-covered' : '',
-                  date === day ? 'is-current' : '',
-                  date > coveredThrough || date > day ? 'is-future' : ''
+                  'year-horizon-day',
+                  index === 0 ? 'is-current' : 'is-future'
                 ].filter(Boolean).join(' ')}
-                key={date}
-                title={`${monthLabel} ${date}${date === day ? ' · Today' : date < day ? ' · Covered' : ' · Upcoming'}`}
+                key={date.toISOString()}
+                style={{
+                  gridRow: ((today.getDay() + index) % 7) + 1,
+                  gridColumn: Math.floor((today.getDay() + index) / 7) + 1
+                }}
+                title={date.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
               />
             ))}
           </div>
-          <div className="month-streak-legend" aria-hidden="true">
-            <span>Less</span>
-            <i /><i /><i /><i />
-            <span>More</span>
+          <div className="year-horizon-legend" aria-hidden="true">
+            <span><i className="is-current" />Today</span>
+            <span><i className="is-future" />Next 365 days</span>
           </div>
         </div>
       </section>
