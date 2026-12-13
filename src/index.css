@@ -196,7 +196,7 @@ button, input, select { font: inherit; }
   color: #8a9891;
   font-size: 10px;
 }
-.pin-lock-footer-dot { width: 6px; height: 6px; border-radius: 50%; background: #4aa777; box-shadow: 0 0 0 3px #e8f5ed; }
+.pin-lock-heart { color: #ff2d55; font-size: 12px; }
 
 @media (max-width: 420px) {
   .pin-lock-vault { left: 50%; width: min(120vw, 540px); opacity: .36; transform: translate(-50%, -50%); }

@@ -143,8 +143,7 @@ export default function PinLockScreen({ onUnlock }) {
           }))}
         </div>
         <div className="pin-lock-footer">
-          <span className="pin-lock-footer-dot" aria-hidden="true" />
-          <span>Savewise personal access</span>
+          <span>Made with <span className="pin-lock-heart" aria-label="love">♥</span> by Savewise</span>
         </div>
       </section>
     </main>
