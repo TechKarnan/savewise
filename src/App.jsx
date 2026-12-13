@@ -1876,7 +1876,7 @@ export default function App() {
             <div className="dashboard-feature-links">
               <a className="statement-card-link statement-card-link--statement" href="?view=statement" data-page-link="statement">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <img src="/bank-interest-icon.jpg" alt="" />
+                  <img src={`${import.meta.env.BASE_URL}bank-interest-icon.jpg`} alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>View bank interest statement</strong>
@@ -1886,7 +1886,7 @@ export default function App() {
               </a>
               <a className="statement-card-link statement-card-link--compare" href="?view=shares" data-page-link="shares">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <img src="/stock-market-icon.webp" alt="" />
+                  <img src={`${import.meta.env.BASE_URL}stock-market-icon.webp`} alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>Bank share prices &amp; investment</strong>
@@ -1896,7 +1896,7 @@ export default function App() {
               </a>
               <a className="statement-card-link statement-card-link--growth" href="?view=hourglass" data-page-link="hourglass">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <img src="/financial-growth-icon.webp" alt="" />
+                  <img src={`${import.meta.env.BASE_URL}financial-growth-icon.webp`} alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>Explore investment growth</strong>
@@ -1906,7 +1906,7 @@ export default function App() {
               </a>
               <a className="statement-card-link statement-card-link--tech" href="?view=tech" data-page-link="tech">
                 <span className="statement-link-icon" aria-hidden="true">
-                  <img src="/macbook.jpg" alt="" />
+                  <img src={`${import.meta.env.BASE_URL}macbook.jpg`} alt="" />
                 </span>
                 <span className="statement-link-copy">
                   <strong>Daily technology learning</strong>
