@@ -2,14 +2,16 @@ import React, { Fragment, useEffect, useState } from 'react';
 
 export default function InvestmentJar() {
   const [today, setToday] = useState(() => new Date());
-  const nextYearDays = Array.from({ length: 365 }, (_, index) => {
+  const nextYearDays = Array.from({ length: 366 }, (_, index) => {
     const date = new Date(today);
-    date.setHours(12, 0, 0, 0);
-    date.setDate(date.getDate() + index);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() + index - 1);
     return date;
   });
   const endDate = nextYearDays[nextYearDays.length - 1];
-  const yearRange = `${nextYearDays[0].toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  const startDate = nextYearDays[0];
+  const yearRange = `${startDate.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
   useEffect(() => {
     const updateToday = () => setToday(new Date());
@@ -69,18 +71,21 @@ export default function InvestmentJar() {
               <span
                 className={[
                   'year-horizon-day',
-                  index === 0 ? 'is-current' : 'is-future'
+                  date.getTime() === startOfToday.getTime() - 86_400_000 ? 'is-past' : '',
+                  date.getTime() === startOfToday.getTime() ? 'is-current' : '',
+                  date > startOfToday ? 'is-future' : ''
                 ].filter(Boolean).join(' ')}
                 key={date.toISOString()}
                 style={{
-                  gridRow: ((today.getDay() + index) % 7) + 1,
-                  gridColumn: Math.floor((today.getDay() + index) / 7) + 1
+                  gridRow: (((today.getDay() - 1 + index) % 7) + 7) % 7 + 1,
+                  gridColumn: Math.floor((today.getDay() - 1 + index) / 7) + 1
                 }}
                 title={date.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
               />
             ))}
           </div>
           <div className="year-horizon-legend" aria-hidden="true">
+            <span><i className="is-past" />Yesterday</span>
             <span><i className="is-current" />Today</span>
             <span><i className="is-future" />Next 365 days</span>
           </div>
