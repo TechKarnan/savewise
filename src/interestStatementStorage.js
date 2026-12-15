@@ -18,11 +18,13 @@ export function getInterestStatementEntries() {
     typeof entry.date !== 'string' ||
     !Number.isFinite(entry.amount) ||
     entry.amount <= 0 ||
-    (entry.type === 'scheduled-estimate'
-      ? typeof entry.bankId !== 'string'
-      : entry.type === 'demo-transfer'
-        ? entry.recipient !== 'Ever Green Capital'
-        : true)
+    (entry.type === 'daily-total'
+      ? false
+      : entry.type === 'scheduled-estimate'
+        ? typeof entry.bankId !== 'string'
+        : entry.type === 'demo-transfer'
+          ? entry.recipient !== 'Ever Green Capital'
+          : true)
   )) {
     throw new Error('Saved interest statement entries are invalid.');
   }

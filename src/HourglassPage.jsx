@@ -41,9 +41,9 @@ function formatCompoundAxisValue(value) {
 }
 
 export default function HourglassPage() {
-  const [initialInvestment, setInitialInvestment] = useState(0);
+  const [initialInvestment, setInitialInvestment] = useState(1_225_000);
   const [monthlyInvestment, setMonthlyInvestment] = useState(DEFAULT_MONTHLY_INVESTMENT);
-  const [monthlyCompoundInvestment, setMonthlyCompoundInvestment] = useState(0);
+  const [monthlyCompoundInvestment, setMonthlyCompoundInvestment] = useState(10_000);
   const [annualRatePercent, setAnnualRatePercent] = useState(6.5);
   const [animationMonth, setAnimationMonth] = useState(ANIMATION_START_MONTH);
   const isDraggingMarkerRef = useRef(false);
@@ -169,6 +169,10 @@ export default function HourglassPage() {
   const compoundAxisMax = compoundAxisStep * 7;
   const currentBasePayout = getProjectionValueAtMonth(projection, animationMonth, 'basePayout');
   const currentCompoundValue = getProjectionValueAtMonth(projection, animationMonth, 'compoundValue');
+  const cumulativeMonth = Math.floor(animationMonth);
+  const cumulativeInterestAtMarker = projection
+    .slice(0, cumulativeMonth + 1)
+    .reduce((total, item) => total + item.basePayout, 0);
   const markerDate = new Date(
     START_DATE.getFullYear(),
     START_DATE.getMonth() + Math.floor(animationMonth - ANIMATION_START_MONTH),
@@ -497,6 +501,10 @@ export default function HourglassPage() {
             <div>
               <span>Interest earned on compound investment</span>
               <strong>{currency.format(finalCompoundInterest)}</strong>
+            </div>
+            <div className="compound-cumulative-card">
+              <span>Guilt-free money</span>
+              <strong>{markerMonthYear} · {interestCurrency.format(cumulativeInterestAtMarker)}</strong>
             </div>
           </div>
 

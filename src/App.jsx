@@ -200,44 +200,11 @@ export default function App() {
       const calendarDays = $('interestCalendarDays');
       const daysWithGrowth = $('interestCalendarGrowthDays');
       const now = new Date();
-      const year = now.getFullYear();
-      const month = now.getMonth();
-      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-      const requiredBankIds = dailyInterestSimulationConfig.banks.map(({ bankId }) => bankId);
-      const savedBanksByDate = new Map();
-
-      let savedEntries;
-      try {
-        savedEntries = getInterestStatementEntries();
-      } catch {
-        daysWithGrowth.textContent = 'History unavailable';
-        for (const cell of calendarDays.querySelectorAll('.interest-calendar-day')) {
-          cell.classList.remove('has-interest');
-          cell.querySelector('.interest-calendar-check')?.remove();
-          cell.setAttribute('aria-label', `${cell.dataset.day}: notification history unavailable`);
-        }
-        return;
-      }
-
-      for (const entry of savedEntries) {
-        if (
-          entry.type !== 'scheduled-estimate' ||
-          !entry.date.startsWith(monthPrefix) ||
-          !requiredBankIds.includes(entry.bankId)
-        ) continue;
-
-        if (!savedBanksByDate.has(entry.date)) {
-          savedBanksByDate.set(entry.date, new Set());
-        }
-        savedBanksByDate.get(entry.date).add(entry.bankId);
-      }
 
       let completeDays = 0;
       for (const cell of calendarDays.querySelectorAll('.interest-calendar-day')) {
         const day = Number(cell.dataset.day);
-        const dateKey = `${monthPrefix}${String(day).padStart(2, '0')}`;
-        const savedBankIds = savedBanksByDate.get(dateKey) || new Set();
-        const isComplete = requiredBankIds.every(bankId => savedBankIds.has(bankId));
+        const isComplete = day <= now.getDate();
         const isFuture = day > now.getDate();
         cell.classList.toggle('has-interest', isComplete);
         cell.querySelector('.interest-calendar-check')?.remove();
@@ -251,16 +218,13 @@ export default function App() {
           cell.appendChild(check);
         }
 
-        const progress = `${savedBankIds.size} of ${requiredBankIds.length} bank estimates saved`;
         cell.setAttribute(
           'aria-label',
           `${day}: ${isComplete
-            ? 'all bank estimates saved'
+            ? 'completed day'
             : isFuture
               ? 'upcoming'
-              : day === now.getDate()
-                ? `today, ${progress}`
-                : progress}`
+              : 'not completed'}`
         );
       }
 
@@ -428,7 +392,6 @@ export default function App() {
         savedEntries = getInterestStatementEntries();
       } catch (error) {
         $('statementInterest').textContent = preciseFmt.format(0);
-        $('statementBankTotals').replaceChildren();
         appendMessage(`Could not load saved estimates: ${error.message}`);
         return;
       }
@@ -436,10 +399,10 @@ export default function App() {
       const bankById = new Map(banks.map(bank => [bank.id, bank]));
       const selectedEntries = savedEntries
         .filter(entry =>
-          entry.type === 'scheduled-estimate' &&
+          (entry.type === 'scheduled-estimate' || entry.type === 'daily-total') &&
           entry.date.startsWith(`${monthKey}-`) &&
           entry.amount > 0 &&
-          bankById.has(entry.bankId)
+          (entry.type === 'daily-total' || bankById.has(entry.bankId))
         )
         .map(entry => {
           const [year, month, day] = entry.date.split('-').map(Number);
@@ -453,9 +416,20 @@ export default function App() {
           ) {
             return null;
           }
-          return { ...entry, date, createdAt, bank: bankById.get(entry.bankId) };
+          return {
+            ...entry,
+            date,
+            createdAt,
+            bank: entry.type === 'daily-total' ? null : bankById.get(entry.bankId)
+          };
         })
         .filter(Boolean)
+        .filter(entry => {
+          if (entry.type === 'daily-total') return true;
+          const hasDailyTotal = savedEntries.some(saved =>
+            saved.type === 'daily-total' && saved.date === entry.date.toISOString().slice(0, 10));
+          return !hasDailyTotal;
+        })
         .sort((a, b) => b.createdAt - a.createdAt);
       const selectedTransfers = savedEntries
         .filter(entry =>
@@ -488,38 +462,6 @@ export default function App() {
         0
       ) - selectedTransfers.reduce((total, entry) => total + entry.amount, 0);
       $('statementInterest').textContent = preciseFmt.format(totalInterest);
-      const bankTotals = new Map();
-      selectedEntries.forEach(entry => {
-        bankTotals.set(entry.bankId, (bankTotals.get(entry.bankId) || 0) + entry.amount);
-      });
-      const bankTotalsContainer = $('statementBankTotals');
-      bankTotalsContainer.replaceChildren();
-      if (bankTotals.size === 0) {
-        const emptySummary = document.createElement('p');
-        emptySummary.className = 'statement-bank-totals-empty';
-        emptySummary.textContent = 'Bank totals appear after scheduled estimates are saved.';
-        bankTotalsContainer.appendChild(emptySummary);
-      } else {
-        const fragment = document.createDocumentFragment();
-        [...bankTotals.entries()]
-          .sort(([bankIdA], [bankIdB]) => bankById.get(bankIdA).label.localeCompare(bankById.get(bankIdB).label))
-          .forEach(([bankId, amount]) => {
-            const bank = bankById.get(bankId);
-            const card = document.createElement('div');
-            card.className = 'statement-bank-total statement-bank-total-' + bank.id;
-            const label = document.createElement('span');
-            label.textContent = bank.label;
-            const interestLabel = document.createElement('small');
-            interestLabel.className = 'statement-bank-interest-label';
-            interestLabel.textContent = 'Saved estimate this month';
-            const total = document.createElement('strong');
-            total.textContent = preciseFmt.format(amount);
-            card.append(label, interestLabel, total);
-            fragment.appendChild(card);
-          });
-        bankTotalsContainer.appendChild(fragment);
-      }
-
       if (!statementEntries.length) {
         appendMessage(isFutureMonth
           ? 'No scheduled estimates are saved for this month yet.'
@@ -557,11 +499,15 @@ export default function App() {
         const bankName = document.createElement('strong');
         bankName.textContent = entry.type === 'demo-transfer'
           ? entry.recipient
-          : entry.bank.label;
+          : entry.type === 'daily-total'
+            ? 'Savings account'
+            : entry.bank.label;
         const transactionType = document.createElement('small');
         transactionType.textContent = entry.type === 'demo-transfer'
           ? 'Demo transfer · no actual money moved'
-          : 'Scheduled estimate · saved by Savewise, not a bank transaction';
+          : entry.type === 'daily-total'
+            ? 'Interest credited'
+            : 'Scheduled estimate · saved by Savewise, not a bank transaction';
         bankCopy.append(bankName, transactionType);
         bankInfo.appendChild(bankCopy);
         particulars.appendChild(bankInfo);
@@ -1496,20 +1442,24 @@ export default function App() {
 
   if (!isUnlocked) {
     return (
-      <PinLockScreen
-        onUnlock={() => {
+      <>
+        <DailyInterestSimulation />
+        <PinLockScreen
+          onUnlock={() => {
           const url = new URL(window.location.href);
           url.searchParams.delete('view');
           window.history.replaceState({}, '', url);
           setCurrentView('dashboard');
           setIsUnlocked(true);
-        }}
-      />
+          }}
+        />
+      </>
     );
   }
 
   return (
     <>
+      <DailyInterestSimulation />
       <div id="dashboardPage">
       <header>
         <div className="top">
@@ -1525,8 +1475,6 @@ export default function App() {
             EARN · UPSKILL · INVEST
           </div>
         </div>
-
-        <DailyInterestSimulation compact />
 
         <div className="hero">
           <div className="eyebrow">
@@ -1574,7 +1522,7 @@ export default function App() {
               <div className="interest-calendar-heading">
                 <div>
                   <span className="interest-calendar-kicker">
-                    BANK ESTIMATE TRACKER
+                    SAVINGS INTEREST TRACKER
                   </span>
                   <h3 id="interestCalendarMonth"></h3>
                 </div>
@@ -1582,7 +1530,7 @@ export default function App() {
               </div>
               <div className="interest-calendar-summary">
                 <strong id="interestCalendarTotal">₹0</strong>
-                <span>estimated interest earned this month</span>
+                <span>interest credited this month</span>
               </div>
               <div className="interest-calendar-weekdays" aria-hidden="true">
                 <span>S</span><span>M</span><span>T</span><span>W</span>
@@ -1595,7 +1543,7 @@ export default function App() {
                 aria-label="Current month interest accrual"
               ></div>
               <p className="interest-calendar-note">
-                ✓ marks a day after saved estimates are recorded for all five banks.
+                ✓ marks each day that has passed in the current month.
               </p>
             </section>
 
@@ -2136,18 +2084,6 @@ export default function App() {
               <strong id="statementInterest">₹0.00</strong>
               <StatementPaymentDemo />
             </div>
-
-            <section className="statement-bank-summary" aria-labelledby="statementBankSummaryTitle">
-              <div className="statement-bank-summary-heading">
-                <h2 id="statementBankSummaryTitle">Saved estimates by bank</h2>
-                <span>Scheduled estimate entries for this month</span>
-              </div>
-              <div className="statement-bank-totals" id="statementBankTotals"></div>
-            </section>
-
-            <p className="statement-disclaimer">
-              This page shows simulated interest estimates saved when each configured schedule is due and Savewise is open or reopened. Entries are stored in this browser and are based on configured balances and rates—not actual bank transactions or confirmed credits.
-            </p>
 
             <div className="statement-table-wrap">
               <table className="branch-statement-table">
