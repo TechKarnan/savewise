@@ -1698,7 +1698,7 @@ export default function App() {
               <span className="investor-card-mark" aria-hidden="true">↗</span>
               <div>
                 <span className="investor-card-label">YOUR PERSONAL WEALTH VENTURE</span>
-                <h2>Evergreen Capital</h2>
+                <h2>Preetham Private Limited</h2>
               </div>
               <span className="investor-card-motto">EARN · UPSKILL · INVEST</span>
             </div>

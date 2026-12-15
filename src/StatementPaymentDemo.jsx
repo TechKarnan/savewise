@@ -134,10 +134,10 @@ export default function StatementPaymentDemo() {
               </div>
             ) : (
               <>
-                <h2 id="statementPayDialogTitle">{step === 'amount' ? 'Pay Ever Green Capital' : 'Enter your Savewise PIN'}</h2>
+                <h2 id="statementPayDialogTitle">{step === 'amount' ? 'Pay Preetham Private Limited' : 'Enter your Savewise PIN'}</h2>
                 <div className="statement-pay-recipient">
-                  <span className="statement-pay-recipient-avatar" aria-hidden="true">EG</span>
-                  <span><strong>Ever Green Capital</strong><small>Simulated recipient · demo only</small></span>
+                  <span className="statement-pay-recipient-avatar" aria-hidden="true">PPL</span>
+                  <span><strong>Preetham Private Limited</strong><small>Simulated recipient · demo only</small></span>
                   <span className="statement-pay-demo-badge">DEMO</span>
                 </div>
                 {step === 'amount' ? (

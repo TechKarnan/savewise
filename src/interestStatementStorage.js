@@ -23,7 +23,7 @@ export function getInterestStatementEntries() {
       : entry.type === 'scheduled-estimate'
         ? typeof entry.bankId !== 'string'
         : entry.type === 'demo-transfer'
-          ? entry.recipient !== 'Ever Green Capital'
+          ? entry.recipient !== 'Preetham Private Limited'
           : true)
   )) {
     throw new Error('Saved interest statement entries are invalid.');
@@ -70,7 +70,7 @@ export function getInterestStatementEntries() {
         type: 'demo-transfer',
         date: `${createdAt.getFullYear()}-${String(createdAt.getMonth() + 1).padStart(2, '0')}-${String(createdAt.getDate()).padStart(2, '0')}`,
         amount: transfer.amount,
-        recipient: 'Ever Green Capital',
+        recipient: 'Preetham Private Limited',
         createdAt: transfer.createdAt
       });
       migrated = true;
@@ -115,7 +115,7 @@ export function recordDemoTransfer(amount) {
     type: 'demo-transfer',
     date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
     amount: roundedAmount,
-    recipient: 'Ever Green Capital',
+    recipient: 'Preetham Private Limited',
     createdAt: now.toISOString()
   };
   entries.push(transfer);
