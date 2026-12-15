@@ -21,6 +21,8 @@ const quoteColumns = [
 const portfolioStorageKey = 'savewise-bank-index-portfolio-v1';
 const portfolioBudget = 100_000;
 const marketCapRankingRange = [0, 600];
+const marketCloseHour = 15;
+const marketCloseMinute = 30;
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -36,6 +38,58 @@ const quoteTime = new Intl.DateTimeFormat('en-IN', {
 
 function formatSignedMoney(value) {
   return `${value > 0 ? '+' : value < 0 ? '−' : ''}${inr.format(Math.abs(value))}`;
+}
+
+function getPortfolioLiveValue(portfolio, quotes) {
+  return banks.reduce((total, bank) => {
+    const quote = quotes[bank.id];
+    return total + (quote ? portfolio.holdings[bank.id].shares * quote.price : 0);
+  }, 0);
+}
+
+function getPortfolioPreviousCloseValue(portfolio) {
+  return banks.reduce((total, bank) => {
+    const closePrice = portfolio.previousClosePrices?.[bank.id];
+    return total + (Number.isFinite(closePrice)
+      ? portfolio.holdings[bank.id].shares * closePrice
+      : 0);
+  }, 0);
+}
+
+function getSignedDailyChange(portfolio, quotes) {
+  return banks.reduce((total, bank) => {
+    const quote = quotes[bank.id];
+    if (!quote) return total;
+    const signedChangeAbs = quote.change < 0
+      ? -Math.abs(quote.changeAbs)
+      : quote.change > 0
+        ? Math.abs(quote.changeAbs)
+        : 0;
+    return total + portfolio.holdings[bank.id].shares * signedChangeAbs;
+  }, 0);
+}
+
+function getIstNow() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    hour: Number(values.hour),
+    minute: Number(values.minute)
+  };
+}
+
+function isAtOrAfterMarketClose(istNow) {
+  return istNow.hour > marketCloseHour ||
+    (istNow.hour === marketCloseHour && istNow.minute >= marketCloseMinute);
 }
 
 function getMarketCapCategories(rows) {
@@ -75,6 +129,12 @@ function getMarketCapCategories(rows) {
 function isValidPortfolio(value) {
   return value?.version === 1 &&
     value.investedAmount === portfolioBudget &&
+    (!Object.hasOwn(value, 'previousCloseValue') || (Number.isFinite(value.previousCloseValue) && value.previousCloseValue >= 0)) &&
+    (!Object.hasOwn(value, 'previousClosePrices') || Object.values(value.previousClosePrices || {}).every(price => Number.isFinite(price) && price > 0)) &&
+    (!Object.hasOwn(value, 'closeValueDate') || value.closeValueDate === null || typeof value.closeValueDate === 'string') &&
+    (!Object.hasOwn(value, 'todaysChange') || Number.isFinite(value.todaysChange)) &&
+    (!Object.hasOwn(value, 'closeSaved') || typeof value.closeSaved === 'boolean') &&
+    (!Object.hasOwn(value, 'todaysChange') || Number.isFinite(value.todaysChange)) &&
     Number.isFinite(value.cash) && value.cash >= 0 &&
     Number.isFinite(value.purchaseCost) && value.purchaseCost >= 0 &&
     banks.every(bank =>
@@ -128,12 +188,26 @@ function createPortfolio(quotes) {
     purchaseCost += shares * quote.price;
     holdings[bank.id] = { shares, weight, allocation };
   });
+  const initialCash = portfolioBudget - purchaseCost;
+  const istNow = getIstNow();
+  const initialValue = banks.reduce(
+    (total, bank) => total + holdings[bank.id].shares * quotes[bank.id].price,
+    0
+  );
 
   return {
     version: 1,
     investedAmount: portfolioBudget,
     purchaseCost,
-    cash: portfolioBudget - purchaseCost,
+    cash: initialCash,
+    previousCloseValue: initialValue,
+    previousClosePrices: Object.fromEntries(
+      banks.map(bank => [bank.id, quotes[bank.id].price])
+    ),
+    lastKnownValue: initialValue,
+    todaysChange: 0,
+    closeSaved: false,
+    closeValueDate: null,
     investedAt: new Date().toISOString(),
     allocationMethod: 'float-market-cap-whole-share-v2',
     holdings
@@ -222,8 +296,36 @@ export default function BankSharePrices() {
           storageBlockedRef.current = true;
           setStorageError('Saved portfolio data is invalid. It was left unchanged; clear this app’s saved portfolio data to start a new one.');
         } else {
-          portfolioRef.current = parsed;
-          setPortfolio(parsed);
+          const istNow = getIstNow();
+          const alreadyClosedToday = parsed.closeValueDate === istNow.date &&
+            isAtOrAfterMarketClose(istNow);
+          const normalized = {
+            ...parsed,
+            previousClosePrices: parsed.previousClosePrices &&
+              Object.values(parsed.previousClosePrices).every(price => Number.isFinite(price) && price > 0)
+                ? parsed.previousClosePrices
+                : null,
+            closeValueDate: alreadyClosedToday &&
+              parsed.previousCloseValue === portfolioBudget
+                ? null
+                : parsed.closeValueDate,
+            previousCloseValue: alreadyClosedToday &&
+              Number.isFinite(parsed.lastKnownValue) &&
+              parsed.previousCloseValue === portfolioBudget
+                ? parsed.lastKnownValue
+                : Number.isFinite(parsed.previousCloseValue)
+              ? parsed.previousCloseValue
+              : portfolioBudget,
+            lastKnownValue: Number.isFinite(parsed.lastKnownValue)
+              ? parsed.lastKnownValue
+              : parsed.investedAmount,
+            todaysChange: alreadyClosedToday &&
+              Number.isFinite(parsed.todaysChange)
+                ? parsed.todaysChange
+                : 0
+          };
+          portfolioRef.current = normalized;
+          setPortfolio(normalized);
         }
       }
     } catch {
@@ -306,8 +408,42 @@ export default function BankSharePrices() {
         if (!portfolioRef.current && !storageBlockedRef.current) {
           savePortfolio(createPortfolio(nextQuotes));
         } else if (portfolioRef.current) {
-          const alignedPortfolio = alignLegacyPortfolio(portfolioRef.current, nextQuotes);
-          if (alignedPortfolio !== portfolioRef.current) {
+          let alignedPortfolio = alignLegacyPortfolio(portfolioRef.current, nextQuotes);
+          const istNow = getIstNow();
+          const dailyChange = getSignedDailyChange(alignedPortfolio, nextQuotes);
+          const liveValue = banks.reduce(
+            (total, bank) => total + alignedPortfolio.holdings[bank.id].shares * nextQuotes[bank.id].price,
+            0
+          );
+          const canRollClose = isAtOrAfterMarketClose(istNow) &&
+            alignedPortfolio.closeValueDate !== istNow.date;
+          if (canRollClose) {
+            alignedPortfolio = {
+              ...alignedPortfolio,
+              previousCloseValue: liveValue,
+              previousClosePrices: Object.fromEntries(
+                banks.map(bank => [bank.id, nextQuotes[bank.id].price])
+              ),
+              todaysChange: dailyChange,
+              closeValueDate: istNow.date,
+              lastKnownValue: liveValue
+            };
+          } else {
+            alignedPortfolio = {
+              ...alignedPortfolio,
+              todaysChange: isAtOrAfterMarketClose(istNow) &&
+                alignedPortfolio.closeValueDate === istNow.date
+                  ? (alignedPortfolio.todaysChange ?? 0)
+                  : dailyChange,
+              lastKnownValue: liveValue
+            };
+          }
+          if (
+            alignedPortfolio.previousCloseValue === undefined ||
+            alignedPortfolio.lastKnownValue !== portfolioRef.current.lastKnownValue ||
+            alignedPortfolio.closeValueDate !== portfolioRef.current.closeValueDate ||
+            alignedPortfolio !== portfolioRef.current
+          ) {
             savePortfolio(alignedPortfolio);
           }
         }
@@ -383,19 +519,12 @@ export default function BankSharePrices() {
     };
   }, [loadQuotes, storageReady]);
 
-  const currentValue = portfolio
-    ? portfolio.cash + banks.reduce(
-      (total, bank) => total + portfolio.holdings[bank.id].shares * (quotes[bank.id]?.price || 0),
-      0
-    )
-    : 0;
   const dailyChange = portfolio
-    ? banks.reduce(
-      (total, bank) => total + portfolio.holdings[bank.id].shares * (quotes[bank.id]?.changeAbs || 0),
-      0
-    )
+    ? getSignedDailyChange(portfolio, quotes)
     : 0;
-  const totalChange = portfolio ? currentValue - portfolio.investedAmount : 0;
+  const currentValue = portfolio
+    ? getPortfolioLiveValue(portfolio, quotes)
+    : 0;
   const quotesReady = banks.every(bank => Number.isFinite(quotes[bank.id]?.price));
 
   return (
@@ -408,7 +537,6 @@ export default function BankSharePrices() {
         <div>
           <span className="share-market-kicker">DAILY MARKET QUOTES · BSE</span>
           <h2 id="bankSharePricesTitle">Bank share prices</h2>
-          <p>₹1,00,000 index-style investment, allocated by free-float market capitalization.</p>
         </div>
         <button
           className="share-quotes-refresh"
@@ -423,20 +551,12 @@ export default function BankSharePrices() {
       {portfolio && quotesReady ? (
         <div className="share-investment-summary bank-index-portfolio-summary" aria-live="polite">
           <div>
-            <span>Current portfolio value</span>
-            <strong>{inr.format(currentValue)}</strong>
+            <span>Estimated portfolio value</span>
+            <strong>{inr.format(getPortfolioLiveValue(portfolio, quotes))}</strong>
           </div>
           <div className={dailyChange >= 0 ? 'is-up' : 'is-down'}>
             <span>Today’s change</span>
             <strong>{formatSignedMoney(dailyChange)}</strong>
-          </div>
-          <div className={totalChange >= 0 ? 'is-up' : 'is-down'}>
-            <span>Overall gain or loss</span>
-            <strong>{formatSignedMoney(totalChange)}</strong>
-          </div>
-          <div>
-            <span>Uninvested cash (whole shares)</span>
-            <strong>{inr.format(portfolio.cash)}</strong>
           </div>
         </div>
       ) : (
