@@ -100,7 +100,11 @@ export function recordDemoTransfer(amount) {
   const entries = getInterestStatementEntries();
   const roundedAmount = Math.round(amount * 100) / 100;
   const available = entries.reduce((balance, entry) =>
-    balance + (entry.type === 'scheduled-estimate' ? entry.amount : -entry.amount), 0);
+    balance + (
+      entry.type === 'scheduled-estimate' || entry.type === 'daily-total'
+        ? entry.amount
+        : -entry.amount
+    ), 0);
   if (!Number.isFinite(roundedAmount) || roundedAmount <= 0 || roundedAmount > available + 0.001) {
     throw new Error('Transfer amount exceeds your available saved estimated interest.');
   }

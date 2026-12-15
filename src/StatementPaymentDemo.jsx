@@ -39,7 +39,11 @@ export default function StatementPaymentDemo() {
 
   const availableBalance = useMemo(
     () => entries.reduce((balance, entry) =>
-      balance + (entry.type === 'scheduled-estimate' ? entry.amount : -entry.amount), 0),
+      balance + (
+        entry.type === 'scheduled-estimate' || entry.type === 'daily-total'
+          ? entry.amount
+          : -entry.amount
+      ), 0),
     [entries]
   );
 

@@ -1442,18 +1442,15 @@ export default function App() {
 
   if (!isUnlocked) {
     return (
-      <>
-        <DailyInterestSimulation />
-        <PinLockScreen
-          onUnlock={() => {
+      <PinLockScreen
+        onUnlock={() => {
           const url = new URL(window.location.href);
           url.searchParams.delete('view');
           window.history.replaceState({}, '', url);
           setCurrentView('dashboard');
           setIsUnlocked(true);
-          }}
-        />
-      </>
+        }}
+      />
     );
   }
 
