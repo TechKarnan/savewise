@@ -2,16 +2,19 @@ import React, { Fragment, useEffect, useState } from 'react';
 
 export default function InvestmentJar() {
   const [today, setToday] = useState(() => new Date());
-  const nextYearDays = Array.from({ length: 366 }, (_, index) => {
-    const date = new Date(today);
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let startDate = new Date(today.getFullYear(), 11, 1);
+  if (startDate > startOfToday) {
+    startDate = new Date(today.getFullYear() - 1, 11, 1);
+  }
+  const horizonDays = Array.from({ length: 365 }, (_, index) => {
+    const date = new Date(startDate);
     date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() + index - 1);
+    date.setDate(date.getDate() + index);
     return date;
   });
-  const endDate = nextYearDays[nextYearDays.length - 1];
-  const startDate = nextYearDays[0];
+  const endDate = horizonDays[horizonDays.length - 1];
   const yearRange = `${startDate.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
   useEffect(() => {
     const updateToday = () => setToday(new Date());
@@ -67,25 +70,25 @@ export default function InvestmentJar() {
             role="img"
             aria-label={`One-year horizon from ${yearRange}`}
           >
-            {nextYearDays.map((date, index) => (
+            {horizonDays.map((date, index) => (
               <span
                 className={[
                   'year-horizon-day',
-                  date.getTime() === startOfToday.getTime() - 86_400_000 ? 'is-past' : '',
+                  date < startOfToday ? 'is-past' : '',
                   date.getTime() === startOfToday.getTime() ? 'is-current' : '',
                   date > startOfToday ? 'is-future' : ''
                 ].filter(Boolean).join(' ')}
                 key={date.toISOString()}
                 style={{
-                  gridRow: (((today.getDay() - 1 + index) % 7) + 7) % 7 + 1,
-                  gridColumn: Math.floor((today.getDay() - 1 + index) / 7) + 1
+                  gridRow: ((startDate.getDay() + index) % 7) + 1,
+                  gridColumn: Math.floor((startDate.getDay() + index) / 7) + 1
                 }}
                 title={date.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
               />
             ))}
           </div>
           <div className="year-horizon-legend" aria-hidden="true">
-            <span><i className="is-past" />Yesterday</span>
+            <span><i className="is-past" />Past days</span>
             <span><i className="is-current" />Today</span>
             <span><i className="is-future" />Next 365 days</span>
           </div>
