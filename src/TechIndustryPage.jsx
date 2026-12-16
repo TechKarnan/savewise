@@ -10,7 +10,9 @@ const categories = [
   { id: 'kubernetes', label: 'Kubernetes', icon: '⎈', tag: 'kubernetes' },
   { id: 'python', label: 'Python', icon: '⌘', tag: 'python' },
   { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' },
-  { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' }
+  { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' },
+  { id: 'javadsa', label: 'Java DSA', icon: 'DSA', tag: 'java dsa' },
+  { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA', tag: 'java problem solving' }
 ];
 
 export default function TechIndustryPage({ active }) {
@@ -46,7 +48,7 @@ export default function TechIndustryPage({ active }) {
                 rel="noreferrer"
                 aria-label={`Search DEV Community for ${category.label}`}
               >
-                <span className={`daily-tech-topic-icon${category.id === 'java' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
+                <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
                 <span className="daily-tech-topic-label">{category.label}</span>
                 <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
               </a>
