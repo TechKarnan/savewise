@@ -737,11 +737,12 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-investment-input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #243f32; font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; }
 .share-investment-planner > p { margin: 0 0 2px; color: #718177; font-size: 11px; line-height: 1.5; }
 .share-investment-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; padding: 13px; border: 1px solid #d7ecdc; border-radius: 11px; background: #eff8f1; }
-.share-investment-summary.bank-index-portfolio-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.share-investment-summary.bank-index-portfolio-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .share-investment-summary > div { display: grid; gap: 4px; min-width: 0; }
 .share-investment-summary span,
 .share-quote-investment span { color: #718177; font-size: 10px; font-weight: 700; }
 .share-investment-summary strong { overflow: hidden; color: #244b36; font-size: clamp(14px, 1.6vw, 18px); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.share-investment-summary small { color: #718177; font-size: 9px; font-weight: 700; }
 .share-investment-summary .is-up strong,
 .share-quote-investment .is-up { color: #108257; }
 .share-investment-summary .is-down strong,
@@ -770,8 +771,9 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-growth-metrics > div { display: grid; gap: 7px; min-width: 0; padding-left: 15px; border-left: 1px solid #d8e8dc; }
 .share-growth-metrics span { color: #708177; font-size: 11px; font-weight: 700; }
 .share-growth-metrics strong { overflow: hidden; color: #1c5238; font-size: clamp(16px, 1.8vw, 22px); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.share-growth-metrics > .share-growth-market-icon { display: flex; align-items: center; justify-content: center; padding-left: 12px; }
+.share-growth-metrics > .share-growth-market-icon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-left: 12px; }
 .share-growth-market-icon img { display: block; width: 112px; height: 82px; object-fit: contain; mix-blend-mode: multiply; }
+.share-growth-market-label { color: #1c5238 !important; font-size: 11px !important; font-weight: 850 !important; }
 .daily-interest-simulation { margin: 20px 36px 0; padding: 18px; border: 1px solid #dcebe0; border-radius: 14px; background: #fbfdfb; }
 .daily-interest-simulation-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .daily-interest-simulation-kicker { color: #218255; font-size: 9px; font-weight: 900; letter-spacing: 1px; }
@@ -1403,6 +1405,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .share-market-figures { width: 64px; height: 64px; }
   .share-investment-planner { grid-template-columns: 1fr; gap: 9px; }
   .share-investment-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .share-investment-summary.bank-index-portfolio-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .share-investment-summary > div:last-child { grid-column: 1 / -1; }
   .share-quotes-heading h2 { font-size: 17px; }
   .share-quotes-heading p { font-size: 11px; }

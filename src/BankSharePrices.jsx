@@ -30,6 +30,12 @@ const inr = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 2
 });
 
+const inrWhole = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0
+});
+
 const quoteTime = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
   dateStyle: 'medium',
@@ -273,7 +279,7 @@ function BankSharePriceCard({ bank, quote, holding, marketCapCategory, loading }
   );
 }
 
-export default function BankSharePrices() {
+export default function BankSharePrices({ cumulativeInterest }) {
   const sectionRef = useRef(null);
   const requestRef = useRef(null);
   const portfolioRef = useRef(null);
@@ -557,6 +563,10 @@ export default function BankSharePrices() {
           <div className={dailyChange >= 0 ? 'is-up' : 'is-down'}>
             <span>Today’s change</span>
             <strong>{formatSignedMoney(dailyChange)}</strong>
+          </div>
+          <div className="is-up">
+            <span>FD change</span>
+            <strong>+{inrWhole.format(cumulativeInterest)}</strong>
           </div>
         </div>
       ) : (

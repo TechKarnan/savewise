@@ -27,6 +27,7 @@ export default function App() {
     () => new URLSearchParams(window.location.search).get('view') || 'dashboard'
   );
   const [companyFinancials, setCompanyFinancials] = useState(null);
+  const [monthlyCumulativeInterest, setMonthlyCumulativeInterest] = useState(0);
 
   useEffect(() => {
     if (!isUnlocked) return;
@@ -1041,6 +1042,7 @@ export default function App() {
         monthToDateSim.daily[monthToDateSim.daily.length - 1].earned;
       let cumulativeInterest = monthToDateSim.interest;
       let projectedMonthInterest = fullMonthSim.interest;
+      setMonthlyCumulativeInterest(cumulativeInterest);
 
       updateInvestmentJar(sim.principal);
       updateInterestProgress(
@@ -2135,7 +2137,7 @@ export default function App() {
         </main>
       </section>
 
-      <ShareMarket />
+      <ShareMarket cumulativeInterest={monthlyCumulativeInterest} />
       <HourglassPage />
       <TechIndustryPage active={currentView === 'tech'} />
       <CompanyPerformancePage

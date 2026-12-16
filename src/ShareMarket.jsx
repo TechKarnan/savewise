@@ -30,7 +30,7 @@ const initialRates = Object.fromEntries(
   banks.map(bank => [bank.id, '6.5'])
 );
 
-export default function ShareMarket() {
+export default function ShareMarket({ cumulativeInterest }) {
   const [investments, setInvestments] = useState(initialInvestments);
   const [annualRates, setAnnualRates] = useState(initialRates);
 
@@ -123,6 +123,7 @@ export default function ShareMarket() {
                   src={`${import.meta.env.BASE_URL}bull-and-bear-market.jpg`}
                   alt="Bull and bear market symbol"
                 />
+                <span className="share-growth-market-label">FD Vs Stocks</span>
               </div>
             </div>
           </section>
@@ -187,7 +188,7 @@ export default function ShareMarket() {
             ))}
           </div>
 
-          <BankSharePrices />
+          <BankSharePrices cumulativeInterest={cumulativeInterest} />
 
           <p className="share-market-disclaimer">
             TradingView quotes are shown separately from the reference balances used by the interest estimator. Reference balances are configured starting values, not live market prices. Monthly interest results are estimates based on the rates and investment amounts you enter, not financial advice.
