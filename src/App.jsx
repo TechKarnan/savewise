@@ -9,6 +9,7 @@ import DailyInterestSimulation from './DailyInterestSimulation.jsx';
 import PinLockScreen from './PinLockScreen.jsx';
 import StatementPaymentDemo from './StatementPaymentDemo.jsx';
 import InvestorTransferTotal from './InvestorTransferTotal.jsx';
+import CompanyPerformancePage from './CompanyPerformancePage.jsx';
 import {
   getInterestStatementEntries,
   interestStatementUpdatedEvent
@@ -25,6 +26,7 @@ export default function App() {
   const [currentView, setCurrentView] = useState(
     () => new URLSearchParams(window.location.search).get('view') || 'dashboard'
   );
+  const [companyFinancials, setCompanyFinancials] = useState(null);
 
   useEffect(() => {
     if (!isUnlocked) return;
@@ -1053,6 +1055,26 @@ export default function App() {
       let end = sim.bal;
       let interest = sim.interest;
       let principal = sim.principal;
+      const companyChartSampleStep = Math.max(
+        1,
+        Math.ceil(sim.daily.length / 360)
+      );
+      setCompanyFinancials({
+        principal,
+        interest,
+        end,
+        years,
+        history: sim.daily.filter((point, index) =>
+          index === 0 ||
+          index === sim.daily.length - 1 ||
+          index % companyChartSampleStep === 0
+        ).map(({ day, date, principal: invested, interest: profit }) => ({
+          day,
+          date: date.toISOString(),
+          principal: invested,
+          interest: profit
+        }))
+      });
 
       $('final').textContent =
         compact(end);
@@ -1279,12 +1301,14 @@ export default function App() {
       const showingShares = currentView === 'shares';
       const showingHourglass = currentView === 'hourglass';
       const showingTechPulse = currentView === 'tech';
+      const showingCompany = currentView === 'company';
       setCurrentView(currentView || 'dashboard');
-      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass || showingTechPulse;
+      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass || showingTechPulse || showingCompany;
       $('bankStatementPage').hidden = !showingStatement;
       $('shareMarketPage').hidden = !showingShares;
       $('hourglassPage').hidden = !showingHourglass;
       $('techPulsePage').hidden = !showingTechPulse;
+      $('companyPerformancePage').hidden = !showingCompany;
       document.title = showingStatement
         ? 'Estimated Interest Statement — Savewise'
         : showingShares
@@ -1293,7 +1317,9 @@ export default function App() {
             ? 'Steady Investment Growth — Savewise'
             : showingTechPulse
               ? 'Technology Industry Intelligence — Savewise'
-            : 'Savewise — Savings Growth Tracker';
+              : showingCompany
+                ? 'Preetham Private Limited — Company Overview'
+                : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
 
@@ -1302,7 +1328,7 @@ export default function App() {
         event.preventDefault();
         const view = link.dataset.pageLink;
         const url = new URL(window.location.href);
-        if (view === 'statement' || view === 'shares' || view === 'hourglass' || view === 'tech') {
+        if (view === 'statement' || view === 'shares' || view === 'hourglass' || view === 'tech' || view === 'company') {
           url.searchParams.set('view', view);
         } else {
           url.searchParams.delete('view');
@@ -1694,6 +1720,12 @@ export default function App() {
 
           </aside>
           <section className="investor-card" aria-label="Your investor profile">
+            <a
+              className="investor-card-open"
+              href="?view=company"
+              data-page-link="company"
+              aria-label="Open Preetham Private Limited company performance"
+            />
             <div className="investor-card-top">
               <span className="investor-card-mark" aria-hidden="true">↗</span>
               <div>
@@ -2106,6 +2138,10 @@ export default function App() {
       <ShareMarket />
       <HourglassPage />
       <TechIndustryPage active={currentView === 'tech'} />
+      <CompanyPerformancePage
+        active={currentView === 'company'}
+        financials={companyFinancials}
+      />
     </>
   );
 }
