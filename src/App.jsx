@@ -1063,6 +1063,7 @@ export default function App() {
       );
       setCompanyFinancials({
         principal,
+        initialInvestments: Math.max(0, +$('initial').value || 0),
         interest,
         end,
         years,

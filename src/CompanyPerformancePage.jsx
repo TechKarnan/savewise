@@ -22,12 +22,33 @@ const formatCompactINR = amount => {
   }).format(amount);
 };
 
+const pieSlicePath = (center, radius, startAngle, endAngle) => {
+  if (endAngle <= startAngle) return '';
+  const pointAt = angle => {
+    const radians = (angle * Math.PI) / 180;
+    return {
+      x: center + radius * Math.cos(radians),
+      y: center + radius * Math.sin(radians)
+    };
+  };
+  if (endAngle - startAngle >= 359.99) {
+    const top = pointAt(startAngle);
+    const bottom = pointAt(startAngle + 180);
+    return `M ${center} ${center} L ${top.x} ${top.y} A ${radius} ${radius} 0 1 1 ${bottom.x} ${bottom.y} A ${radius} ${radius} 0 1 1 ${top.x} ${top.y} Z`;
+  }
+  const start = pointAt(startAngle);
+  const end = pointAt(endAngle);
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+  return `M ${center} ${center} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
+};
+
 const TOTAL_FUNDS_AVAILABLE =
   companyStatementInsights.totals.openingBalance + companyStatementInsights.totals.credits;
+const ASSET_VALUE = 2_300_000;
 
 export default function CompanyPerformancePage({ active, financials }) {
   const [hoveredChartPoint, setHoveredChartPoint] = useState(null);
-  const { principal, interest, end, years, history } = financials ?? {};
+  const { principal, initialInvestments, interest, end, years, history } = financials ?? {};
   const yearsLabel = Number.isFinite(years)
     ? `${years} ${years === 1 ? 'year' : 'years'}`
     : '—';
@@ -109,6 +130,69 @@ export default function CompanyPerformancePage({ active, financials }) {
   const projectedGrowth = Number.isFinite(principal) && principal > 0 && Number.isFinite(interest)
     ? (interest / principal) * 100
     : null;
+  const investmentAmount = Number.isFinite(initialInvestments)
+    ? Math.max(0, initialInvestments)
+    : null;
+  const spendingAmount = investmentAmount === null
+    ? null
+    : TOTAL_FUNDS_AVAILABLE - investmentAmount - ASSET_VALUE;
+  const validAllocation = spendingAmount !== null && spendingAmount >= 0;
+  const investmentShare = validAllocation
+    ? (investmentAmount / TOTAL_FUNDS_AVAILABLE) * 100
+    : null;
+  const assetShare = validAllocation
+    ? (ASSET_VALUE / TOTAL_FUNDS_AVAILABLE) * 100
+    : null;
+  const spendingShare = validAllocation
+    ? (spendingAmount / TOTAL_FUNDS_AVAILABLE) * 100
+    : null;
+  const investmentEndAngle = investmentShare === null
+    ? null
+    : -90 + investmentShare * 3.6;
+  const assetEndAngle = investmentEndAngle === null
+    ? null
+    : investmentEndAngle + assetShare * 3.6;
+  const pieLabelPoint = (angle, radius) => {
+    const radians = (angle * Math.PI) / 180;
+    return {
+      x: 100 + radius * Math.cos(radians),
+      y: 100 + radius * Math.sin(radians)
+    };
+  };
+  const investmentLabel = investmentShare === null
+    ? null
+    : pieLabelPoint(-90 + investmentShare * 1.8, 53);
+  const assetLabel = assetShare === null
+    ? null
+    : pieLabelPoint(investmentEndAngle + assetShare * 1.8, 53);
+  const spendingLabel = spendingShare === null
+    ? null
+    : pieLabelPoint(assetEndAngle + spendingShare * 1.8, 67);
+  const pieSlices = validAllocation
+    ? [
+        {
+          label: 'Investments',
+          amount: investmentAmount,
+          share: investmentShare,
+          className: 'investment',
+          path: pieSlicePath(100, 100, -90, investmentEndAngle)
+        },
+        {
+          label: 'Assets',
+          amount: ASSET_VALUE,
+          share: assetShare,
+          className: 'assets',
+          path: pieSlicePath(100, 100, investmentEndAngle, assetEndAngle)
+        },
+        {
+          label: 'Spending',
+          amount: spendingAmount,
+          share: spendingShare,
+          className: 'spending',
+          path: pieSlicePath(100, 100, assetEndAngle, 270)
+        }
+      ]
+    : [];
   const metrics = [
     { label: 'Total funds available', value: formatCompactINR(TOTAL_FUNDS_AVAILABLE), detail: 'Starting balance + statement credits' },
     { label: 'Investments', value: formatCompactINR(principal), detail: 'Main page total contributions' },
@@ -305,6 +389,90 @@ export default function CompanyPerformancePage({ active, financials }) {
             </p>
           </article>
         </section>
+
+        <article className="company-chart-card company-funds-pie-card">
+          <div className="company-chart-heading">
+            <div>
+              <span className="company-performance-kicker">FUNDS BREAKDOWN</span>
+              <h2>How total funds are allocated</h2>
+              <p>Total funds available: {formatCompactINR(TOTAL_FUNDS_AVAILABLE)}</p>
+            </div>
+          </div>
+          <div className="company-funds-pie-content">
+            {!validAllocation ? (
+              <p className="company-funds-pie-empty">
+                {investmentAmount === null
+                  ? 'Investment data is not available yet.'
+                  : 'Investments and assets exceed total funds available, so remaining spending cannot be calculated.'}
+              </p>
+            ) : (
+              <>
+                <svg
+                  key={`${active}-${investmentAmount}-${ASSET_VALUE}`}
+                  className="company-funds-pie"
+                  viewBox="0 0 200 200"
+                  role="img"
+                  aria-label={`Allocation of total funds available ${formatCompactINR(TOTAL_FUNDS_AVAILABLE)}: investments ${formatCompactINR(investmentAmount)}, ${investmentShare.toFixed(1)} percent; assets ${formatCompactINR(ASSET_VALUE)}, ${assetShare.toFixed(1)} percent; spending ${formatCompactINR(spendingAmount)}, ${spendingShare.toFixed(1)} percent`}
+                >
+                  {pieSlices.map(slice => (
+                    <path
+                      key={slice.className}
+                      d={slice.path}
+                      className={`company-funds-pie-slice-${slice.className}`}
+                    >
+                      <title>{slice.label}: {formatCompactINR(slice.amount)} ({slice.share.toFixed(1)}%)</title>
+                    </path>
+                  ))}
+                  <g className="company-funds-pie-labels" aria-hidden="true">
+                    <text
+                      x={investmentLabel.x}
+                      y={investmentLabel.y - 2}
+                      textAnchor="middle"
+                      className="company-funds-pie-label-investment"
+                    >
+                      <tspan x={investmentLabel.x}>Investments</tspan>
+                      <tspan x={investmentLabel.x} dy="10">{investmentShare.toFixed(1)}%</tspan>
+                    </text>
+                    <text
+                      x={assetLabel.x}
+                      y={assetLabel.y - 2}
+                      textAnchor="middle"
+                      className="company-funds-pie-label-assets"
+                    >
+                      <tspan x={assetLabel.x}>Assets</tspan>
+                      <tspan x={assetLabel.x} dy="10">{assetShare.toFixed(1)}%</tspan>
+                    </text>
+                    {spendingShare > 0 && (
+                      <text
+                        x={spendingLabel.x}
+                        y={spendingLabel.y - 2}
+                        textAnchor="middle"
+                        className="company-funds-pie-label-spending"
+                      >
+                        <tspan x={spendingLabel.x}>Spend</tspan>
+                        <tspan x={spendingLabel.x} dy="8">{spendingShare.toFixed(1)}%</tspan>
+                      </text>
+                    )}
+                  </g>
+                </svg>
+                <div className="company-funds-pie-legend">
+                  {pieSlices.map(slice => (
+                    <div key={slice.className}>
+                      <span>
+                        <i className={`company-funds-pie-key-${slice.className}`} />
+                        {slice.label}
+                      </span>
+                      <strong>{formatCompactINR(slice.amount)} <small>{slice.share.toFixed(1)}%</small></strong>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          <p className="company-chart-note">
+            Investments use the main dashboard’s Initial investments value. Spending is the remaining amount after subtracting investments and assets from total funds available; it is an estimate, not transaction-category data.
+          </p>
+        </article>
 
         <CompanyStatementInsights />
 
