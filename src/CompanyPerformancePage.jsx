@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
 
+const CHART = {
+  width: 920,
+  height: 360,
+  left: 80,
+  right: 24,
+  top: 28,
+  bottom: 292
+};
+
 const formatCompactINR = amount => {
   if (!Number.isFinite(amount)) return '—';
   if (amount >= 1e7) return `₹${(amount / 1e7).toFixed(2)} Cr`;
@@ -11,14 +20,6 @@ const formatCompactINR = amount => {
   }).format(amount);
 };
 
-const CHART = {
-  width: 900,
-  height: 380,
-  left: 72,
-  right: 24,
-  top: 24,
-  bottom: 326
-};
 const FUNDING_VALUE = 4_700_000;
 
 export default function CompanyPerformancePage({ active, financials }) {
@@ -29,29 +30,25 @@ export default function CompanyPerformancePage({ active, financials }) {
     : '—';
   const chartHistory = Array.isArray(history) && history.length > 1
     ? history
-    : (() => {
-        const startDate = new Date();
-        return [
-          { day: 0, date: startDate.toISOString(), principal: principal ?? 0, interest: 0 },
-          {
-            day: 1,
-            date: new Date(startDate.getTime() + 86_400_000).toISOString(),
-            principal: principal ?? 0,
-            interest: interest ?? 0
-          }
-        ];
-      })();
+    : [
+        { day: 0, date: new Date().toISOString(), principal: 0, interest: 0 },
+        {
+          day: Math.max(1, (years ?? 1) * 365),
+          date: new Date(Date.now() + Math.max(1, (years ?? 1) * 365) * 86_400_000).toISOString(),
+          principal: principal ?? 0,
+          interest: interest ?? 0
+        }
+      ];
   const lastDay = chartHistory[chartHistory.length - 1].day || 1;
-  const chartMaxValue = Math.max(
+  const chartAxisMax = Math.ceil(Math.max(
     FUNDING_VALUE,
     ...chartHistory.flatMap(point => [point.principal, point.interest])
-  );
-  const chartYMax = Math.ceil(chartMaxValue / 1_000_000) * 1_000_000;
+  ) / 1_000_000) * 1_000_000;
   const plotWidth = CHART.width - CHART.left - CHART.right;
   const plotHeight = CHART.bottom - CHART.top;
   const chartX = day => CHART.left + (day / lastDay) * plotWidth;
   const chartY = value =>
-    CHART.bottom - (Math.max(0, value) / chartYMax) * plotHeight;
+    CHART.bottom - (Math.max(0, value) / chartAxisMax) * plotHeight;
   const coordinatesFor = key => chartHistory
     .map(point => `${chartX(point.day)},${chartY(point[key])}`)
     .join(' ');
@@ -66,10 +63,14 @@ export default function CompanyPerformancePage({ active, financials }) {
       ? point
       : nearest
   );
-  const xTickLabel = position => {
-    const point = pointForDay(lastDay * position);
-    return monthYearFormatter.format(new Date(point.date));
-  };
+  const timelineTicks = [0, 1, 2, 3, 4].map(tick => {
+    const day = lastDay * tick / 4;
+    return {
+      tick,
+      x: CHART.left + plotWidth * tick / 4,
+      point: pointForDay(day)
+    };
+  });
   const hoveredPoint = hoveredChartPoint
     ? chartHistory[hoveredChartPoint.index]
     : null;
@@ -91,17 +92,20 @@ export default function CompanyPerformancePage({ active, financials }) {
         nearestIndex = index;
       }
     });
-    const tooltipWidth = 210;
-    const tooltipMaxLeft = Math.max(8, wrapper.scrollWidth - tooltipWidth - 8);
+    const tooltipWidth = 224;
     const tooltipLeft = Math.max(
       8,
       Math.min(
-        wrapper.scrollLeft + event.clientX - wrapperBounds.left + 12,
-        tooltipMaxLeft
+        event.clientX - wrapperBounds.left + 12,
+        wrapper.clientWidth - tooltipWidth - 8
       )
     );
     setHoveredChartPoint({ index: nearestIndex, left: tooltipLeft });
   };
+  const areaForInvestments = `${coordinatesFor('principal')} L${chartX(lastDay)},${CHART.bottom} L${chartX(0)},${CHART.bottom} Z`;
+  const projectedGrowth = Number.isFinite(principal) && principal > 0 && Number.isFinite(interest)
+    ? (interest / principal) * 100
+    : null;
   const metrics = [
     { label: 'Funding value', value: '₹47 L', detail: 'Expected up to Mar 2027' },
     { label: 'Investments', value: formatCompactINR(principal), detail: 'Main page total contributions' },
@@ -157,22 +161,43 @@ export default function CompanyPerformancePage({ active, financials }) {
           <article className="company-chart-card">
             <div className="company-chart-heading">
               <div>
-                <span className="company-performance-kicker">FINANCIAL COMPARISON · {yearsLabel.toUpperCase()}</span>
-                <h2>Funding and savings growth</h2>
-                <p>Track funding, investments, and projected profit over your selected duration.</p>
+                <span className="company-performance-kicker">YOUR GROWTH JOURNEY · {yearsLabel.toUpperCase()}</span>
+                <h2>A clearer path to your goal</h2>
+                <p>Your investments and projected profits climb toward the funding milestone.</p>
               </div>
+              <span className="company-growth-badge">
+                ↗ {projectedGrowth === null ? '—' : `${projectedGrowth.toFixed(1)}%`} projected growth
+              </span>
             </div>
             <div className="company-line-chart-wrap">
               <svg
+                key={`${years}-${principal}-${interest}`}
                 className="company-line-chart"
                 viewBox={`0 0 ${CHART.width} ${CHART.height}`}
                 role="img"
-                aria-label={`Savings projection over ${yearsLabel}: funding value ₹47 lakhs, investments ${formatCompactINR(lastPoint.principal)}, profit ${formatCompactINR(lastPoint.interest)}`}
+                aria-label={`Investment growth over ${yearsLabel}: funding value ₹47 lakhs, investments ${formatCompactINR(lastPoint.principal)}, profits ${formatCompactINR(lastPoint.interest)}`}
                 onPointerMove={handleChartPointerMove}
                 onPointerLeave={() => setHoveredChartPoint(null)}
               >
+                <defs>
+                  <linearGradient id="company-investment-area" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor="#56d39a" stopOpacity=".32" />
+                    <stop offset="100%" stopColor="#56d39a" stopOpacity=".015" />
+                  </linearGradient>
+                  <radialGradient id="company-goal-glow">
+                    <stop offset="0%" stopColor="#f4cc7c" stopOpacity=".2" />
+                    <stop offset="100%" stopColor="#f4cc7c" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle
+                  cx={CHART.width - 106}
+                  cy={fundingY}
+                  r="72"
+                  className="company-chart-goal-glow"
+                  fill="url(#company-goal-glow)"
+                />
                 {[0, 1, 2, 3, 4].map(tick => {
-                  const value = chartYMax * tick / 4;
+                  const value = chartAxisMax * tick / 4;
                   const y = chartY(value);
                   return (
                     <g key={tick}>
@@ -194,6 +219,7 @@ export default function CompanyPerformancePage({ active, financials }) {
                     </g>
                   );
                 })}
+                <path d={areaForInvestments} className="company-chart-investment-area" />
                 <line
                   x1={CHART.left}
                   x2={CHART.width - CHART.right}
@@ -203,11 +229,49 @@ export default function CompanyPerformancePage({ active, financials }) {
                 />
                 <polyline
                   points={coordinatesFor('principal')}
+                  className="company-chart-line-investments-glow"
+                  pathLength="1"
+                />
+                <polyline
+                  points={coordinatesFor('principal')}
                   className="company-chart-line-investments"
+                  pathLength="1"
+                />
+                <polyline
+                  points={coordinatesFor('interest')}
+                  className="company-chart-line-profit-glow"
+                  pathLength="1"
                 />
                 <polyline
                   points={coordinatesFor('interest')}
                   className="company-chart-line-profit"
+                  pathLength="1"
+                />
+                {timelineTicks.slice(1, -1).map(({ tick, x, point }) => (
+                  <g className="company-chart-waypoint" key={tick}>
+                    <line
+                      x1={x}
+                      x2={x}
+                      y1={chartY(point.principal)}
+                      y2={CHART.bottom}
+                    />
+                    <circle cx={x} cy={chartY(point.principal)} r="7" />
+                    <circle cx={x} cy={chartY(point.principal)} r="2.5" />
+                  </g>
+                ))}
+                <g
+                  className="company-chart-funding-marker"
+                  transform={`translate(${CHART.width - CHART.right - 196} ${Math.max(CHART.top + 2, fundingY - 34)})`}
+                >
+                  <rect width="190" height="25" rx="12.5" />
+                  <circle cx="13" cy="12.5" r="3" />
+                  <text x="23" y="16">₹47L FUNDING MILESTONE</text>
+                </g>
+                <circle
+                  cx={chartX(0)}
+                  cy={chartY(chartHistory[0].principal)}
+                  r="5"
+                  className="company-chart-startpoint"
                 />
                 <circle
                   cx={chartX(lastPoint.day)}
@@ -242,8 +306,7 @@ export default function CompanyPerformancePage({ active, financials }) {
                     />
                   </g>
                 )}
-                {[0, 1, 2, 3, 4].map(tick => {
-                  const x = CHART.left + plotWidth * tick / 4;
+                {timelineTicks.map(({ tick, x, point }) => {
                   return (
                     <text
                       key={tick}
@@ -252,7 +315,7 @@ export default function CompanyPerformancePage({ active, financials }) {
                       className="company-chart-axis-label company-chart-date-label"
                       textAnchor={tick === 0 ? 'start' : tick === 4 ? 'end' : 'middle'}
                     >
-                      {xTickLabel(tick / 4)}
+                      {monthYearFormatter.format(new Date(point.date))}
                     </text>
                   );
                 })}
@@ -271,12 +334,12 @@ export default function CompanyPerformancePage({ active, financials }) {
               )}
             </div>
             <div className="company-line-legend" aria-label="Chart legend">
-              <span><i className="company-legend-dot company-legend-funding" /> Funding value · expected up to Mar 2027</span>
-              <span><i className="company-legend-dot company-legend-investments" /> Investments</span>
-              <span><i className="company-legend-dot company-legend-profit" /> Profits</span>
+              <span><i className="company-legend-dot company-legend-funding" /> Funding · ₹47 L · expected up to Mar 2027</span>
+              <span><i className="company-legend-dot company-legend-investments" /> Investments · {formatCompactINR(lastPoint.principal)}</span>
+              <span><i className="company-legend-dot company-legend-profit" /> Profits · {formatCompactINR(lastPoint.interest)}</span>
             </div>
             <p className="company-chart-note">
-              Profit is projected savings interest, not realized company income.
+              Profits are projected savings interest, not realized company income. Keep investing consistently to grow your projected returns.
             </p>
           </article>
         </section>
