@@ -425,27 +425,20 @@ input[type="number"]::-webkit-outer-spin-button {
 .company-performance-metric small { color: #7a8980; font-size: 10px; }
 .company-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px; }
 .company-chart-card { min-width: 0; padding: 21px; border: 1px solid #e0e9e2; border-radius: 15px; background: #fff; box-shadow: 0 8px 26px rgba(31,65,49,.05); }
-.company-funds-pie-card { margin-top: 14px; }
-.company-funds-pie-content { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 8vw, 90px); padding: 20px 10px 8px; }
-.company-funds-pie { display: block; width: min(220px, 42vw); flex: 0 0 auto; overflow: visible; transform-origin: center; animation: company-funds-pie-enter .85s cubic-bezier(.2,.8,.2,1) both; }
-.company-funds-pie-slice-investment { fill: #f7f8f8; stroke: #9ba7ac; stroke-width: 1.5; }
-.company-funds-pie-slice-assets { fill: #e9edef; stroke: #9ba7ac; stroke-width: 1.5; }
-.company-funds-pie-slice-spending { fill: #d8dfe2; stroke: #9ba7ac; stroke-width: 1.5; }
-.company-funds-pie-labels { font-family: inherit; font-size: 7px; font-weight: 800; pointer-events: none; }
-.company-funds-pie-label-investment { fill: #34434a; }
-.company-funds-pie-label-assets { fill: #34434a; }
-.company-funds-pie-label-spending { fill: #34434a; font-size: 6px; font-weight: 850; }
-.company-funds-pie-legend { display: grid; width: min(100%, 360px); gap: 14px; }
-.company-funds-pie-legend > div { display: grid; gap: 5px; padding: 11px 13px; border: 1px solid #e5ece6; border-radius: 10px; background: #fbfdfb; }
-.company-funds-pie-legend > div > span { display: flex; align-items: center; gap: 8px; color: #64766b; font-size: 11px; font-weight: 750; }
-.company-funds-pie-legend i { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; }
-.company-funds-pie-key-investment { background: #f7f8f8; border: 1px solid #9ba7ac; }
-.company-funds-pie-key-assets { background: #e9edef; border: 1px solid #9ba7ac; }
-.company-funds-pie-key-spending { background: #d8dfe2; border: 1px solid #9ba7ac; }
-.company-funds-pie-legend strong { padding-left: 17px; color: #294a37; font-size: 17px; font-variant-numeric: tabular-nums; }
-.company-funds-pie-legend strong small { margin-left: 6px; color: #75867b; font-size: 11px; font-weight: 750; }
-.company-funds-pie-empty { color: #718177; font-size: 12px; }
-@keyframes company-funds-pie-enter { from { opacity: 0; transform: scale(.78) rotate(-12deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+.company-funds-bars-card { margin-top: 14px; }
+.company-funds-bars-content { padding: 24px 4px 8px; }
+.company-funds-bars { display: grid; gap: 22px; width: min(100%, 760px); margin: 0 auto; }
+.company-funds-bar-row { display: grid; gap: 9px; }
+.company-funds-bar-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #176345; font-size: 12px; font-weight: 800; }
+.company-funds-bar-heading strong { color: #145a3d; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.company-funds-bar-heading small { margin-left: 5px; color: #3b805e; font-size: 11px; font-weight: 750; }
+.company-funds-bar-track { height: 17px; overflow: hidden; border: 1px solid #d5e9db; border-radius: 999px; background: #f0f8f2; }
+.company-funds-bar-track span { display: block; height: 100%; min-width: 0; border-radius: inherit; transform-origin: left center; animation: company-funds-bar-enter .8s cubic-bezier(.2,.8,.2,1) both; }
+.company-funds-bar-investment .company-funds-bar-track span { background: #0c6b45; }
+.company-funds-bar-assets .company-funds-bar-track span { background: #26945d; }
+.company-funds-bar-spending .company-funds-bar-track span { background: #72bc83; }
+.company-funds-bars-empty { color: #3b805e; font-size: 12px; }
+@keyframes company-funds-bar-enter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .company-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .company-chart-heading h2 { margin: 4px 0 2px; color: #243f32; font-size: 16px; letter-spacing: -.3px; }
 .company-chart-heading p { margin: 0; color: #7a8980; font-size: 10px; }
@@ -1371,11 +1364,13 @@ canvas { display: block; width: 100%; height: 100%; }
   .company-performance-metric strong { font-size: 19px; }
   .company-charts { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
   .company-chart-card { padding: 16px; }
-  .company-funds-pie-card { margin-top: 10px; }
-  .company-funds-pie-content { flex-direction: column; gap: 14px; padding: 14px 0 5px; }
-  .company-funds-pie { width: min(190px, 60vw); }
-  .company-funds-pie-legend { gap: 8px; }
-  .company-funds-pie-legend strong { font-size: 15px; }
+  .company-funds-bars-card { margin-top: 10px; }
+  .company-funds-bars-content { padding: 18px 0 5px; }
+  .company-funds-bars { gap: 18px; }
+  .company-funds-bar-heading { font-size: 10px; }
+  .company-funds-bar-heading strong { font-size: 14px; }
+  .company-funds-bar-heading small { font-size: 10px; }
+  .company-funds-bar-track { height: 14px; }
   .company-chart-heading { align-items: flex-start; flex-direction: column; }
   .company-chart-heading h2 { font-size: 14px; }
   .company-growth-badge { font-size: 9px; }
@@ -1751,5 +1746,5 @@ canvas { display: block; width: 100%; height: 100%; }
   .company-chart-investment-area { animation: none; opacity: 1; }
   .company-chart-line-investments, .company-chart-line-profit { animation: none; stroke-dashoffset: 0; }
   .company-chart-endpoint-investments, .company-chart-endpoint-profit { animation: none; opacity: 1; }
-  .company-funds-pie { animation: none; }
+  .company-funds-bar-track span { animation: none; transform: none; }
 }

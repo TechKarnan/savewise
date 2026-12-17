@@ -22,26 +22,6 @@ const formatCompactINR = amount => {
   }).format(amount);
 };
 
-const pieSlicePath = (center, radius, startAngle, endAngle) => {
-  if (endAngle <= startAngle) return '';
-  const pointAt = angle => {
-    const radians = (angle * Math.PI) / 180;
-    return {
-      x: center + radius * Math.cos(radians),
-      y: center + radius * Math.sin(radians)
-    };
-  };
-  if (endAngle - startAngle >= 359.99) {
-    const top = pointAt(startAngle);
-    const bottom = pointAt(startAngle + 180);
-    return `M ${center} ${center} L ${top.x} ${top.y} A ${radius} ${radius} 0 1 1 ${bottom.x} ${bottom.y} A ${radius} ${radius} 0 1 1 ${top.x} ${top.y} Z`;
-  }
-  const start = pointAt(startAngle);
-  const end = pointAt(endAngle);
-  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
-  return `M ${center} ${center} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
-};
-
 const TOTAL_FUNDS_AVAILABLE =
   companyStatementInsights.totals.openingBalance + companyStatementInsights.totals.credits;
 const ASSET_VALUE = 2_300_000;
@@ -146,50 +126,25 @@ export default function CompanyPerformancePage({ active, financials }) {
   const spendingShare = validAllocation
     ? (spendingAmount / TOTAL_FUNDS_AVAILABLE) * 100
     : null;
-  const investmentEndAngle = investmentShare === null
-    ? null
-    : -90 + investmentShare * 3.6;
-  const assetEndAngle = investmentEndAngle === null
-    ? null
-    : investmentEndAngle + assetShare * 3.6;
-  const pieLabelPoint = (angle, radius) => {
-    const radians = (angle * Math.PI) / 180;
-    return {
-      x: 100 + radius * Math.cos(radians),
-      y: 100 + radius * Math.sin(radians)
-    };
-  };
-  const investmentLabel = investmentShare === null
-    ? null
-    : pieLabelPoint(-90 + investmentShare * 1.8, 53);
-  const assetLabel = assetShare === null
-    ? null
-    : pieLabelPoint(investmentEndAngle + assetShare * 1.8, 53);
-  const spendingLabel = spendingShare === null
-    ? null
-    : pieLabelPoint(assetEndAngle + spendingShare * 1.8, 67);
-  const pieSlices = validAllocation
+  const allocationBars = validAllocation
     ? [
         {
           label: 'Investments',
           amount: investmentAmount,
           share: investmentShare,
-          className: 'investment',
-          path: pieSlicePath(100, 100, -90, investmentEndAngle)
+          className: 'investment'
         },
         {
           label: 'Assets',
           amount: ASSET_VALUE,
           share: assetShare,
-          className: 'assets',
-          path: pieSlicePath(100, 100, investmentEndAngle, assetEndAngle)
+          className: 'assets'
         },
         {
           label: 'Spending',
           amount: spendingAmount,
           share: spendingShare,
-          className: 'spending',
-          path: pieSlicePath(100, 100, assetEndAngle, 270)
+          className: 'spending'
         }
       ]
     : [];
@@ -390,7 +345,7 @@ export default function CompanyPerformancePage({ active, financials }) {
           </article>
         </section>
 
-        <article className="company-chart-card company-funds-pie-card">
+        <article className="company-chart-card company-funds-bars-card">
           <div className="company-chart-heading">
             <div>
               <span className="company-performance-kicker">FUNDS BREAKDOWN</span>
@@ -398,75 +353,35 @@ export default function CompanyPerformancePage({ active, financials }) {
               <p>Total funds available: {formatCompactINR(TOTAL_FUNDS_AVAILABLE)}</p>
             </div>
           </div>
-          <div className="company-funds-pie-content">
+          <div className="company-funds-bars-content">
             {!validAllocation ? (
-              <p className="company-funds-pie-empty">
+              <p className="company-funds-bars-empty">
                 {investmentAmount === null
                   ? 'Investment data is not available yet.'
                   : 'Investments and assets exceed total funds available, so remaining spending cannot be calculated.'}
               </p>
             ) : (
-              <>
-                <svg
-                  key={`${active}-${investmentAmount}-${ASSET_VALUE}`}
-                  className="company-funds-pie"
-                  viewBox="0 0 200 200"
-                  role="img"
-                  aria-label={`Allocation of total funds available ${formatCompactINR(TOTAL_FUNDS_AVAILABLE)}: investments ${formatCompactINR(investmentAmount)}, ${investmentShare.toFixed(1)} percent; assets ${formatCompactINR(ASSET_VALUE)}, ${assetShare.toFixed(1)} percent; spending ${formatCompactINR(spendingAmount)}, ${spendingShare.toFixed(1)} percent`}
-                >
-                  {pieSlices.map(slice => (
-                    <path
-                      key={slice.className}
-                      d={slice.path}
-                      className={`company-funds-pie-slice-${slice.className}`}
-                    >
-                      <title>{slice.label}: {formatCompactINR(slice.amount)} ({slice.share.toFixed(1)}%)</title>
-                    </path>
-                  ))}
-                  <g className="company-funds-pie-labels" aria-hidden="true">
-                    <text
-                      x={investmentLabel.x}
-                      y={investmentLabel.y - 2}
-                      textAnchor="middle"
-                      className="company-funds-pie-label-investment"
-                    >
-                      <tspan x={investmentLabel.x}>Investments</tspan>
-                      <tspan x={investmentLabel.x} dy="10">{investmentShare.toFixed(1)}%</tspan>
-                    </text>
-                    <text
-                      x={assetLabel.x}
-                      y={assetLabel.y - 2}
-                      textAnchor="middle"
-                      className="company-funds-pie-label-assets"
-                    >
-                      <tspan x={assetLabel.x}>Assets</tspan>
-                      <tspan x={assetLabel.x} dy="10">{assetShare.toFixed(1)}%</tspan>
-                    </text>
-                    {spendingShare > 0 && (
-                      <text
-                        x={spendingLabel.x}
-                        y={spendingLabel.y - 2}
-                        textAnchor="middle"
-                        className="company-funds-pie-label-spending"
-                      >
-                        <tspan x={spendingLabel.x}>Spend</tspan>
-                        <tspan x={spendingLabel.x} dy="8">{spendingShare.toFixed(1)}%</tspan>
-                      </text>
-                    )}
-                  </g>
-                </svg>
-                <div className="company-funds-pie-legend">
-                  {pieSlices.map(slice => (
-                    <div key={slice.className}>
-                      <span>
-                        <i className={`company-funds-pie-key-${slice.className}`} />
-                        {slice.label}
-                      </span>
-                      <strong>{formatCompactINR(slice.amount)} <small>{slice.share.toFixed(1)}%</small></strong>
+              <div
+                key={`${active}-${investmentAmount}-${ASSET_VALUE}`}
+                className="company-funds-bars"
+                role="img"
+                aria-label={`Allocation of total funds available ${formatCompactINR(TOTAL_FUNDS_AVAILABLE)}: ${allocationBars.map(bar => `${bar.label} ${formatCompactINR(bar.amount)}, ${bar.share.toFixed(1)} percent`).join('; ')}`}
+              >
+                {allocationBars.map(bar => (
+                  <div className={`company-funds-bar-row company-funds-bar-${bar.className}`} key={bar.className}>
+                    <div className="company-funds-bar-heading">
+                      <span>{bar.label}</span>
+                      <strong>{formatCompactINR(bar.amount)} <small>{bar.share.toFixed(1)}%</small></strong>
                     </div>
-                  ))}
-                </div>
-              </>
+                    <div
+                      className="company-funds-bar-track"
+                      role="presentation"
+                    >
+                      <span style={{ width: `${bar.share}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
           <p className="company-chart-note">
