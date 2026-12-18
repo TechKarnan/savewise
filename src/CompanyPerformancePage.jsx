@@ -187,7 +187,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
           </div>
           <div className="company-profile-facts" aria-label="Company details">
             <div><span>Headquarters</span><strong>Bengaluru</strong></div>
-            <div><span>Founded</span><strong>2026</strong></div>
+            <div><span>Founded</span><strong>2021</strong></div>
             <div><span>Total funds available</span><strong>{formatCompactINR(totalFundsAvailable)}</strong></div>
           </div>
         </section>
