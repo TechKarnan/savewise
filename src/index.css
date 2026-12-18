@@ -479,8 +479,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-insights-heading, .statement-insight-yearly-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .statement-insights-heading h2 { margin: 4px 0; color: #243f32; font-size: 19px; letter-spacing: -.4px; }
 .statement-insights-heading p { margin: 0; color: #7a8980; font-size: 11px; }
-.statement-insight-metrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.statement-insight-metric { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 13px; border: 1px solid #e5ece6; border-radius: 11px; background: #fff; }
+.statement-insight-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 13px; border: 1px solid #e5ece6; border-radius: 11px; background: #fff; }
+.statement-insight-metric { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 0 12px; }
+.statement-insight-metric:first-child { padding-left: 0; }
+.statement-insight-metric + .statement-insight-metric { border-left: 1px solid #e5ece6; padding-left: 20px; }
 .statement-insight-metric > span { color: #74847d; font-size: 9px; font-weight: 850; letter-spacing: .45px; text-transform: uppercase; }
 .statement-insight-metric strong { overflow-wrap: anywhere; color: #087953; font-size: clamp(14px, 1.7vw, 19px); font-variant-numeric: tabular-nums; }
 .statement-insight-metric small { color: #7a8980; font-size: 9px; line-height: 1.45; }
@@ -1371,8 +1373,9 @@ canvas { display: block; width: 100%; height: 100%; }
   .company-statement-insights { gap: 12px; margin-top: 16px; padding: 13px; }
   .statement-insights-heading { align-items: flex-start; flex-direction: column; }
   .statement-insights-heading h2 { font-size: 16px; }
-  .statement-insight-metrics { gap: 7px; }
-  .statement-insight-metric { gap: 5px; padding: 10px 9px; }
+  .statement-insight-metrics { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .statement-insight-metric { gap: 5px; padding: 0; }
+  .statement-insight-metric + .statement-insight-metric { margin-top: 10px; border-top: 1px solid #e5ece6; border-left: 0; padding: 10px 0 0; }
   .statement-insight-metric > span { font-size: 8px; }
   .statement-insight-metric strong { font-size: 14px; }
   .statement-insight-metric small { font-size: 8px; }

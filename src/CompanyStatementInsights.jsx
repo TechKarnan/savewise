@@ -238,8 +238,11 @@ function CumulativeFundsChart() {
   );
 }
 
-export default function CompanyStatementInsights() {
+export default function CompanyStatementInsights({ spendingAmount, spendingShare }) {
   const { totals } = insights;
+  const averageMonthlySpending = Number.isFinite(spendingAmount)
+    ? spendingAmount / insights.period.months
+    : null;
   const yearlySummary = [...insights.monthly.reduce((years, row) => {
     const year = row[0].slice(0, 4);
     if (!years.has(year)) {
@@ -265,6 +268,13 @@ export default function CompanyStatementInsights() {
       label: 'Total funds',
       value: money.format(totals.funds),
       detail: 'Across all supplied periods'
+    },
+    {
+      label: 'Avg spending per month',
+      value: averageMonthlySpending === null ? '—' : money.format(averageMonthlySpending),
+      detail: Number.isFinite(spendingAmount) && Number.isFinite(spendingShare)
+        ? `Based on ₹${(spendingAmount / 100_000).toFixed(2)} L estimated spending · ${spendingShare.toFixed(1)}% of total funds`
+        : 'Spending estimate unavailable'
     }
   ];
 

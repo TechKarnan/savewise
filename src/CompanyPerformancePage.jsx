@@ -149,7 +149,7 @@ export default function CompanyPerformancePage({ active, financials }) {
     : [];
   const metrics = [
     { label: 'Total funds available', value: formatCompactINR(TOTAL_FUNDS_AVAILABLE), detail: 'Provided period funds' },
-    { label: 'Investments', value: formatCompactINR(principal), detail: 'Main page total contributions' },
+    { label: 'Initial investments', value: formatCompactINR(initialInvestments), detail: 'Main page initial investments' },
     { label: 'Profits', value: formatCompactINR(interest), detail: `Savings projection · ${yearsLabel}` },
     { label: 'Investment + profit', value: formatCompactINR(end), detail: `Savings projection · ${yearsLabel}` }
   ];
@@ -388,7 +388,10 @@ export default function CompanyPerformancePage({ active, financials }) {
           </p>
         </article>
 
-        <CompanyStatementInsights />
+        <CompanyStatementInsights
+          spendingAmount={validAllocation ? spendingAmount : null}
+          spendingShare={validAllocation ? spendingShare : null}
+        />
 
         <p className="company-performance-disclaimer">
           Fund totals are distributed evenly across the periods provided. Dashboard investment, profit, and ending-balance figures are savings projections, not audited business results or realized company income.
