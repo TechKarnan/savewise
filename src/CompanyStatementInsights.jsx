@@ -238,8 +238,13 @@ function CumulativeFundsChart() {
   );
 }
 
-export default function CompanyStatementInsights({ spendingAmount, spendingShare }) {
+export default function CompanyStatementInsights({
+  additionalFunds = 0,
+  spendingAmount,
+  spendingShare
+}) {
   const { totals } = insights;
+  const totalFunds = totals.funds + additionalFunds;
   const averageMonthlySpending = Number.isFinite(spendingAmount)
     ? spendingAmount / insights.period.months
     : null;
@@ -266,8 +271,10 @@ export default function CompanyStatementInsights({ spendingAmount, spendingShare
   const metrics = [
     {
       label: 'Total funds',
-      value: money.format(totals.funds),
-      detail: 'Across all supplied periods'
+      value: money.format(totalFunds),
+      detail: additionalFunds > 0
+        ? `Across all supplied periods + ${money.format(additionalFunds)} in bank investments`
+        : 'Across all supplied periods'
     },
     {
       label: 'Avg spending per month',
@@ -333,7 +340,7 @@ export default function CompanyStatementInsights({ spendingAmount, spendingShare
       </article>
 
       <p className="statement-insight-caveat">
-        Monthly funds are evenly allocated from the supplied period totals. The cumulative chart shows total funds over time, not an account balance or transaction count.
+        The Total funds metric includes bank investments entered on the dashboard. Monthly and cumulative charts show only the supplied historical period totals; current bank investments are not assigned to past months.
       </p>
     </section>
   );

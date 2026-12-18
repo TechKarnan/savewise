@@ -22,12 +22,16 @@ const formatCompactINR = amount => {
   }).format(amount);
 };
 
-const TOTAL_FUNDS_AVAILABLE = companyStatementInsights.totals.funds;
+const PERIOD_FUNDS_TOTAL = companyStatementInsights.totals.funds;
 const ASSET_VALUE = 2_300_000;
 
-export default function CompanyPerformancePage({ active, financials }) {
+export default function CompanyPerformancePage({ active, financials, bankInvestments = 0 }) {
   const [hoveredChartPoint, setHoveredChartPoint] = useState(null);
   const { principal, initialInvestments, interest, end, years, history } = financials ?? {};
+  const bankInvestmentAmount = Number.isFinite(bankInvestments)
+    ? Math.max(0, bankInvestments)
+    : 0;
+  const totalFundsAvailable = PERIOD_FUNDS_TOTAL + bankInvestmentAmount;
   const yearsLabel = Number.isFinite(years)
     ? `${years} ${years === 1 ? 'year' : 'years'}`
     : '—';
@@ -44,7 +48,7 @@ export default function CompanyPerformancePage({ active, financials }) {
       ];
   const lastDay = chartHistory[chartHistory.length - 1].day || 1;
   const chartAxisMax = Math.ceil(Math.max(
-    TOTAL_FUNDS_AVAILABLE,
+    totalFundsAvailable,
     ...chartHistory.flatMap(point => [point.principal, point.interest])
   ) / 1_000_000) * 1_000_000;
   const plotWidth = CHART.width - CHART.left - CHART.right;
@@ -55,7 +59,7 @@ export default function CompanyPerformancePage({ active, financials }) {
   const coordinatesFor = key => chartHistory
     .map(point => `${chartX(point.day)},${chartY(point[key])}`)
     .join(' ');
-  const totalFundsY = chartY(TOTAL_FUNDS_AVAILABLE);
+  const totalFundsY = chartY(totalFundsAvailable);
   const lastPoint = chartHistory[chartHistory.length - 1];
   const monthYearFormatter = new Intl.DateTimeFormat('en-IN', {
     month: 'short',
@@ -114,16 +118,16 @@ export default function CompanyPerformancePage({ active, financials }) {
     : null;
   const spendingAmount = investmentAmount === null
     ? null
-    : TOTAL_FUNDS_AVAILABLE - investmentAmount - ASSET_VALUE;
+    : totalFundsAvailable - investmentAmount - ASSET_VALUE;
   const validAllocation = spendingAmount !== null && spendingAmount >= 0;
   const investmentShare = validAllocation
-    ? (investmentAmount / TOTAL_FUNDS_AVAILABLE) * 100
+    ? (investmentAmount / totalFundsAvailable) * 100
     : null;
   const assetShare = validAllocation
-    ? (ASSET_VALUE / TOTAL_FUNDS_AVAILABLE) * 100
+    ? (ASSET_VALUE / totalFundsAvailable) * 100
     : null;
   const spendingShare = validAllocation
-    ? (spendingAmount / TOTAL_FUNDS_AVAILABLE) * 100
+    ? (spendingAmount / totalFundsAvailable) * 100
     : null;
   const allocationBars = validAllocation
     ? [
@@ -148,7 +152,7 @@ export default function CompanyPerformancePage({ active, financials }) {
       ]
     : [];
   const metrics = [
-    { label: 'Total funds available', value: formatCompactINR(TOTAL_FUNDS_AVAILABLE), detail: 'Provided period funds' },
+    { label: 'Total funds available', value: formatCompactINR(totalFundsAvailable), detail: 'Provided period funds + bank investments' },
     { label: 'Initial investments', value: formatCompactINR(initialInvestments), detail: 'Main page initial investments' },
     { label: 'Profits', value: formatCompactINR(interest), detail: `Savings projection · ${yearsLabel}` },
     { label: 'Investment + profit', value: formatCompactINR(end), detail: `Savings projection · ${yearsLabel}` }
@@ -184,7 +188,7 @@ export default function CompanyPerformancePage({ active, financials }) {
           <div className="company-profile-facts" aria-label="Company details">
             <div><span>Headquarters</span><strong>Bengaluru</strong></div>
             <div><span>Founded</span><strong>2026</strong></div>
-            <div><span>Total funds available</span><strong>{formatCompactINR(TOTAL_FUNDS_AVAILABLE)}</strong></div>
+            <div><span>Total funds available</span><strong>{formatCompactINR(totalFundsAvailable)}</strong></div>
           </div>
         </section>
 
@@ -216,7 +220,7 @@ export default function CompanyPerformancePage({ active, financials }) {
                 className="company-line-chart"
                 viewBox={`0 0 ${CHART.width} ${CHART.height}`}
                 role="img"
-                aria-label={`Investment growth over ${yearsLabel}: total funds available ${formatCompactINR(TOTAL_FUNDS_AVAILABLE)}, investments ${formatCompactINR(lastPoint.principal)}, profits ${formatCompactINR(lastPoint.interest)}`}
+                aria-label={`Investment growth over ${yearsLabel}: total funds available ${formatCompactINR(totalFundsAvailable)}, investments ${formatCompactINR(lastPoint.principal)}, profits ${formatCompactINR(lastPoint.interest)}`}
                 onPointerMove={handleChartPointerMove}
                 onPointerLeave={() => setHoveredChartPoint(null)}
               >
@@ -327,14 +331,14 @@ export default function CompanyPerformancePage({ active, financials }) {
                   role="tooltip"
                 >
                   <strong>{monthYearFormatter.format(new Date(hoveredPoint.date))}</strong>
-                  <span><i className="company-legend-dot company-legend-available" />Total funds available <b>{formatCompactINR(TOTAL_FUNDS_AVAILABLE)}</b></span>
+                  <span><i className="company-legend-dot company-legend-available" />Total funds available <b>{formatCompactINR(totalFundsAvailable)}</b></span>
                   <span><i className="company-legend-dot company-legend-investments" />Investments <b>{formatCompactINR(hoveredPoint.principal)}</b></span>
                   <span><i className="company-legend-dot company-legend-profit" />Profits <b>{formatCompactINR(hoveredPoint.interest)}</b></span>
                 </div>
               )}
             </div>
             <div className="company-line-legend" aria-label="Chart legend">
-              <span><i className="company-legend-dot company-legend-available" /> Total funds available · {formatCompactINR(TOTAL_FUNDS_AVAILABLE)}</span>
+              <span><i className="company-legend-dot company-legend-available" /> Total funds available · {formatCompactINR(totalFundsAvailable)}</span>
               <span><i className="company-legend-dot company-legend-investments" /> Investments · {formatCompactINR(lastPoint.principal)}</span>
               <span><i className="company-legend-dot company-legend-profit" /> Profits · {formatCompactINR(lastPoint.interest)}</span>
             </div>
@@ -349,7 +353,7 @@ export default function CompanyPerformancePage({ active, financials }) {
             <div>
               <span className="company-performance-kicker">FUNDS BREAKDOWN</span>
               <h2>How total funds are allocated</h2>
-              <p>Total funds available: {formatCompactINR(TOTAL_FUNDS_AVAILABLE)}</p>
+              <p>Total funds available: {formatCompactINR(totalFundsAvailable)}</p>
             </div>
           </div>
           <div className="company-funds-bars-content">
@@ -364,7 +368,7 @@ export default function CompanyPerformancePage({ active, financials }) {
                 key={`${active}-${investmentAmount}-${ASSET_VALUE}`}
                 className="company-funds-bars"
                 role="img"
-                aria-label={`Allocation of total funds available ${formatCompactINR(TOTAL_FUNDS_AVAILABLE)}: ${allocationBars.map(bar => `${bar.label} ${formatCompactINR(bar.amount)}, ${bar.share.toFixed(1)} percent`).join('; ')}`}
+                aria-label={`Allocation of total funds available ${formatCompactINR(totalFundsAvailable)}: ${allocationBars.map(bar => `${bar.label} ${formatCompactINR(bar.amount)}, ${bar.share.toFixed(1)} percent`).join('; ')}`}
               >
                 {allocationBars.map(bar => (
                   <div className={`company-funds-bar-row company-funds-bar-${bar.className}`} key={bar.className}>
@@ -389,6 +393,7 @@ export default function CompanyPerformancePage({ active, financials }) {
         </article>
 
         <CompanyStatementInsights
+          additionalFunds={bankInvestmentAmount}
           spendingAmount={validAllocation ? spendingAmount : null}
           spendingShare={validAllocation ? spendingShare : null}
         />

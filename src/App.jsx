@@ -27,6 +27,7 @@ export default function App() {
     () => new URLSearchParams(window.location.search).get('view') || 'dashboard'
   );
   const [companyFinancials, setCompanyFinancials] = useState(null);
+  const [bankInvestments, setBankInvestments] = useState(0);
   const [monthlyCumulativeInterest, setMonthlyCumulativeInterest] = useState(0);
 
   useEffect(() => {
@@ -1575,6 +1576,7 @@ export default function App() {
 
             <Investments
               onTotalChange={total => {
+                setBankInvestments(total);
                 const initialInput = document.getElementById('initial');
                 if (!initialInput) return;
                 initialInput.value = String(1225000 + total);
@@ -1586,7 +1588,7 @@ export default function App() {
 
             <div className="field initial-total-field">
               <label htmlFor="initial">
-                Initial investments
+                Investments
                 <span className="hint">
                   ₹
                 </span>
@@ -2144,6 +2146,7 @@ export default function App() {
       <CompanyPerformancePage
         active={currentView === 'company'}
         financials={companyFinancials}
+        bankInvestments={bankInvestments}
       />
     </>
   );
