@@ -22,8 +22,7 @@ const formatCompactINR = amount => {
   }).format(amount);
 };
 
-const TOTAL_FUNDS_AVAILABLE =
-  companyStatementInsights.totals.openingBalance + companyStatementInsights.totals.credits;
+const TOTAL_FUNDS_AVAILABLE = companyStatementInsights.totals.funds;
 const ASSET_VALUE = 2_300_000;
 
 export default function CompanyPerformancePage({ active, financials }) {
@@ -149,7 +148,7 @@ export default function CompanyPerformancePage({ active, financials }) {
       ]
     : [];
   const metrics = [
-    { label: 'Total funds available', value: formatCompactINR(TOTAL_FUNDS_AVAILABLE), detail: 'Starting balance + statement credits' },
+    { label: 'Total funds available', value: formatCompactINR(TOTAL_FUNDS_AVAILABLE), detail: 'Provided period funds' },
     { label: 'Investments', value: formatCompactINR(principal), detail: 'Main page total contributions' },
     { label: 'Profits', value: formatCompactINR(interest), detail: `Savings projection · ${yearsLabel}` },
     { label: 'Investment + profit', value: formatCompactINR(end), detail: `Savings projection · ${yearsLabel}` }
@@ -180,7 +179,7 @@ export default function CompanyPerformancePage({ active, financials }) {
           <div className="company-profile-copy">
             <span className="company-performance-kicker">YOUR PERSONAL WEALTH VENTURE</span>
             <h1 id="companyPerformanceTitle">Preetham Private Limited</h1>
-            <p>Company details and a live savings projection from your dashboard.</p>
+            <p>Historical company cash activity and daily dashboard projections in one view.</p>
           </div>
           <div className="company-profile-facts" aria-label="Company details">
             <div><span>Headquarters</span><strong>Bengaluru</strong></div>
@@ -392,7 +391,7 @@ export default function CompanyPerformancePage({ active, financials }) {
         <CompanyStatementInsights />
 
         <p className="company-performance-disclaimer">
-          Savings figures update from your dashboard and are projections, not audited company financial results or guaranteed returns. “Profits” refers to projected savings interest, not realized company income.
+          Fund totals are distributed evenly across the periods provided. Dashboard investment, profit, and ending-balance figures are savings projections, not audited business results or realized company income.
         </p>
       </main>
     </section>

@@ -479,7 +479,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-insights-heading, .statement-insight-yearly-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .statement-insights-heading h2 { margin: 4px 0; color: #243f32; font-size: 19px; letter-spacing: -.4px; }
 .statement-insights-heading p { margin: 0; color: #7a8980; font-size: 11px; }
-.statement-insight-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.statement-insight-metrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .statement-insight-metric { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 13px; border: 1px solid #e5ece6; border-radius: 11px; background: #fff; }
 .statement-insight-metric > span { color: #74847d; font-size: 9px; font-weight: 850; letter-spacing: .45px; text-transform: uppercase; }
 .statement-insight-metric strong { overflow-wrap: anywhere; color: #087953; font-size: clamp(14px, 1.7vw, 19px); font-variant-numeric: tabular-nums; }
@@ -488,36 +488,28 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-insight-chart-card, .statement-insight-yearly { min-width: 0; padding: 15px; border: 1px solid #e3ebe4; border-radius: 12px; background: #fff; }
 .statement-insight-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 35px; }
 .statement-insight-chart-heading h3, .statement-insight-yearly-heading h3 { margin: 3px 0 0; color: #294a37; font-size: 13px; }
-.statement-insight-legend { display: flex; flex-wrap: wrap; gap: 8px; color: #697a6e; font-size: 9px; }
-.statement-insight-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.statement-insight-legend i { width: 7px; height: 7px; border-radius: 2px; }
-.statement-insight-legend .is-withdrawal { background: #176345; }
-.statement-insight-legend .is-credit { background: #82bf96; }
-.statement-insight-end-balance { color: #16875f; font-size: 12px; font-variant-numeric: tabular-nums; }
+.statement-insight-cumulative-total { color: #16875f; font-size: 12px; font-variant-numeric: tabular-nums; }
 .statement-insight-svg-wrap { position: relative; overflow-x: auto; margin-top: 8px; scrollbar-width: thin; }
 .statement-insight-svg { display: block; width: 100%; min-width: 560px; height: auto; overflow: visible; font-family: inherit; cursor: crosshair; }
 .statement-insight-grid { stroke: #e7eee8; stroke-width: 1; }
 .statement-insight-axis-label { fill: #819087; font-size: 10px; font-weight: 650; }
 .statement-insight-date-label { fill: #586d5e; font-size: 10px; font-weight: 750; }
-.statement-insight-withdrawal-bar { fill: #176345; }
-.statement-insight-credit-bar { fill: #82bf96; }
-.statement-insight-balance-area { fill: #18865d; fill-opacity: .08; }
-.statement-insight-balance-line { fill: none; stroke: #18865d; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.statement-insight-fund-bar { fill: #82bf96; }
+.statement-insight-cumulative-area { fill: #18865d; fill-opacity: .08; }
+.statement-insight-cumulative-line { fill: none; stroke: #18865d; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .statement-insight-hover-line { stroke: rgba(57, 91, 66, .42); stroke-dasharray: 4 4; stroke-width: 1; pointer-events: none; }
-.statement-insight-balance-hover { pointer-events: none; }
-.statement-insight-balance-hover line { stroke: rgba(57, 91, 66, .42); stroke-dasharray: 4 4; stroke-width: 1; }
-.statement-insight-balance-hover circle { fill: #18865d; stroke: #fff; stroke-width: 2; }
+.statement-insight-cumulative-hover { pointer-events: none; }
+.statement-insight-cumulative-hover line { stroke: rgba(57, 91, 66, .42); stroke-dasharray: 4 4; stroke-width: 1; }
+.statement-insight-cumulative-hover circle { fill: #18865d; stroke: #fff; stroke-width: 2; }
 .statement-insight-tooltip { position: absolute; z-index: 2; top: 8px; display: grid; width: 206px; gap: 7px; padding: 10px 11px; border: 1px solid #dce8de; border-radius: 10px; background: rgba(255,255,255,.97); box-shadow: 0 6px 18px rgba(31,65,49,.12); color: #64766b; font-size: 9px; pointer-events: none; }
 .statement-insight-tooltip > strong { color: #294a37; font-size: 10px; }
 .statement-insight-tooltip > span { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .statement-insight-tooltip > .statement-insight-tooltip-plain { grid-template-columns: minmax(0, 1fr) auto; }
 .statement-insight-tooltip i { width: 7px; height: 7px; border-radius: 2px; }
-.statement-insight-tooltip i.is-withdrawal { background: #176345; }
-.statement-insight-tooltip i.is-credit { background: #82bf96; }
+.statement-insight-tooltip i.is-fund { background: #82bf96; }
 .statement-insight-tooltip b { color: #324c3d; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .statement-insight-chart-note { margin: 4px 0 0; color: #7a8980; font-size: 9px; line-height: 1.45; }
 .statement-insight-yearly-heading { align-items: center; margin-bottom: 10px; }
-.statement-insight-yearly-note { color: #7a8980; font-size: 9px; }
 .statement-insight-table-wrap { overflow-x: auto; }
 .statement-insight-yearly table { width: 100%; border-collapse: collapse; font-size: 10px; text-align: right; }
 .statement-insight-yearly th, .statement-insight-yearly td { padding: 9px 10px; border-top: 1px solid #edf1ed; color: #52665a; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1347,7 +1339,6 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-particulars { min-width: 0; }
   .statement-page-foot { padding-right: 20px; padding-left: 20px; }
   .company-statement-insights { padding: 18px; }
-  .statement-insight-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .statement-insight-charts { grid-template-columns: 1fr; }
 }
 
@@ -1380,7 +1371,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .company-statement-insights { gap: 12px; margin-top: 16px; padding: 13px; }
   .statement-insights-heading { align-items: flex-start; flex-direction: column; }
   .statement-insights-heading h2 { font-size: 16px; }
-  .statement-insight-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .statement-insight-metrics { gap: 7px; }
   .statement-insight-metric { gap: 5px; padding: 10px 9px; }
   .statement-insight-metric > span { font-size: 8px; }
   .statement-insight-metric strong { font-size: 14px; }
