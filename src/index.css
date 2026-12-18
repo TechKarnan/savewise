@@ -437,10 +437,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .company-funds-bar-investment .company-funds-bar-track span { background: #0c6b45; }
 .company-funds-bar-assets .company-funds-bar-track span { background: #26945d; }
 .company-funds-bar-spending .company-funds-bar-track span { background: #72bc83; }
-.company-funds-bar-profits .company-funds-bar-heading { color: #477a50; }
-.company-funds-bar-profits .company-funds-bar-heading strong { color: #356b40; }
-.company-funds-bar-profits .company-funds-bar-heading small { color: #5d8a65; }
-.company-funds-bar-profits .company-funds-bar-track span { background: #4f9b61; }
 .company-funds-bars-empty { color: #3b805e; font-size: 12px; }
 @keyframes company-funds-bar-enter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .company-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }

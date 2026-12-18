@@ -386,29 +386,9 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
                 ))}
               </div>
             )}
-            {Number.isFinite(interest) && (
-              <div className="company-funds-bar-row company-funds-bar-profits">
-                <div className="company-funds-bar-heading">
-                  <span>Profits</span>
-                  <strong>
-                    {formatCompactINR(interest)}
-                    {totalFundsAvailable > 0 && (
-                      <small>{((interest / totalFundsAvailable) * 100).toFixed(1)}%</small>
-                    )}
-                  </strong>
-                </div>
-                <div className="company-funds-bar-track" role="presentation">
-                  <span
-                    style={{
-                      width: `${Math.min(100, Math.max(0, totalFundsAvailable > 0 ? (interest / totalFundsAvailable) * 100 : 0))}%`
-                    }}
-                  />
-                </div>
-              </div>
-            )}
           </div>
           <p className="company-chart-note">
-            Profits use the dashboard’s projection for the selected duration and are shown separately, excluded from total funds and spending. Spending is an estimate based on total funds available minus investments and assets.
+            Spending is an estimate based on total funds available minus investments and assets.
           </p>
         </article>
 
