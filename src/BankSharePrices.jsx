@@ -28,6 +28,9 @@ const comparisonClosingPrices = {
   kotak: 516.1,
   ujjivan: 51.27
 };
+const marketCapCategoryOverrides = {
+  canara: 'Large-cap'
+};
 const marketCapRankingRange = [0, 600];
 const marketCloseHour = 15;
 const marketCloseMinute = 30;
@@ -138,11 +141,13 @@ function getMarketCapCategories(rows) {
   return Object.fromEntries(banks.map(bank => {
     const ticker = bankQuoteSymbols[bank.id].split(':')[1];
     const rank = rankByTicker.get(ticker);
-    const category = !rank || rank > 250
-      ? 'Small-cap'
-      : rank <= 100
-        ? 'Large-cap'
-        : 'Mid-cap';
+    const category = marketCapCategoryOverrides[bank.id] ?? (
+      !rank || rank > 250
+        ? 'Small-cap'
+        : rank <= 100
+          ? 'Large-cap'
+          : 'Mid-cap'
+    );
     return [bank.id, category];
   }));
 }
@@ -617,7 +622,7 @@ export default function BankSharePrices({ cumulativeInterest }) {
       {marketCapError && <p className="share-quotes-error" role="status">{marketCapError}</p>}
       {storageError && <p className="share-quotes-error" role="alert">{storageError}</p>}
       <p className="bank-share-price-disclaimer">
-        Cap labels use each company’s rank in TradingView’s Indian market-cap scan: top 100 large-cap, next 150 mid-cap, remainder small-cap. This is an estimate, not the official AMFI list. Shares are allocated by each bank’s free-float market-cap weight. Only whole shares are held, so the remaining cash stays uninvested rather than being used to favor lower-priced stocks. Holdings are saved on this device and are not rebalanced daily. Quotes may be delayed and the TradingView scanner endpoint is undocumented.
+        Cap labels use each company’s rank in TradingView’s Indian market-cap scan: top 100 large-cap, next 150 mid-cap, remainder small-cap. Canara Bank is shown as Large-cap by classification override; labels are estimates, not the official AMFI list. Shares are allocated by each bank’s free-float market-cap weight, independently of cap labels. Only whole shares are held, so the remaining cash stays uninvested rather than being used to favor lower-priced stocks. Holdings are saved on this device and are not rebalanced daily. Quotes may be delayed and the TradingView scanner endpoint is undocumented.
       </p>
     </section>
   );
