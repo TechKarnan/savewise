@@ -9,7 +9,7 @@ const categories = [
   { id: 'docker', label: 'Docker', icon: '▣', tag: 'docker' },
   { id: 'kubernetes', label: 'Kubernetes', icon: '⎈', tag: 'kubernetes' },
   { id: 'python', label: 'Python', icon: '⌘', tag: 'python' },
-  { id: 'ai', label: 'AI', icon: '✳', tag: 'ai' },
+  { id: 'ai', label: 'AI', icon: '✳', tag: 'AI concepts' },
   { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' },
   { id: 'javadsa', label: 'Java DSA', icon: 'DSA', tag: 'java dsa' },
   { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA', tag: 'java problem solving' }
@@ -46,7 +46,7 @@ export default function TechIndustryPage({ active }) {
                 href={`https://dev.to/search?utf8=%E2%9C%93&q=${encodeURIComponent(category.tag).replace(/%20/g, '+')}+`}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Search DEV Community for ${category.label}`}
+                aria-label={`Search DEV Community for ${category.tag}`}
               >
                 <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
                 <span className="daily-tech-topic-label">{category.label}</span>
