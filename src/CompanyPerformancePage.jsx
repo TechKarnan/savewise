@@ -386,9 +386,29 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
                 ))}
               </div>
             )}
+            {Number.isFinite(interest) && (
+              <div className="company-funds-bar-row company-funds-bar-profits">
+                <div className="company-funds-bar-heading">
+                  <span>Projected profits</span>
+                  <strong>
+                    {formatCompactINR(interest)}
+                    {totalFundsAvailable > 0 && (
+                      <small>{((interest / totalFundsAvailable) * 100).toFixed(1)}%</small>
+                    )}
+                  </strong>
+                </div>
+                <div className="company-funds-bar-track" role="presentation">
+                  <span
+                    style={{
+                      width: `${Math.min(100, Math.max(0, totalFundsAvailable > 0 ? (interest / totalFundsAvailable) * 100 : 0))}%`
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
           <p className="company-chart-note">
-            Investments use the main dashboard’s Initial investments value. Spending is the remaining amount after subtracting investments and assets from total funds available; it is an estimate, not transaction-category data.
+            Investments use the main dashboard’s Investments value. Spending is the remaining amount after subtracting investments and assets from total funds available; it is an estimate, not transaction-category data. Projected profits are shown separately and excluded from total funds and spending.
           </p>
         </article>
 
