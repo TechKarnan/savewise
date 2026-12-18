@@ -16,6 +16,7 @@ import {
 } from './interestStatementStorage.js';
 import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
+import { companyProfitStartDate } from './companyStatementInsights.js';
 
 const MONTHLY_LIVING_EXPENSES = 15_000;
 const CONTRIBUTION_SHARE = 0.1;
@@ -1058,6 +1059,14 @@ export default function App() {
       let end = sim.bal;
       let interest = sim.interest;
       let principal = sim.principal;
+      const profitStartDate = new Date(`${companyProfitStartDate}T12:00:00`);
+      const utcDay = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+      const elapsedProfitDays = Math.floor(
+        (utcDay(today) - utcDay(profitStartDate)) / 86_400_000
+      );
+      const currentProfit = elapsedProfitDays < 0
+        ? 0
+        : simulate(elapsedProfitDays, profitStartDate).interest;
       const companyChartSampleStep = Math.max(
         1,
         Math.ceil(sim.daily.length / 360)
@@ -1066,6 +1075,7 @@ export default function App() {
         principal,
         initialInvestments: Math.max(0, +$('initial').value || 0),
         interest,
+        currentProfit,
         end,
         years,
         history: sim.daily.filter((point, index) =>

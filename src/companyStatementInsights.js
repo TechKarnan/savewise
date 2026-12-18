@@ -26,6 +26,8 @@ const monthlyFundRows = ({ startYear, startMonth, monthCount, totalFunds }) => {
 const monthly = fundPeriods.flatMap(monthlyFundRows);
 const totalFundsPaise = monthly.reduce((sum, [, funds]) => sum + Math.round(funds * 100), 0);
 
+export const companyProfitStartDate = '2026-12-01';
+
 export const companyStatementInsights = {
   period: {
     start: '2021-09-01',
