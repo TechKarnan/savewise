@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import CompanyStatementInsights from './CompanyStatementInsights.jsx';
-import {
-  companyProfitStartDate,
-  companyStatementInsights
-} from './companyStatementInsights.js';
+import { companyStatementInsights } from './companyStatementInsights.js';
 
 const CHART = {
   width: 920,
@@ -30,7 +27,7 @@ const ASSET_VALUE = 2_300_000;
 
 export default function CompanyPerformancePage({ active, financials, bankInvestments = 0 }) {
   const [hoveredChartPoint, setHoveredChartPoint] = useState(null);
-  const { principal, initialInvestments, interest, currentProfit, end, years, history } = financials ?? {};
+  const { principal, initialInvestments, interest, end, years, history } = financials ?? {};
   const bankInvestmentAmount = Number.isFinite(bankInvestments)
     ? Math.max(0, bankInvestments)
     : 0;
@@ -389,21 +386,21 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
                 ))}
               </div>
             )}
-            {Number.isFinite(currentProfit) && (
+            {Number.isFinite(interest) && (
               <div className="company-funds-bar-row company-funds-bar-profits">
                 <div className="company-funds-bar-heading">
                   <span>Profits</span>
                   <strong>
-                    {formatCompactINR(currentProfit)}
+                    {formatCompactINR(interest)}
                     {totalFundsAvailable > 0 && (
-                      <small>{((currentProfit / totalFundsAvailable) * 100).toFixed(1)}%</small>
+                      <small>{((interest / totalFundsAvailable) * 100).toFixed(1)}%</small>
                     )}
                   </strong>
                 </div>
                 <div className="company-funds-bar-track" role="presentation">
                   <span
                     style={{
-                      width: `${Math.min(100, Math.max(0, totalFundsAvailable > 0 ? (currentProfit / totalFundsAvailable) * 100 : 0))}%`
+                      width: `${Math.min(100, Math.max(0, totalFundsAvailable > 0 ? (interest / totalFundsAvailable) * 100 : 0))}%`
                     }}
                   />
                 </div>
@@ -411,7 +408,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
             )}
           </div>
           <p className="company-chart-note">
-            Profits are estimated from {new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${companyProfitStartDate}T12:00:00`))} through today using the dashboard’s current rate, investment, and contribution settings. They are shown separately and excluded from total funds and spending. Spending is an estimate based on total funds available minus investments and assets.
+            Profits use the dashboard’s projection for the selected duration and are shown separately, excluded from total funds and spending. Spending is an estimate based on total funds available minus investments and assets.
           </p>
         </article>
 
