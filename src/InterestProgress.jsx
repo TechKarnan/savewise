@@ -69,7 +69,7 @@ export default function InterestProgress() {
         />
       </div>
       <p className="interest-progress-note">
-        The monthly estimate uses your current inputs and contribution schedule
+        The monthly estimate uses your current investment and annual rate
         from the 1st of this month. Actual bank interest may differ.
       </p>
     </section>

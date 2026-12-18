@@ -45,7 +45,7 @@ export default function InvestmentJar() {
 
         <div className="investment-jar-values">
           <div className="investment-jar-value principal">
-            <span><i />10% of contributions</span>
+            <span><i />10% of investment</span>
             <strong id="investmentJarIncome">₹0</strong>
           </div>
           <div className="investment-jar-value coverage">
@@ -53,7 +53,7 @@ export default function InvestmentJar() {
             <strong id="investmentJarCoverage">0 years</strong>
           </div>
           <p id="investmentJarNote">
-            Estimate uses 10% of total contributions as a one-time amount; excludes growth, inflation and taxes.
+            Estimate uses 10% of your total investment as a one-time amount; excludes growth, inflation and taxes.
           </p>
         </div>
       </section>
