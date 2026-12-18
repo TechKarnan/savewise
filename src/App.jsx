@@ -14,15 +14,11 @@ import {
   getInterestStatementEntries,
   interestStatementUpdatedEvent
 } from './interestStatementStorage.js';
-import {
-  calculateQuarterlyCompoundBalance,
-  calculateSimpleInterestBalance,
-  getEffectiveDailyRate
-} from './interestMath.js';
+import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
 
 const MONTHLY_LIVING_EXPENSES = 15_000;
-const INVESTMENT_SPENDABLE_SHARE = 0.1;
+const CONTRIBUTION_SHARE = 0.1;
 const JAR_COVERAGE_SCALE_YEARS = 10;
 
 export default function App() {
@@ -62,7 +58,7 @@ export default function App() {
     }
 
     function updateInvestmentJar(principal) {
-      const spendableAmount = principal * INVESTMENT_SPENDABLE_SHARE;
+      const spendableAmount = principal * CONTRIBUTION_SHARE;
       const yearsCovered = spendableAmount
         / (MONTHLY_LIVING_EXPENSES * 12);
       const monthsCovered = yearsCovered * 12;
@@ -96,7 +92,7 @@ export default function App() {
         Math.max(0, 100 - coverageLevel) + '%'
       );
       $('investmentJarNote').textContent =
-        'Estimate uses 10% of your total investment as a one-time amount; excludes growth, inflation and taxes.';
+        'Estimate uses 10% of total contributions as a one-time amount; excludes growth, inflation and taxes.';
     }
 
     function updateTimeProgress() {
@@ -244,10 +240,11 @@ export default function App() {
     let dirty = false;
     let calendarDateKey = '';
     let statementOffset = 0;
-    let compoundingMode = 'compound';
 
     const inputs = [
       'initial',
+      'contribution',
+      'frequency',
       'rate',
       'years'
     ];
@@ -258,20 +255,58 @@ export default function App() {
       return x;
     }
 
-    function simulate(days, startDate = new Date()) {
+    function isDeposit(day, freq, start, scheduleStart = start) {
+      let d = addDays(start, day);
+      let anchor = new Date(scheduleStart);
+      anchor.setHours(12, 0, 0, 0);
+      const offset = Math.round((d.getTime() - anchor.getTime()) / 86_400_000);
+
+      if (offset === 0) return true;
+
+      if (freq === 'daily') return true;
+      if (freq === 'weekly') return offset % 7 === 0;
+
+      if (freq === 'monthly') {
+        return d.getDate() === 1;
+      }
+
+      if (freq === 'yearly') {
+        return (
+          d.getMonth() === anchor.getMonth() &&
+          d.getDate() === anchor.getDate()
+        );
+      }
+
+      return false;
+    }
+
+    function simulate(days, startDate = new Date(), scheduleStartDate = startDate) {
       let initial = Math.max(0, +$('initial').value || 0);
+      let c = Math.max(0, +$('contribution').value || 0);
+      let freq = $('frequency').value;
       let per = getEffectiveDailyRate($('rate').value);
 
       let start = new Date(startDate);
       start.setHours(12, 0, 0, 0);
+      let scheduleStart = new Date(scheduleStartDate);
+      scheduleStart.setHours(12, 0, 0, 0);
 
       let bal = initial;
       let principal = initial;
       let interest = 0;
 
+      let rows = [];
       let daily = [];
 
       for (let day = 0; day <= days; day++) {
+        const contribution = day > 0 && isDeposit(day, freq, start, scheduleStart)
+          ? c
+          : 0;
+        if (contribution > 0) {
+          bal += c;
+          principal += c;
+        }
+
         let earned = bal * per;
 
         bal += earned;
@@ -285,7 +320,8 @@ export default function App() {
           balance: bal,
           principal,
           interest,
-          earned
+          earned,
+          contribution
         };
 
         daily.push(row);
@@ -296,49 +332,6 @@ export default function App() {
         bal,
         principal,
         interest,
-        start
-      };
-    }
-
-    function simulateProjection(days, years, startDate = new Date()) {
-      const initial = Math.max(0, +$('initial').value || 0);
-      const annualRate = Math.max(0, Math.min(100, +$('rate').value || 0)) / 100;
-      const quarterlyRate = annualRate / 4;
-      const start = new Date(startDate);
-      start.setHours(12, 0, 0, 0);
-      const endBalance = compoundingMode === 'compound'
-        ? calculateQuarterlyCompoundBalance(initial, annualRate * 100, years)
-        : calculateSimpleInterestBalance(initial, annualRate * 100, years);
-      let previousBalance = initial;
-      const daily = [];
-
-      for (let day = 0; day <= days; day++) {
-        const progress = days > 0 ? day / days : 1;
-        const balance = day === days
-          ? endBalance
-          : compoundingMode === 'compound'
-            ? initial * Math.pow(1 + quarterlyRate, years * 4 * progress)
-            : initial + (endBalance - initial) * progress;
-        const interest = balance - initial;
-        const earned = balance - previousBalance;
-        const date = addDays(start, day);
-
-        daily.push({
-          day,
-          date,
-          balance,
-          principal: initial,
-          interest,
-          earned
-        });
-        previousBalance = balance;
-      }
-
-      return {
-        daily,
-        bal: endBalance,
-        principal: initial,
-        interest: endBalance - initial,
         start
       };
     }
@@ -1023,7 +1016,7 @@ export default function App() {
         Math.round(years * 365)
       );
 
-      let sim = simulateProjection(days, years);
+      let sim = simulate(days);
       let daily = sim.daily;
       let today = new Date();
       today.setHours(12, 0, 0, 0);
@@ -1180,7 +1173,7 @@ export default function App() {
         $('growthChart'),
         [
           {
-            name: 'Investment amount',
+            name: 'Your contributions',
             color: '#7594e8',
             values: labels
           },
@@ -1258,25 +1251,12 @@ export default function App() {
       )
     );
 
-    document.querySelectorAll('#compoundingMode button').forEach(button => {
-      button.addEventListener('click', () => {
-        compoundingMode = button.dataset.mode;
-        document.querySelectorAll('#compoundingMode button').forEach(option => {
-          const isSelected = option === button;
-          option.classList.toggle('active', isSelected);
-          option.setAttribute('aria-pressed', String(isSelected));
-        });
-        dirty = true;
-        $('calculationStatus').textContent =
-          'Inputs changed — press Calculate savings to update your results.';
-      });
-    });
-
     $('calculateBtn').addEventListener(
       'click',
       () => {
         const numericIds = [
           'initial',
+          'contribution',
           'rate',
           'years'
         ];
@@ -1405,6 +1385,7 @@ export default function App() {
             if (dirty) {
               const numericIds = [
                 'initial',
+                'contribution',
                 'rate',
                 'years'
               ];
@@ -1627,9 +1608,57 @@ export default function App() {
               </small>
             </div>
 
+            <div className="field">
+              <label htmlFor="contribution">
+                Regular contribution
+                <span className="hint">
+                  ₹ per period
+                </span>
+              </label>
+
+              <input
+                id="contribution"
+                type="number"
+                min="0"
+                step="500"
+                defaultValue="100000"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="frequency">
+                Contribution frequency
+              </label>
+
+              <select
+                id="frequency"
+                defaultValue="monthly"
+              >
+                <option value="daily">
+                  Daily
+                </option>
+
+                <option value="weekly">
+                  Weekly
+                </option>
+
+                <option value="monthly">
+                  Monthly
+                </option>
+
+                <option value="yearly">
+                  Yearly
+                </option>
+              </select>
+            </div>
+
             <div className="pair">
+
               <div className="field">
-                <label htmlFor="rate">Annual interest</label>
+                <label htmlFor="rate">
+                  Annual interest
+                </label>
+
                 <input
                   id="rate"
                   type="number"
@@ -1641,7 +1670,10 @@ export default function App() {
               </div>
 
               <div className="field">
-                <label htmlFor="years">Duration (years)</label>
+                <label htmlFor="years">
+                  Duration (years)
+                </label>
+
                 <input
                   id="years"
                   type="number"
@@ -1651,18 +1683,7 @@ export default function App() {
                   defaultValue="1"
                 />
               </div>
-            </div>
 
-            <div className="field">
-              <label>Interest calculation</label>
-              <div className="seg" id="compoundingMode" role="group" aria-label="Interest calculation">
-                <button type="button" className="active" data-mode="compound" aria-pressed="true">
-                  Compound
-                </button>
-                <button type="button" data-mode="simple" aria-pressed="false">
-                  Non-compound
-                </button>
-              </div>
             </div>
 
             <div className="note">
@@ -1672,11 +1693,16 @@ export default function App() {
 
               <br />
 
-              Compound mode uses quarterly compounding:
-              principal × (1 + annual rate ÷ 4)
-              <sup>years × 4</sup>. Non-compound mode uses simple interest:
-              principal × annual rate × years. The separate interest tracker
-              continues to use a daily estimate.
+              Interest compounds daily using
+              an effective daily rate of
+              (1 + annual rate)
+              <sup>1/365</sup>
+              − 1. Contributions are added
+              at the start of each contribution
+              period (including today for the
+              first period), then earn interest.
+              A 365-day year is used; leap days
+              are treated as ordinary days.
             </div>
 
             <button
@@ -1727,39 +1753,74 @@ export default function App() {
           <div className="right">
 
             <div className="metrics">
+
               <div className="metric primary">
-                <div className="label">Projected final savings</div>
-                <div className="value">
+                <div className="label">
+                  Projected final savings
+                </div>
+
+                <div
+                  className="value"
+                >
                   <span id="final">—</span><em aria-label="Projected growth">↗</em>
                 </div>
-                <div className="detail" id="finalDetail">
+
+                <div
+                  className="detail"
+                  id="finalDetail"
+                >
                   At the end of your plan
                 </div>
               </div>
 
               <div className="metric">
-                <div className="label">Invested amount</div>
-                <div className="value">
+                <div className="label">
+                  Your total contributions
+                </div>
+
+                <div
+                  className="value"
+                >
                   <span id="principal">—</span><em aria-label="Total invested">↗</em>
                 </div>
-                <div className="detail">Total investment</div>
+
+                <div className="detail">
+                  Initial savings + deposits
+                </div>
               </div>
 
               <div className="metric">
-                <div className="label">Interest earned</div>
-                <div className="value">
+                <div className="label">
+                  Interest earned
+                </div>
+
+                <div
+                  className="value"
+                >
                   <span id="interest">—</span><em aria-label="Interest growing">↗</em>
                 </div>
-                <div className="detail">Estimated quarterly returns</div>
+
+                <div className="detail">
+                  Growth from compounding
+                </div>
               </div>
 
               <div className="metric">
-                <div className="label">Overall growth</div>
-                <div className="value">
+                <div className="label">
+                  Overall growth
+                </div>
+
+                <div
+                  className="value"
+                >
                   <span id="growth">—</span><em aria-label="Growth rate">↗</em>
                 </div>
-                <div className="detail">Interest ÷ invested amount</div>
+
+                <div className="detail">
+                  Interest ÷ your contributions
+                </div>
               </div>
+
             </div>
 
             <div className="dashboard-feature-links">
@@ -1851,8 +1912,8 @@ export default function App() {
                   </h2>
 
                   <p>
-                    See your invested amount,
-                    estimated returns and total
+                    See your contributions,
+                    earned interest and total
                     balance over time.
                   </p>
                 </div>
@@ -1973,7 +2034,7 @@ export default function App() {
 
                 <div className="journey-caption">
                   <span className="journey-live-dot"></span>
-                  Investment grows. Returns compound. Wealth builds.
+                  Contributions in. Returns created. Wealth reinvested.
                 </div>
 
               </div>
@@ -1988,7 +2049,7 @@ export default function App() {
               <div className="legend">
                 <span>
                   <i className="dot dot-blue"></i>
-                  Investment amount
+                  Your contributions
                 </span>
 
                 <span>
