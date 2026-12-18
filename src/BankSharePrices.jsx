@@ -20,6 +20,14 @@ const quoteColumns = [
 ];
 const portfolioStorageKey = 'savewise-bank-index-portfolio-v1';
 const portfolioBudget = 100_000;
+const comparisonInvestmentDate = '16 Dec 2026';
+const comparisonClosingPrices = {
+  axis: 1435.5,
+  canara: 126.3,
+  idfc: 80.4,
+  kotak: 516.1,
+  ujjivan: 51.27
+};
 const marketCapRankingRange = [0, 600];
 const marketCloseHour = 15;
 const marketCloseMinute = 30;
@@ -51,6 +59,13 @@ function getPortfolioLiveValue(portfolio, quotes) {
     const quote = quotes[bank.id];
     return total + (quote ? portfolio.holdings[bank.id].shares * quote.price : 0);
   }, 0);
+}
+
+function getPortfolioValueAtComparisonClose(portfolio) {
+  return banks.reduce(
+    (total, bank) => total + portfolio.holdings[bank.id].shares * comparisonClosingPrices[bank.id],
+    0
+  );
 }
 
 function getPortfolioPreviousCloseValue(portfolio) {
@@ -567,6 +582,10 @@ export default function BankSharePrices({ cumulativeInterest }) {
           <div className="is-up">
             <span>FD change</span>
             <strong>+{inrWhole.format(cumulativeInterest)}</strong>
+          </div>
+          <div className="bank-index-investment-baseline">
+            <span>Same shares · {comparisonInvestmentDate} close</span>
+            <strong>{inr.format(getPortfolioValueAtComparisonClose(portfolio))}</strong>
           </div>
         </div>
       ) : (
