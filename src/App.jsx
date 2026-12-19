@@ -305,10 +305,13 @@ export default function App() {
       days,
       startDate = new Date(),
       scheduleStartDate = startDate,
-      includeContributions = true
+      includeContributions = true,
+      includeScheduledContributionAtStart = false
     ) {
       let initial = Math.max(0, +$('initial').value || 0);
-      let c = Math.max(0, +$('contribution').value || 0);
+      let c = includeContributions
+        ? Math.max(0, +$('contribution').value || 0)
+        : 0;
       let freq = $('frequency').value;
       let per = getEffectiveDailyRate($('rate').value);
 
@@ -325,8 +328,7 @@ export default function App() {
       let daily = [];
 
       for (let day = 0; day <= days; day++) {
-        const contribution = includeContributions &&
-          day > 0 &&
+        const contribution = (day > 0 || includeScheduledContributionAtStart) &&
           isDeposit(day, freq, start, scheduleStart)
           ? c
           : 0;
@@ -1033,6 +1035,7 @@ export default function App() {
 
       const enteredYears = yearsInput.value === '' ? 5 : Number(yearsInput.value);
       const interestOnly = enteredYears === 0;
+      const includeContributions = !interestOnly;
       let years = interestOnly
         ? 1
         : Math.max(0.1, Math.min(50, enteredYears));
@@ -1042,7 +1045,7 @@ export default function App() {
         Math.round(years * 365)
       );
 
-      let sim = simulate(days, undefined, undefined, !interestOnly);
+      let sim = simulate(days, undefined, undefined, includeContributions);
       let daily = sim.daily;
       let today = new Date();
       today.setHours(12, 0, 0, 0);
@@ -1067,13 +1070,15 @@ export default function App() {
         elapsedMonthDays,
         monthStart,
         monthStart,
-        !interestOnly
+        includeContributions,
+        includeContributions
       );
       let fullMonthSim = simulate(
         daysInMonth - 1,
         monthStart,
         monthStart,
-        !interestOnly
+        includeContributions,
+        includeContributions
       );
       let todayInterest =
         monthToDateSim.daily[monthToDateSim.daily.length - 1].earned;
@@ -1085,7 +1090,8 @@ export default function App() {
       updateInterestProgress(
         todayInterest,
         cumulativeInterest,
-        projectedMonthInterest
+        projectedMonthInterest,
+        interestOnly
       );
       updateInterestCalendar(today, cumulativeInterest);
 
@@ -1262,7 +1268,8 @@ export default function App() {
       function updateInterestProgress(
         todayInterest,
         cumulativeInterest,
-        projectedMonthInterest
+        projectedMonthInterest,
+        interestOnly
       ) {
         $('monthlyInterestForecastValue').textContent =
           compact(projectedMonthInterest);
@@ -1271,6 +1278,9 @@ export default function App() {
 
         $('todayInterestValue').textContent = compact(todayInterest);
         $('cumulativeInterestValue').textContent = compact(cumulativeInterest);
+        $('interestProgressNote').textContent = interestOnly
+          ? '0-year duration uses a 1-year interest-only calculation; regular contributions are excluded.'
+          : 'Estimates use your current savings inputs. Actual bank interest may differ.';
         updateTimeProgress();
       }
 

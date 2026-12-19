@@ -97,7 +97,7 @@ export default function InterestProgress() {
           forecast
         />
       </div>
-      <p className="interest-progress-note">
+      <p className="interest-progress-note" id="interestProgressNote">
         Estimates use your current savings inputs. Actual bank interest may differ.
       </p>
     </section>
