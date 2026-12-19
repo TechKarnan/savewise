@@ -432,7 +432,9 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
                   <span
                     className="company-performance-gauge-marker"
                     style={{ left: `${gaugeMarkerPosition}%` }}
-                  />
+                  >
+                    ₹
+                  </span>
                 </div>
                 <div className="company-performance-gauge-labels" aria-hidden="true">
                   <span>Danger</span>
