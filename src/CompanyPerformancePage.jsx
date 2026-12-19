@@ -129,6 +129,30 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
   const spendingShare = validAllocation
     ? (spendingAmount / totalFundsAvailable) * 100
     : null;
+  const investmentAndSpending = investmentAmount + spendingAmount;
+  const investmentBalance = investmentAndSpending > 0
+    ? (investmentAmount / investmentAndSpending) * 100
+    : 50;
+  const investmentSpendingStatus = validAllocation
+    ? investmentBalance < 100 / 3
+      ? {
+          label: 'Danger',
+          detail: 'Estimated spending is more than twice the investments.',
+          tone: 'danger'
+        }
+      : investmentBalance > 200 / 3
+        ? {
+            label: 'Growth',
+            detail: 'Investments are more than twice the estimated spending.',
+            tone: 'growing'
+          }
+        : {
+            label: 'Stable',
+            detail: 'Investments and estimated spending are within a balanced range.',
+            tone: 'safe'
+          }
+    : null;
+  const gaugeMarkerPosition = Math.min(97, Math.max(3, investmentBalance));
   const allocationBars = validAllocation
     ? [
         {
@@ -387,6 +411,38 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
               </div>
             )}
           </div>
+          {investmentSpendingStatus && (
+            <div className="company-investment-spending-indicator">
+              <div className="company-investment-spending-summary" role="status">
+                <span className="company-performance-kicker">INVESTMENTS VS SPENDING</span>
+                <strong className={`company-investment-spending-status is-${investmentSpendingStatus.tone}`}>
+                  {investmentSpendingStatus.label}
+                </strong>
+                <p>{investmentSpendingStatus.detail}</p>
+              </div>
+              <div
+                className="company-performance-gauge"
+                role="img"
+                aria-label={`Investment-spending indicator: ${investmentSpendingStatus.label}. Investments are ${formatCompactINR(investmentAmount)} and estimated spending is ${formatCompactINR(spendingAmount)}.`}
+              >
+                <div className="company-performance-gauge-track">
+                  <span className="company-performance-gauge-zone is-danger" />
+                  <span className="company-performance-gauge-zone is-safe" />
+                  <span className="company-performance-gauge-zone is-growing" />
+                  <span
+                    className="company-performance-gauge-marker"
+                    style={{ left: `${gaugeMarkerPosition}%` }}
+                  />
+                </div>
+                <div className="company-performance-gauge-labels" aria-hidden="true">
+                  <span>Danger</span>
+                  <span>Stable</span>
+                  <span>Growth</span>
+                </div>
+                <small>Danger: &lt;½× spending · Stable: ½–2× · Growth: &gt;2×</small>
+              </div>
+            </div>
+          )}
           <p className="company-chart-note">
             Spending is an estimate based on total funds available minus investments and assets.
           </p>
