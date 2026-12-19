@@ -1308,7 +1308,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .year-horizon-legend i.is-current { background: #72d59e; }
 .year-horizon-legend i.is-future { background: #edf2ee; }
 
-.interest-progress { padding: 22px; border-color: #d4e5da; background: linear-gradient(145deg, #fbfdfb, #f1f8f3); }
+.interest-progress { container-type: inline-size; padding: 22px; border-color: #d4e5da; background: linear-gradient(145deg, #fbfdfb, #f1f8f3); }
 .interest-progress-heading > span { color: #16875f; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
 .interest-progress-heading h2 { margin: 8px 0 5px; color: #234b38; font-size: 23px; letter-spacing: -.5px; }
 .interest-progress-heading p { margin: 0; color: #718478; font-size: 13px; }
@@ -1326,6 +1326,10 @@ canvas { display: block; width: 100%; height: 100%; }
 .interest-progress-forecast > strong { color: #16875f; font-size: 15px; white-space: nowrap; }
 .interest-progress-forecast > small { grid-column: 1 / -1; color: #84948a; font-size: 10px; }
 .interest-progress-note { margin: 15px 0 0; color: #718478; font-size: 11px; line-height: 1.5; }
+@container (max-width: 620px) {
+  .interest-progress-grid { grid-template-columns: minmax(0, 1fr); }
+  .interest-progress-card { min-height: 0; }
+}
 
 .interest-calendar { margin: 0 0 18px; padding: 13px; border: 1px solid #dcebe1; border-radius: 13px; background: linear-gradient(145deg, #f5fbf6, #fff); }
 .interest-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
