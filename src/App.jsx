@@ -69,12 +69,9 @@ export default function App() {
       return fmt(n);
     };
 
-    function updateGrowthProgress(element, percentage) {
+    function updateProgressRing(element, percentage) {
       const progress = Math.min(100, Math.max(0, percentage));
-      element.querySelector('.progress-fill').style.width = progress + '%';
-      element.querySelector('.progress-label').textContent =
-        progress.toFixed(1) + '%';
-      element.classList.toggle('has-centered-fill', progress >= 50);
+      element.style.setProperty('--progress', progress + '%');
       element.setAttribute('aria-valuenow', progress.toFixed(1));
     }
 
@@ -168,7 +165,7 @@ export default function App() {
           'aria-valuetext',
           percentage.toFixed(1) + '% ' + item.ariaDescription
         );
-        updateGrowthProgress(bar, percentage);
+        updateProgressRing(bar, percentage);
         $(item.detailId).textContent =
           percentage.toFixed(1) + '% ' + item.description;
       });
@@ -301,7 +298,12 @@ export default function App() {
       return false;
     }
 
-    function simulate(days, startDate = new Date(), scheduleStartDate = startDate) {
+    function simulate(
+      days,
+      startDate = new Date(),
+      scheduleStartDate = startDate,
+      includeContributions = true
+    ) {
       let initial = Math.max(0, +$('initial').value || 0);
       let c = Math.max(0, +$('contribution').value || 0);
       let freq = $('frequency').value;
@@ -320,7 +322,9 @@ export default function App() {
       let daily = [];
 
       for (let day = 0; day <= days; day++) {
-        const contribution = day > 0 && isDeposit(day, freq, start, scheduleStart)
+        const contribution = includeContributions &&
+          day > 0 &&
+          isDeposit(day, freq, start, scheduleStart)
           ? c
           : 0;
         if (contribution > 0) {
@@ -1024,20 +1028,18 @@ export default function App() {
       if (!yearsInput) return;
       dirty = false;
 
-      let years = Math.max(
-        0.1,
-        Math.min(
-          50,
-          +yearsInput.value || 5
-        )
-      );
+      const enteredYears = yearsInput.value === '' ? 5 : Number(yearsInput.value);
+      const interestOnly = enteredYears === 0;
+      let years = interestOnly
+        ? 1
+        : Math.max(0.1, Math.min(50, enteredYears));
 
       let days = Math.max(
         1,
         Math.round(years * 365)
       );
 
-      let sim = simulate(days);
+      let sim = simulate(days, undefined, undefined, !interestOnly);
       let daily = sim.daily;
       let today = new Date();
       today.setHours(12, 0, 0, 0);
@@ -1058,8 +1060,18 @@ export default function App() {
         today.getMonth() + 1,
         0
       ).getDate();
-      let monthToDateSim = simulate(elapsedMonthDays, monthStart);
-      let fullMonthSim = simulate(daysInMonth - 1, monthStart);
+      let monthToDateSim = simulate(
+        elapsedMonthDays,
+        monthStart,
+        monthStart,
+        !interestOnly
+      );
+      let fullMonthSim = simulate(
+        daysInMonth - 1,
+        monthStart,
+        monthStart,
+        !interestOnly
+      );
       let todayInterest =
         monthToDateSim.daily[monthToDateSim.daily.length - 1].earned;
       let cumulativeInterest = monthToDateSim.interest;
@@ -1105,7 +1117,9 @@ export default function App() {
         compact(end);
 
       $('finalDetail').textContent =
-        'After ' + years + ' years';
+        interestOnly
+          ? '1-year interest only; no regular contributions'
+          : 'After ' + years + (years === 1 ? ' year' : ' years');
       const heroProjected = $('heroProjected');
       if (heroProjected) heroProjected.textContent = compact(end);
 
@@ -1302,12 +1316,12 @@ export default function App() {
         }
 
         if (
-          Number($('years').value) <= 0 ||
+          Number($('years').value) < 0 ||
           Number($('years').value) > 50 ||
           Number($('rate').value) > 100
         ) {
           $('calculationStatus').textContent =
-            'Duration must be greater than 0 and at most 50 years, and annual interest at most 100%.';
+            'Duration must be between 0 and 50 years, and annual interest at most 100%.';
 
           return;
         }
@@ -1316,7 +1330,9 @@ export default function App() {
         syncPageFromUrl();
 
         $('calculationStatus').textContent =
-          'Calculated using all current inputs.';
+          Number($('years').value) === 0
+            ? 'Calculated 1-year interest-only growth; regular contributions excluded.'
+            : 'Calculated using all current inputs.';
       }
     );
 
@@ -1431,12 +1447,12 @@ export default function App() {
               }
 
               if (
-                Number($('years').value) <= 0 ||
+                Number($('years').value) < 0 ||
                 Number($('years').value) > 50 ||
                 Number($('rate').value) > 100
               ) {
                 $('calculationStatus').textContent =
-                  'Check duration and annual interest before changing the chart.';
+                  'Check duration (0–50 years) and annual interest before changing the chart.';
 
                 return;
               }
@@ -1546,7 +1562,7 @@ export default function App() {
                 title="The banks shown are regulated by the Reserve Bank of India."
               >
                 <RbiSymbol className="hero-rbi-symbol" />
-                <span>Regulated by RBI</span>
+                <span>Governed by RBI</span>
               </div>
               <div className="hero-growth-card">
                 <span>Your plan could reach</span>
@@ -1707,7 +1723,7 @@ export default function App() {
                 <input
                   id="years"
                   type="number"
-                  min=".1"
+                  min="0"
                   max="50"
                   step=".5"
                   defaultValue="1"
@@ -1731,6 +1747,9 @@ export default function App() {
               at the start of each contribution
               period (including today for the
               first period), then earn interest.
+              A 0-year duration uses a 1-year
+              interest-only calculation and
+              excludes regular contributions.
               A 365-day year is used; leap days
               are treated as ordinary days.
             </div>
@@ -2002,7 +2021,7 @@ export default function App() {
                   <div className="growth-engine">
                     <div className="stage-label">
                       <span>02</span>
-                      <strong>Regulated by RBI</strong>
+                      <strong>Governed by RBI</strong>
                     </div>
                     <div className="engine-core">
                       <span className="engine-ring ring-one" />

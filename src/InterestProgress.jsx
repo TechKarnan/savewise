@@ -1,36 +1,70 @@
 import React from 'react';
 
+function ProgressIcon({ type }) {
+  if (type === 'sun') {
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="7" fill="#efbb43" />
+        <path
+          d="M32 10v9m0 26v9M10 32h9m26 0h9M16.5 16.5l6.4 6.4m18.2 18.2 6.4 6.4m0-31-6.4 6.4m-18.2 18.2-6.4 6.4"
+          fill="none"
+          stroke="#398b5e"
+          strokeLinecap="round"
+          strokeWidth="3"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 53V31m-1 13H21" fill="none" stroke="#24784e" strokeLinecap="round" strokeWidth="3" />
+      <path d="M31 35c-12 0-17-7-17-18 10 0 18 5 19 16" fill="#91c995" stroke="#24784e" strokeLinejoin="round" strokeWidth="2.5" />
+      <path d="M32 30c0-12 7-18 19-18 0 11-5 19-19 21" fill="#72b982" stroke="#24784e" strokeLinejoin="round" strokeWidth="2.5" />
+      <path d="M23 53h18" fill="none" stroke="#24784e" strokeLinecap="round" strokeWidth="3" />
+    </svg>
+  );
+}
+
 function InterestProgressCard({
   title,
   valueId,
   barId,
   detailId,
   description,
-  showProgress = true
+  icon,
+  forecast
 }) {
   return (
-    <article className="interest-progress-card">
+    <article className={`interest-progress-card${forecast ? ' has-forecast' : ''}`}>
+      <div
+        className="interest-progress-ring"
+        role="progressbar"
+        id={barId}
+        aria-label={title}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-valuetext="0% elapsed"
+      >
+        <span className="interest-progress-ring-inner">
+          <ProgressIcon type={icon} />
+        </span>
+      </div>
       <div className="interest-progress-copy">
         <h3>{title}</h3>
-        <strong id={valueId}>₹0</strong>
+        <strong className="interest-progress-value" id={valueId}>₹0</strong>
+        <p className="interest-progress-detail" id={detailId}>{description}</p>
+        {forecast && (
+          <div className="interest-progress-forecast">
+            <span>Estimated total this month</span>
+            <strong id="monthlyInterestForecastValue">₹0</strong>
+            <small id="monthlyInterestForecastDetail">
+              Projected for all days of this month.
+            </small>
+          </div>
+        )}
       </div>
-      {showProgress && (
-        <div
-          className={`interest-progress-track${barId === 'cumulativeInterestBar' ? ' is-monthly' : ''}`}
-          role="progressbar"
-          id={barId}
-          aria-label={title}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <span className="progress-fill" />
-          <span className="progress-label">0.0%</span>
-        </div>
-      )}
-      <p className="interest-progress-detail" id={detailId}>
-        {description}
-      </p>
     </article>
   );
 }
@@ -38,39 +72,33 @@ function InterestProgressCard({
 export default function InterestProgress() {
   return (
     <section className="panel interest-progress" aria-labelledby="interestProgressTitle">
-      <div className="section-head">
-        <div>
-          <h2 id="interestProgressTitle">Your interest growth</h2>
-          <p>See how your money is earning and building over time.</p>
-        </div>
+      <div className="interest-progress-heading">
+        <span>DAILY INTEREST MOMENT</span>
+        <h2 id="interestProgressTitle">Interest &amp; monthly progress</h2>
+        <p>Track today’s interest and your progress through the month.</p>
       </div>
 
       <div className="interest-progress-grid">
         <InterestProgressCard
-          title="Growing today"
+          title="Today’s interest"
           valueId="todayInterestValue"
           barId="todayInterestBar"
           detailId="todayInterestDetail"
-          description="Progress shows elapsed time in today's 24-hour day."
+          description="Progress through today."
+          icon="sun"
         />
         <InterestProgressCard
-          title="Cumulative interest this month"
+          title="Interest this month"
           valueId="cumulativeInterestValue"
           barId="cumulativeInterestBar"
           detailId="cumulativeInterestDetail"
-          description="Progress shows elapsed time from the 1st through this month."
-        />
-        <InterestProgressCard
-          title="Estimated total this month"
-          valueId="monthlyInterestForecastValue"
-          detailId="monthlyInterestForecastDetail"
-          description="Projected interest from the 1st through the last day of this month."
-          showProgress={false}
+          description="Progress through this month."
+          icon="plant"
+          forecast
         />
       </div>
       <p className="interest-progress-note">
-        The monthly estimate uses your current inputs and contribution schedule
-        from the 1st of this month. Actual bank interest may differ.
+        Estimates use your current savings inputs. Actual bank interest may differ.
       </p>
     </section>
   );
