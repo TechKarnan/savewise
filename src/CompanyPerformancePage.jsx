@@ -153,7 +153,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
     : [];
   const metrics = [
     { label: 'Total funds available', value: formatCompactINR(totalFundsAvailable), detail: 'Provided period funds + bank investments' },
-    { label: 'Initial investments', value: formatCompactINR(initialInvestments), detail: 'Main page initial investments' },
+    { label: 'Investments', value: formatCompactINR(initialInvestments), detail: 'Main page investments' },
     { label: 'Profits', value: formatCompactINR(interest), detail: `Savings projection · ${yearsLabel}` },
     { label: 'Investment + profit', value: formatCompactINR(end), detail: `Savings projection · ${yearsLabel}` }
   ];
