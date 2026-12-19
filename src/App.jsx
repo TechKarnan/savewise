@@ -1903,8 +1903,8 @@ export default function App() {
                   <img src={`${import.meta.env.BASE_URL}stock-market-icon.webp`} alt="" />
                 </span>
                 <span className="statement-link-copy">
-                  <strong>Bank share prices &amp; investment</strong>
-                  <small>View reference prices and estimate monthly interest</small>
+                  <strong>Bank shares &amp; gold tracker</strong>
+                  <small>Track daily shares, gold value, and estimated interest</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>

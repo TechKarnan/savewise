@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { banks } from './Investments.jsx';
 import BankSharePrices from './BankSharePrices.jsx';
+import GoldInvestmentTracker from './GoldInvestmentTracker.jsx';
 
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -96,8 +97,8 @@ export default function ShareMarket({ cumulativeInterest }) {
           <div className="share-market-heading">
             <div>
               <span className="share-market-kicker">YOUR MONEY, GROWING WITH PURPOSE</span>
-              <h1 id="shareMarketTitle">Explore bank fundamentals</h1>
-              <p>Track daily share prices across five banks and estimate interest by adding your monthly investments to existing balances.</p>
+              <h1 id="shareMarketTitle">Bank shares &amp; gold tracker</h1>
+              <p>Track MCX gold rates and daily share prices across five banks, and estimate interest from your monthly investments.</p>
             </div>
           </div>
 
@@ -189,6 +190,7 @@ export default function ShareMarket({ cumulativeInterest }) {
           </div>
 
           <BankSharePrices cumulativeInterest={cumulativeInterest} />
+          <GoldInvestmentTracker />
 
           <p className="share-market-disclaimer">
             TradingView quotes are shown separately from the reference balances used by the interest estimator. Reference balances are configured starting values, not live market prices. Monthly interest results are estimates based on the rates and investment amounts you enter, not financial advice.
