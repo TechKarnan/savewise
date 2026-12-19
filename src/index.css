@@ -300,6 +300,10 @@ header {
   backdrop-filter: blur(10px);
   box-shadow: 0 16px 30px rgba(6, 28, 19, .12);
 }
+.hero-growth-column { position: relative; flex: 0 0 auto; }
+.hero-rbi-trust { position: absolute; z-index: 2; top: auto; right: auto; bottom: calc(100% + 12px); left: 50%; display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border: 1px solid rgba(168,237,200,.42); border-radius: 999px; background: rgba(15,76,53,.88); box-shadow: 0 6px 18px rgba(6,28,19,.18); transform: translateX(-50%); }
+.hero-rbi-symbol { display: block; width: 46px; height: 46px; flex: 0 0 auto; }
+.hero-rbi-trust span { max-width: 78px; color: #dcf4e5; font-size: 8px; font-weight: 850; letter-spacing: .3px; line-height: 1.2; text-align: center; text-transform: uppercase; }
 .hero-growth-card span { display: block; color: #b7cec1; font-size: 10px; font-weight: 800; }
 .hero-growth-card strong { display: flex; align-items: center; gap: 7px; margin: 2px 0 4px; color: #a8edc8; font-size: 28px; letter-spacing: -1px; }
 .hero-growth-card strong b { color: #fff; font-weight: 850; }
@@ -1178,8 +1182,12 @@ canvas { display: block; width: 100%; height: 100%; }
 .engine-core { position: relative; width: 112px; height: 112px; display: grid; place-items: center; border: 1px solid #a9d3ba; border-radius: 50%; background: radial-gradient(circle, #e6f7ec 0 32%, #d8efe2 33% 48%, #fff 49% 68%, #e3f2e8 69%); box-shadow: 0 10px 25px rgba(37,108,73,.13), inset 0 0 18px #fff; }
 .engine-ring { position: absolute; border: 1px solid #78bc96; border-radius: 50%; animation: engineTurn 7s linear infinite; }
 .ring-one { inset: 12px; border-style: dashed; } .ring-two { inset: 25px; border-color: #b4d7c2; animation-direction: reverse; }
-.engine-cycle-mark { z-index: 2; display: block; width: 78px; height: 78px; overflow: visible; filter: drop-shadow(0 5px 8px rgba(22,135,95,.16)); }
-.engine-cycle-label { fill: #03432f; stroke: #fff; stroke-width: 2.2px; paint-order: stroke fill; font-size: 10px; font-weight: 950; letter-spacing: .35px; }
+.rbi-symbol { z-index: 2; display: block; width: 78px; height: 78px; filter: drop-shadow(0 5px 8px rgba(22,135,95,.16)); }
+.rbi-symbol-medallion { fill: #fbfffc; stroke: #16875f; stroke-width: 2; }
+.rbi-symbol-inner { fill: none; stroke: #a9d3ba; stroke-width: 1; }
+.rbi-symbol-roof, .rbi-symbol-base { fill: #16875f; }
+.rbi-symbol-column { fill: #dff1e6; stroke: #16875f; stroke-width: 1.5; }
+.rbi-symbol-text { fill: #03432f; font-size: 13px; font-weight: 950; letter-spacing: 1px; text-anchor: middle; }
 .engine-spark { position: absolute; color: #e3b34f; animation: sparkle 2s ease-in-out infinite; }
 .engine-spark.spark-one { top: 7px; right: 5px; } .engine-spark.spark-two { bottom: 10px; left: 4px; font-size: 9px; animation-delay: .7s; }
 .engine-status { display: flex; align-items: center; gap: 5px; margin-top: 7px; color: #4f8067; font-size: 8px; font-weight: 800; }
@@ -1273,7 +1281,10 @@ canvas { display: block; width: 100%; height: 100%; }
 @media (max-width: 760px) {
   header { min-height: 250px; padding-bottom: 50px; }
   .hero-title-row { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .hero-growth-card { display: block; min-width: 0; width: min(100%, 320px); padding: 11px 14px; }
+  .hero-growth-column { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+  .hero-growth-card { display: block; order: 1; flex: 0 1 320px; min-width: 0; max-width: 320px; width: auto; padding: 11px 14px; }
+  .hero-rbi-trust { position: static; order: 2; flex-direction: column; gap: 3px; width: 76px; min-width: 76px; margin: 0 0 0 auto; padding: 6px 4px; border-radius: 14px; transform: none; }
+  .hero-rbi-trust span { max-width: 68px; font-size: 7px; }
   .hero-growth-card strong { font-size: 23px; }
   main { margin-top: -18px; }
   .grid { grid-template-columns: 1fr; }
@@ -1601,7 +1612,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .capital-bank .bank-logo-frame { width: 48px; height: 28px; padding: 3px; }
   .capital-bank > span:last-child { font-size: 7px; }
   .engine-core { width: 82px; height: 82px; }
-  .engine-cycle-mark { width: 70px; height: 70px; }
+  .rbi-symbol { width: 70px; height: 70px; }
   .stage-label strong { font-size: 8px; }
   .wealth-card { min-height: 64px; padding: 8px; }
   .wealth-card strong { font-size: 14px; }
@@ -1661,7 +1672,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .stage-label strong { font-size: 7px; letter-spacing: .2px; }
   .stage-label span { width: 18px; height: 18px; font-size: 8px; }
   .engine-core { width: 72px; height: 72px; }
-  .engine-cycle-mark { width: 62px; height: 62px; }
+  .rbi-symbol { width: 62px; height: 62px; }
   .wealth-card { grid-template-columns: 1fr; }
   .wealth-metric-total { padding: 7px 0 0; border-top: 1px solid #e5ede7; border-left: 0; }
   .wealth-kicker { font-size: 7px; }

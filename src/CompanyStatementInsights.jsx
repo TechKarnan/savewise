@@ -42,7 +42,9 @@ const getTooltipPosition = event => {
   const bounds = wrapper.getBoundingClientRect();
   const width = 206;
   const left = event.clientX - bounds.left + wrapper.scrollLeft + 12;
-  return Math.max(6, Math.min(left, wrapper.scrollWidth - width - 6));
+  const visibleLeft = wrapper.scrollLeft + 6;
+  const visibleRight = wrapper.scrollLeft + wrapper.clientWidth - width - 6;
+  return Math.max(visibleLeft, Math.min(left, Math.max(visibleLeft, visibleRight)));
 };
 
 function MonthlyFlowChart() {
@@ -66,6 +68,9 @@ function MonthlyFlowChart() {
       setHovered(null);
     }
   };
+  const handlePointerLeave = event => {
+    if (event.pointerType !== 'touch') setHovered(null);
+  };
   const hoveredMonth = hovered ? monthly[hovered.index] : null;
 
   return (
@@ -82,8 +87,9 @@ function MonthlyFlowChart() {
           viewBox={`0 0 ${CHART.width} ${CHART.height}`}
           role="img"
           aria-label={`Monthly funds from ${monthLabel(monthly[0][0])} to ${monthLabel(monthly[monthly.length - 1][0])}`}
+          onPointerDown={handlePointerMove}
           onPointerMove={handlePointerMove}
-          onPointerLeave={() => setHovered(null)}
+          onPointerLeave={handlePointerLeave}
         >
           {[0, 1, 2, 3].map(tick => {
             const value = axisMax * tick / 3;
@@ -136,7 +142,7 @@ function MonthlyFlowChart() {
         )}
       </div>
       <p className="statement-insight-chart-note">
-        Fund totals are distributed evenly within each period you provided.
+        Fund totals are distributed evenly within each period you provided. Tap a month or hover to see its amount.
       </p>
     </article>
   );
@@ -167,6 +173,9 @@ function CumulativeFundsChart() {
       setHovered(null);
     }
   };
+  const handlePointerLeave = event => {
+    if (event.pointerType !== 'touch') setHovered(null);
+  };
   const hoveredMonth = hovered ? monthly[hovered.index] : null;
 
   return (
@@ -184,8 +193,9 @@ function CumulativeFundsChart() {
           viewBox={`0 0 ${CHART.width} ${CHART.height}`}
           role="img"
           aria-label={`Cumulative funds from ${monthLabel(monthly[0][0])} to ${monthLabel(monthly[monthly.length - 1][0])}`}
+          onPointerDown={handlePointerMove}
           onPointerMove={handlePointerMove}
-          onPointerLeave={() => setHovered(null)}
+          onPointerLeave={handlePointerLeave}
         >
           {[0, 1, 2, 3].map(tick => {
             const value = axisMax * tick / 3;
@@ -232,7 +242,7 @@ function CumulativeFundsChart() {
         )}
       </div>
       <p className="statement-insight-chart-note">
-        Running total of supplied monthly funds; this is not an account balance.
+        Running total of supplied monthly funds; this is not an account balance. Tap a month or hover to inspect it.
       </p>
     </article>
   );

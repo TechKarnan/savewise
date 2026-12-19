@@ -21,6 +21,27 @@ const MONTHLY_LIVING_EXPENSES = 15_000;
 const CONTRIBUTION_SHARE = 0.1;
 const JAR_COVERAGE_SCALE_YEARS = 10;
 
+function RbiSymbol({ className }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 100 100"
+      role="img"
+      aria-label="Illustrative RBI-inspired bank symbol"
+    >
+      <circle className="rbi-symbol-medallion" cx="50" cy="50" r="44" />
+      <circle className="rbi-symbol-inner" cx="50" cy="50" r="38" />
+      <path className="rbi-symbol-roof" d="M25 40 50 26 75 40Z" />
+      <rect className="rbi-symbol-column" x="31" y="41" width="6" height="15" rx="1" />
+      <rect className="rbi-symbol-column" x="41" y="41" width="6" height="15" rx="1" />
+      <rect className="rbi-symbol-column" x="53" y="41" width="6" height="15" rx="1" />
+      <rect className="rbi-symbol-column" x="63" y="41" width="6" height="15" rx="1" />
+      <path className="rbi-symbol-base" d="M25 58h50v4H25zm-4 6h58v4H21z" />
+      <text className="rbi-symbol-text" x="50" y="82">RBI</text>
+    </svg>
+  );
+}
+
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [currentView, setCurrentView] = useState(
@@ -1519,10 +1540,19 @@ export default function App() {
               </p>
             </div>
 
-            <div className="hero-growth-card">
-              <span>Your plan could reach</span>
-              <strong><b id="heroProjected">—</b><em aria-label="Growing">↗</em></strong>
-              <small><i></i> Keep investing. Stay consistent.</small>
+            <div className="hero-growth-column">
+              <div
+                className="hero-rbi-trust"
+                title="The banks shown are regulated by the Reserve Bank of India."
+              >
+                <RbiSymbol className="hero-rbi-symbol" />
+                <span>Regulated by RBI</span>
+              </div>
+              <div className="hero-growth-card">
+                <span>Your plan could reach</span>
+                <strong><b id="heroProjected">—</b><em aria-label="Growing">↗</em></strong>
+                <small><i></i> Keep investing. Stay consistent.</small>
+              </div>
             </div>
           </div>
         </div>
@@ -1972,39 +2002,12 @@ export default function App() {
                   <div className="growth-engine">
                     <div className="stage-label">
                       <span>02</span>
-                      <strong>Growth engine</strong>
+                      <strong>Regulated by RBI</strong>
                     </div>
                     <div className="engine-core">
                       <span className="engine-ring ring-one" />
                       <span className="engine-ring ring-two" />
-                      <svg
-                        className="engine-cycle-mark"
-                        viewBox="0 0 100 100"
-                        role="img"
-                        aria-label="A continuous cycle of earn, upskill, and invest"
-                      >
-                        <defs>
-                          <path id="engineCycleUnitOrbit" d="M50 20 A30 30 0 1 1 49.99 20" />
-                        </defs>
-                        <g className="engine-cycle-unit">
-                          <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="0s">
-                            <mpath href="#engineCycleUnitOrbit" />
-                          </animateMotion>
-                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">EARN</text>
-                        </g>
-                        <g className="engine-cycle-unit">
-                          <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-4s">
-                            <mpath href="#engineCycleUnitOrbit" />
-                          </animateMotion>
-                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">UPSKILL</text>
-                        </g>
-                        <g className="engine-cycle-unit">
-                          <animateMotion dur="12s" repeatCount="indefinite" rotate="0" begin="-8s">
-                            <mpath href="#engineCycleUnitOrbit" />
-                          </animateMotion>
-                          <text className="engine-cycle-label" x="0" y="9" textAnchor="middle">INVEST</text>
-                        </g>
-                      </svg>
+                      <RbiSymbol className="rbi-symbol" />
                       <span className="engine-spark spark-one">✦</span>
                       <span className="engine-spark spark-two">✦</span>
                     </div>
