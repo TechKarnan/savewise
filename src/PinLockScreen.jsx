@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { appUnlockPin } from './appLockConfig.js';
+import {
+  FestivalDecoration,
+  FestivalEffects
+} from './FestivalEffects.jsx';
 
 const keypadRows = [
   ['1', '2', '3'],
@@ -11,7 +15,6 @@ const keypadRows = [
 export default function PinLockScreen({ onUnlock }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
-
   const submitPin = value => {
     if (value === appUnlockPin) {
       setError('');
@@ -54,6 +57,8 @@ export default function PinLockScreen({ onUnlock }) {
 
   return (
     <main className="pin-lock-screen" onKeyDown={handleKeyDown}>
+      <FestivalDecoration className="festival-art--login" />
+      <FestivalEffects className="festival-effects--login" />
       <svg className="pin-lock-vault" viewBox="0 0 640 640" aria-hidden="true">
         <circle cx="320" cy="320" r="298" fill="#102d24" fillOpacity=".12" stroke="#fff" strokeOpacity=".08" strokeWidth="2" />
         <circle cx="320" cy="320" r="282" fill="none" stroke="#fff" strokeOpacity=".12" strokeWidth="2" />

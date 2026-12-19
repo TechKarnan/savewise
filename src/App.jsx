@@ -11,6 +11,10 @@ import StatementPaymentDemo from './StatementPaymentDemo.jsx';
 import InvestorTransferTotal from './InvestorTransferTotal.jsx';
 import CompanyPerformancePage from './CompanyPerformancePage.jsx';
 import {
+  FestivalDecoration,
+  FestivalEffects
+} from './FestivalEffects.jsx';
+import {
   getInterestStatementEntries,
   interestStatementUpdatedEvent
 } from './interestStatementStorage.js';
@@ -50,7 +54,6 @@ export default function App() {
   const [companyFinancials, setCompanyFinancials] = useState(null);
   const [bankInvestments, setBankInvestments] = useState(0);
   const [monthlyCumulativeInterest, setMonthlyCumulativeInterest] = useState(0);
-
   useEffect(() => {
     if (!isUnlocked) return;
 
@@ -1526,6 +1529,8 @@ export default function App() {
       <DailyInterestSimulation />
       <div id="dashboardPage">
       <header>
+        <FestivalDecoration />
+        <FestivalEffects className="festival-effects--hero" />
         <div className="top">
           <div className="brand">
             ✦ save<span>wise</span>
