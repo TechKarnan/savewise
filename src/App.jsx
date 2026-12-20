@@ -24,6 +24,20 @@ import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.j
 const MONTHLY_LIVING_EXPENSES = 15_000;
 const CONTRIBUTION_SHARE = 0.1;
 const JAR_COVERAGE_SCALE_YEARS = 10;
+const INITIAL_INVESTMENT_BASE = 1_225_000;
+const SNOWBALL_INVESTMENTS = [
+  100_000,
+  ...Array.from({ length: 10 }, (_, index) => (index + 1) * 500_000)
+];
+const CTC_LPA_FORMATTER = new Intl.NumberFormat('en-IN', {
+  maximumFractionDigits: 3
+});
+const MONTHLY_IN_HAND_FORMATTER = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
 
 function RbiSymbol({ className }) {
   return (
@@ -54,6 +68,16 @@ export default function App() {
   const [companyFinancials, setCompanyFinancials] = useState(null);
   const [bankInvestments, setBankInvestments] = useState(0);
   const [monthlyCumulativeInterest, setMonthlyCumulativeInterest] = useState(0);
+  const [snowballRateInput, setSnowballRateInput] = useState('6.5');
+  const snowballRate = Number(snowballRateInput);
+  const isSnowballRateValid = snowballRateInput.trim() !== '' &&
+    Number.isFinite(snowballRate) &&
+    snowballRate >= 0 &&
+    snowballRate <= 100;
+  const mainPageInvestment = INITIAL_INVESTMENT_BASE + bankInvestments;
+  const nextInvestmentMilestone = SNOWBALL_INVESTMENTS.find(
+    investment => mainPageInvestment < investment
+  );
   useEffect(() => {
     if (!isUnlocked) return;
 
@@ -1578,7 +1602,7 @@ export default function App() {
                 setBankInvestments(total);
                 const initialInput = document.getElementById('initial');
                 if (!initialInput) return;
-                initialInput.value = String(1225000 + total);
+                initialInput.value = String(INITIAL_INVESTMENT_BASE + total);
                 initialInput.dispatchEvent(
                   new Event('input', { bubbles: true })
                 );
@@ -1598,7 +1622,7 @@ export default function App() {
                 type="number"
                 min="0"
                 step="1000"
-                defaultValue="1225000"
+                defaultValue={INITIAL_INVESTMENT_BASE}
                 readOnly
                 aria-describedby="initialInvestmentsHelp"
               />
@@ -2083,6 +2107,100 @@ export default function App() {
                 <span className="statement-activity-key"><i className="statement-activity-legend-dot is-projected" aria-hidden="true" />Projected daily funds</span>
                 <span>Projection is illustrative, not guaranteed</span>
               </div>
+            </section>
+
+            <section className="snowball-projection" aria-labelledby="snowballProjectionTitle">
+              <div className="snowball-projection-heading">
+                <div>
+                  <span className="statement-kicker">COMPOUNDING · ONE-YEAR PROJECTION</span>
+                  <h2 className="snowball-projection-title" id="snowballProjectionTitle">The snowball effect</h2>
+                  <p>Green rows show milestones covered by your main-page Investments total.</p>
+                </div>
+                <div className="snowball-projection-controls">
+                  <label htmlFor="snowballInterestRate">Annual interest rate</label>
+                  <div className="snowball-rate-input-wrap">
+                    <input
+                      id="snowballInterestRate"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value={snowballRateInput}
+                      onChange={event => setSnowballRateInput(event.target.value)}
+                      aria-invalid={!isSnowballRateValid}
+                      aria-describedby="snowballRateHint"
+                    />
+                    <span>%</span>
+                  </div>
+                  <small
+                    id="snowballRateHint"
+                    className={isSnowballRateValid ? '' : 'is-invalid'}
+                    role={isSnowballRateValid ? undefined : 'alert'}
+                  >
+                    {isSnowballRateValid
+                      ? 'Rate range: 0% to 100%'
+                      : 'Enter a valid rate from 0% to 100%'}
+                  </small>
+                </div>
+              </div>
+              <div className="snowball-table-scroll">
+                <table className="snowball-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Investment</th>
+                      <th scope="col">CTC</th>
+                      <th scope="col">Monthly InHand</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SNOWBALL_INVESTMENTS.map(investment => {
+                      const investmentInLakhs = investment / 100_000;
+                      const isAchieved = mainPageInvestment >= investment;
+                      const isNextMilestone = investment === nextInvestmentMilestone;
+                      const progressPercent = isNextMilestone
+                        ? Math.min(100, Math.round(mainPageInvestment / investment * 100))
+                        : 0;
+                      const annualGrowth = investment * (snowballRate / 100);
+                      const ctcLpa = isSnowballRateValid
+                        ? `${CTC_LPA_FORMATTER.format(annualGrowth / 100_000)} LPA`
+                        : '—';
+                      const monthlyInHand = isSnowballRateValid
+                        ? MONTHLY_IN_HAND_FORMATTER.format(annualGrowth / 12)
+                        : '—';
+                      return (
+                        <tr
+                          key={investment}
+                          className={
+                            isAchieved
+                              ? 'is-achieved'
+                              : isNextMilestone
+                                ? 'is-next-milestone'
+                                : undefined
+                          }
+                          style={isNextMilestone
+                            ? { '--snowball-progress': `${progressPercent}%` }
+                            : undefined}
+                        >
+                          <th scope="row">
+                            ₹{investmentInLakhs} lakh{investmentInLakhs === 1 ? '' : 's'}
+                            {isAchieved && (
+                              <span className="snowball-achieved-label">Achieved</span>
+                            )}
+                            {isNextMilestone && (
+                              <span className="snowball-progress-label">{progressPercent}% funded</span>
+                            )}
+                          </th>
+                          <td>
+                            <span className="snowball-growth-value">{ctcLpa}</span>
+                          </td>
+                          <td className="snowball-monthly-in-hand">{monthlyInHand}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="snowball-monthly-note">Monthly InHand is estimated as annual growth ÷ 12, before taxes and fees.</p>
             </section>
 
             <div className="statement-page-foot">

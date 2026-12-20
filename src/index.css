@@ -1131,6 +1131,40 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-credit-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 30px; border-bottom: 1px solid #e5eee7; background: linear-gradient(105deg, #f1f8f3, #fff 72%); }
 .statement-credit-summary strong { display: inline-flex; align-items: center; gap: 7px; color: #087953; font-size: 23px; font-weight: 900; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
 .statement-growth-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #43b77e; box-shadow: 0 0 0 4px #e6f5eb; vertical-align: 1px; }
+.snowball-projection { padding: 22px 30px 24px; border-top: 1px solid #e6eee8; background: linear-gradient(145deg, #f8fcf9, #fff 68%); }
+.snowball-projection-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+.snowball-projection-title { margin: 4px 0 3px; color: #294638; font-size: 17px; letter-spacing: -.3px; }
+.snowball-projection-heading p { margin: 0; color: #738178; font-size: 10px; line-height: 1.5; }
+.snowball-projection-controls { display: grid; min-width: 220px; grid-template-columns: minmax(0, 1fr) 100px; align-items: center; gap: 5px 9px; }
+.snowball-projection-controls label { color: #52695b; font-size: 9px; font-weight: 850; }
+.snowball-rate-input-wrap { position: relative; }
+.snowball-rate-input-wrap input { width: 100%; height: 34px; padding: 0 24px 0 9px; border: 1px solid #b9d7c2; border-radius: 8px; background: #fff; color: #19382c; font: inherit; font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.snowball-rate-input-wrap input:focus { border-color: #16875f; outline: 2px solid rgba(22,135,95,.18); }
+.snowball-rate-input-wrap input[aria-invalid="true"] { border-color: #c94d4d; }
+.snowball-rate-input-wrap > span { position: absolute; top: 50%; right: 9px; color: #52695b; font-size: 11px; font-weight: 800; transform: translateY(-50%); pointer-events: none; }
+.snowball-projection-controls small { grid-column: 1 / -1; color: #7a8980; font-size: 8px; text-align: right; }
+.snowball-projection-controls small.is-invalid { color: #b42318; font-weight: 800; }
+.snowball-table-scroll { overflow-x: auto; border: 1px solid #e3ebe4; border-radius: 10px; background: #fff; }
+.snowball-table { width: 100%; min-width: 480px; border-collapse: collapse; text-align: left; }
+.snowball-table th, .snowball-table td { padding: 11px 14px; border-bottom: 1px solid #e8efe9; font-size: 11px; }
+.snowball-table thead th { background: linear-gradient(110deg, #164b36, #277b53); color: #fff; font-size: 10px; font-weight: 850; }
+.snowball-table thead th:nth-child(n + 2), .snowball-table tbody td { text-align: right; }
+.snowball-table thead th { white-space: nowrap; }
+.snowball-table tbody th { color: #294638; font-size: 12px; font-weight: 850; }
+.snowball-table tbody td { color: #34745a; font-variant-numeric: tabular-nums; }
+.snowball-table tbody .snowball-monthly-in-hand { color: #087953; font-weight: 850; white-space: nowrap; }
+.snowball-growth-value { display: inline-block; padding: 5px 8px; border: 1px solid #bce2c8; border-radius: 7px; background: #e7f7eb; color: #087344; font-weight: 850; white-space: nowrap; }
+.snowball-achieved-label { display: inline-block; margin-left: 8px; padding: 3px 6px; border: 1px solid #9bd2aa; border-radius: 999px; background: #c9ecd3; color: #075f40; font-size: 8px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; vertical-align: 1px; }
+.snowball-table tr:last-child > * { border-bottom: 0; }
+.snowball-table tbody tr:nth-child(even) { background: #fbfdfb; }
+.snowball-table tbody tr:hover { background: #f0f8f2; }
+.snowball-table tbody tr.is-next-milestone { background: linear-gradient(90deg, #d4efdc 0 var(--snowball-progress), #f7fbf8 var(--snowball-progress) 100%); }
+.snowball-table tbody tr.is-next-milestone > * { background-color: transparent; }
+.snowball-table tbody tr.is-achieved { background: #dff3e5; box-shadow: inset 4px 0 #16875f; }
+.snowball-table tbody tr.is-achieved th { color: #075f40; }
+.snowball-table tbody tr.is-achieved .snowball-growth-value { border-color: #9bd2aa; background: #c9ecd3; color: #075f40; }
+.snowball-progress-label { display: inline-block; margin-left: 8px; padding: 3px 6px; border: 1px solid #a8d7b4; border-radius: 999px; background: rgba(255,255,255,.82); color: #176b44; font-size: 8px; font-weight: 850; white-space: nowrap; vertical-align: 1px; }
+.snowball-monthly-note { margin: 8px 0 0; color: #7a8980; font-size: 9px; line-height: 1.5; }
 .statement-bank-summary { margin: 0 28px 16px; padding: 14px; border: 1px solid #e3ebe4; border-radius: 10px; background: #fbfdfb; }
 .statement-bank-summary-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .statement-bank-summary-heading h2 { margin: 0; color: #31473d; font-size: 12px; }
@@ -1775,6 +1809,12 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-period-bar { gap: 9px; }
   .statement-period-bar > .statement-period-type { justify-self: end; }
   .statement-credit-summary { padding: 13px 14px; }
+  .snowball-projection { padding: 18px 14px; }
+  .snowball-projection-heading { align-items: flex-start; }
+  .snowball-projection-title { font-size: 15px; }
+  .snowball-projection-controls { width: 100%; grid-template-columns: minmax(0, 1fr) 120px; }
+  .snowball-table { min-width: 460px; }
+  .snowball-table th, .snowball-table td { padding: 9px 10px; }
   .statement-activity-panel { padding: 18px 14px 13px; }
   .statement-activity-heading h2 { font-size: 14px; }
   .statement-activity-count { padding: 5px 8px; font-size: 8px; }
@@ -1821,6 +1861,10 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-period-bar { gap: 7px; }
   .statement-credit-summary { align-items: flex-start; flex-direction: column; gap: 4px; padding: 11px; }
   .statement-credit-summary strong { font-size: 19px; }
+  .snowball-projection { padding: 15px 11px; }
+  .snowball-projection-heading { flex-direction: column; gap: 8px; }
+  .snowball-table { min-width: 440px; }
+  .snowball-table th, .snowball-table td { padding: 8px; }
   .statement-bank-summary { margin: 0 11px 11px; padding: 9px; }
   .statement-bank-summary-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
   .statement-bank-summary-heading h2 { font-size: 11px; }
