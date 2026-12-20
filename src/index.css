@@ -302,7 +302,14 @@ button, input, select { font: inherit; }
 }
 .pin-lock-icon svg { width: 27px; height: 27px; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .pin-lock-eyebrow { color: #6a8a78; font-size: 9px; font-weight: 850; letter-spacing: 1.7px; }
-.pin-lock-card h1 { margin: 4px 0 0; color: var(--ink); font-size: 27px; line-height: 1.15; letter-spacing: -1px; }
+.pin-lock-card h1 {
+  margin: 4px 0 0;
+  color: #183f31;
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: .14em;
+}
 .pin-lock-subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
 .pin-lock-dots { display: flex; justify-content: center; gap: 17px; margin: 24px 0 0; }
 .pin-lock-dots span {
@@ -349,12 +356,23 @@ button, input, select { font: inherit; }
 .pin-key-action svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pin-lock-footer {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   margin-top: 21px;
   color: #8a9891;
   font-size: 10px;
+}
+.pin-lock-version {
+  padding: 4px 8px;
+  border: 1px solid #cce6d5;
+  border-radius: 999px;
+  background: #eaf6ee;
+  color: #176b4c;
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 .pin-lock-heart { color: #ff2d55; font-size: 12px; }
 
@@ -362,7 +380,7 @@ button, input, select { font: inherit; }
   .pin-lock-vault { left: 50%; width: min(120vw, 540px); opacity: .36; transform: translate(-50%, -50%); }
   .pin-lock-card { padding: 22px 20px 17px; border-radius: 24px; }
   .pin-lock-icon { width: 52px; height: 52px; margin-top: 19px; }
-  .pin-lock-card h1 { font-size: 25px; }
+  .pin-lock-card h1 { font-size: 22px; }
   .pin-keypad { gap: 8px; }
   .pin-key { min-height: 52px; border-radius: 13px; }
 }
@@ -376,7 +394,7 @@ button, input, select { font: inherit; }
   .pin-lock-card { margin-block: 4px; padding-top: 18px; padding-bottom: 14px; }
   .pin-lock-icon { width: 46px; height: 46px; margin-top: 12px; margin-bottom: 8px; border-radius: 15px; }
   .pin-lock-icon svg { width: 23px; height: 23px; }
-  .pin-lock-card h1 { font-size: 23px; }
+  .pin-lock-card h1 { font-size: 21px; }
   .pin-lock-subtitle { margin-top: 4px; font-size: 12px; }
   .pin-lock-dots { margin-top: 16px; }
   .pin-lock-error { min-height: 18px; margin: 6px 0 8px; }
@@ -1165,7 +1183,18 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-empty { padding: 36px 20px !important; color: #7c8981 !important; font-size: 11px !important; text-align: center !important; }
 .statement-page-foot { display: flex; justify-content: space-between; gap: 12px; padding: 11px 28px; border-top: 1px solid #e7ede8; color: #849087; font-size: 9px; }
 .chart-wrap { position: relative; width: 100%; height: 260px; }
-.growth-chart-wrap { height: 290px; padding: 10px 10px 0; border: 1px solid #e4eee6; border-radius: 14px; background: linear-gradient(180deg, #f8fcf9, #fff 82%); }
+.rbi-repo-rate-panel { margin-top: 20px; }
+.rbi-repo-rate-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.rbi-repo-rate-heading h2 { margin: 4px 0 0; color: #243f32; font-size: 16px; }
+.rbi-repo-rate-heading a { flex: 0 0 auto; color: #087953; font-size: 11px; font-weight: 800; text-decoration: none; }
+.rbi-repo-rate-heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rbi-repo-rate-heading a:focus-visible { outline: 2px solid #16875f; outline-offset: 3px; border-radius: 3px; }
+.rbi-repo-rate-chart-wrap { height: 330px; overflow: hidden; padding: 8px; border: 1px solid #e4eee6; border-radius: 14px; background: #fff; }
+.rbi-repo-rate-widget { width: 100%; height: 100%; }
+.rbi-repo-rate-widget .tradingview-widget-copyright { height: 32px; color: #718177; font-size: 10px; line-height: 32px; text-align: center; }
+.rbi-repo-rate-widget .tradingview-widget-copyright a { color: #087953; text-decoration: none; }
+.rbi-repo-rate-widget .tradingview-widget-copyright a:hover { text-decoration: underline; }
+.rbi-repo-rate-widget .tradingview-widget-container__widget.is-error { display: grid; place-items: center; padding: 16px; color: #718177; font-size: 12px; text-align: center; }
 canvas { display: block; width: 100%; height: 100%; }
 
 .investments { margin: 0 0 18px; padding: 14px; border: 1px solid #e1e9e3; border-radius: 13px; background: #fafcf9; }
@@ -1417,9 +1446,6 @@ canvas { display: block; width: 100%; height: 100%; }
 @keyframes drawSavingsFlow { to { stroke-dashoffset: 0; } }
 @keyframes sparkle { 50% { opacity: .35; transform: scale(.75); } }
 
-.legend { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 8px; color: #64748b; font-size: 10px; }
-.dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 3px; }
-.dot-blue { background: #7594e8; } .dot-green { background: #72bd91; } .dot-dark { background: #087953; }
 .goal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .goal-row strong { color: #087953; font-size: 23px; }
 .goal-row strong::after { content: " ↗"; color: #16875f; font-size: 15px; }
@@ -1528,7 +1554,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .growth-engine { grid-column: 3; grid-row: 1; }
   .wealth-output { grid-column: 1 / -1; grid-row: 2; }
   .two { grid-template-columns: 1fr; }
-  .growth-chart-wrap { height: 260px; padding: 6px 5px 0; }
+  .rbi-repo-rate-chart-wrap { height: 290px; }
   .statement-main { max-width: 720px; padding: 20px 14px 36px; }
   .hourglass-main { padding: 22px 14px 38px; }
   .compound-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1851,7 +1877,10 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-disclaimer { margin: 0 11px 11px; padding: 8px 9px; font-size: 9px; }
   .branch-statement-table tbody tr:not(.statement-empty-row) { padding: 11px; }
   .statement-page-foot { align-items: flex-start; flex-direction: column; gap: 4px; padding: 10px 11px; }
-  .growth-chart-wrap { height: 230px; }
+  .rbi-repo-rate-chart-wrap { height: 250px; padding: 4px; }
+  .rbi-repo-rate-heading { align-items: flex-start; }
+  .rbi-repo-rate-heading h2 { font-size: 14px; }
+  .rbi-repo-rate-heading a { font-size: 10px; text-align: right; }
   .interest-calendar { padding: 11px; }
   .interest-calendar-day, .interest-calendar-spacer { min-height: 27px; }
 }

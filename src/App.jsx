@@ -11,6 +11,7 @@ import StatementPaymentDemo from './StatementPaymentDemo.jsx';
 import InvestorTransferTotal from './InvestorTransferTotal.jsx';
 import CompanyPerformancePage from './CompanyPerformancePage.jsx';
 import CompanyBankLogo from './CompanyBankLogo.jsx';
+import RbiRepoRateChart from './RbiRepoRateChart.jsx';
 import {
   FestivalDecoration,
   FestivalEffects
@@ -765,27 +766,6 @@ export default function App() {
           ctx.fill();
         });
       } else {
-        const totalSeries = opts.growth
-          ? series.find(item => item.name === 'Total balance')
-          : null;
-
-        if (totalSeries?.values.length) {
-          const points = totalSeries.values.map((point, index) => ({
-            x: pad.l + (totalSeries.values.length === 1 ? cw / 2 : (index / (totalSeries.values.length - 1)) * cw),
-            y: pad.t + ch - (point.y / top) * ch
-          }));
-          const area = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
-          area.addColorStop(0, 'rgba(22, 135, 95, .22)');
-          area.addColorStop(1, 'rgba(22, 135, 95, .015)');
-          ctx.beginPath();
-          ctx.moveTo(points[0].x, pad.t + ch);
-          points.forEach(point => ctx.lineTo(point.x, point.y));
-          ctx.lineTo(points[points.length - 1].x, pad.t + ch);
-          ctx.closePath();
-          ctx.fillStyle = area;
-          ctx.fill();
-        }
-
         series.forEach(s => {
           const points = s.values.map((p, i) => ({
             x: pad.l + (s.values.length === 1 ? cw / 2 : (i / (s.values.length - 1)) * cw),
@@ -816,34 +796,6 @@ export default function App() {
 
           ctx.stroke();
 
-          if (opts.growth && s.name === 'Total balance') {
-            const last = points[points.length - 1];
-            ctx.beginPath();
-            ctx.arc(last.x, last.y, 7, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(8, 121, 83, .18)';
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = s.color;
-            ctx.fill();
-            ctx.font = '700 10px system-ui';
-            const label = 'Projected ' + compact(s.values[s.values.length - 1]?.y || 0);
-            const labelWidth = ctx.measureText(label).width + 16;
-            const labelX = Math.max(pad.l, last.x - labelWidth - 10);
-            const labelY = Math.max(pad.t + 3, last.y - 28);
-            ctx.fillStyle = '#e8f5ed';
-            ctx.beginPath();
-            if (typeof ctx.roundRect === 'function') {
-              ctx.roundRect(labelX, labelY, labelWidth, 20, 7);
-            } else {
-              ctx.rect(labelX, labelY, labelWidth, 20);
-            }
-            ctx.fill();
-            ctx.fillStyle = '#0c6045';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(label, labelX + 8, labelY + 10);
-          }
         });
       }
 
@@ -1177,76 +1129,6 @@ export default function App() {
         {
           bars: true
         }
-      );
-
-      let stride = Math.max(
-        1,
-        Math.ceil(
-          daily.length / 160
-        )
-      );
-
-      let sample =
-        daily.filter(
-          (r, i) =>
-            i % stride === 0 ||
-            i === daily.length - 1
-        );
-
-      let labels =
-        sample.map((r, i) => ({
-          x: r.day,
-          y: r.principal,
-          label:
-            r.day === 0
-              ? 'Start'
-              : r.date.toLocaleDateString(
-                  'en-IN',
-                  {
-                    month: 'short',
-                    year: '2-digit'
-                  }
-                )
-        }));
-
-      draw(
-        $('growthChart'),
-        [
-          {
-            name: 'Your contributions',
-            color: '#7594e8',
-            values: labels
-          },
-          {
-            name: 'Turnover',
-            color: '#72bd91',
-            values: sample.map(r => ({
-              x: r.day,
-              y: r.interest,
-              label: ''
-            }))
-          },
-          {
-            name: 'Total balance',
-            color: '#087953',
-            width: 3.5,
-            values: sample.map(r => ({
-              x: r.day,
-              y: r.balance,
-              label:
-                r.day === 0
-                  ? 'Start'
-                  : r.date.toLocaleDateString(
-                      'en-IN',
-                      {
-                        month: 'short',
-                        year: '2-digit'
-                      }
-                    )
-            }))
-          }
-        ],
-        { growth: true }
       );
 
       let gardenMessage =
@@ -2050,29 +1932,24 @@ export default function App() {
 
               </div>
 
-              <div className="chart-wrap growth-chart-wrap">
-                <canvas
-                  id="growthChart"
-                  aria-label="Savings growth line chart"
-                ></canvas>
-              </div>
-
-              <div className="legend">
-                <span>
-                  <i className="dot dot-blue"></i>
-                  Your contributions
-                </span>
-
-                <span>
-                  <i className="dot dot-green"></i>
-                  Turnover
-                </span>
-
-                <span>
-                  <i className="dot dot-dark"></i>
-                  Total balance
-                </span>
-              </div>
+              <section className="rbi-repo-rate-panel" aria-labelledby="rbiRepoRateTitle">
+                <div className="rbi-repo-rate-heading">
+                  <div>
+                    <span className="wealth-kicker">INDIA · RBI POLICY RATE</span>
+                    <h2 id="rbiRepoRateTitle">Repo rate · YTD</h2>
+                  </div>
+                  <a
+                    href="https://www.tradingview.com/chart/?symbol=ECONOMICS%3AININTR"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View live chart on TradingView ↗
+                  </a>
+                </div>
+                <div className="rbi-repo-rate-chart-wrap">
+                  <RbiRepoRateChart />
+                </div>
+              </section>
 
             </div>
 
@@ -2081,9 +1958,7 @@ export default function App() {
         </div>
 
         <div className="footer">
-          A projection, not a guaranteed return.
-          Actual savings rates, taxes, fees and
-          deposit timing may differ.
+          Savings projections are illustrative, not guaranteed. Actual savings rates, taxes, fees and deposit timing may differ.
         </div>
       </main>
       </div>

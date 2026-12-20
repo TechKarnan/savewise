@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { appUnlockPin } from './appLockConfig.js';
+import packageJson from '../package.json';
 import {
   FestivalDecoration,
   FestivalEffects
@@ -102,8 +103,7 @@ export default function PinLockScreen({ onUnlock }) {
           </svg>
         </div>
         <span className="pin-lock-eyebrow">SECURE VAULT · PRIVATE ACCESS</span>
-        <h1 id="pinLockTitle">Welcome back</h1>
-        <p className="pin-lock-subtitle">Your savings journey is protected. Enter your PIN to continue.</p>
+        <h1 id="pinLockTitle">VAULT</h1>
 
         <div className="pin-lock-dots" role="status" aria-label={`${pin.length} of 4 digits entered`}>
           {[0, 1, 2, 3].map(index => (
@@ -149,6 +149,7 @@ export default function PinLockScreen({ onUnlock }) {
         </div>
         <div className="pin-lock-footer">
           <span>Made with <span className="pin-lock-heart" aria-label="love">♥</span> by Savewise</span>
+          <span className="pin-lock-version">App v{packageJson.version}</span>
         </div>
       </section>
     </main>
