@@ -10,7 +10,6 @@ import PinLockScreen from './PinLockScreen.jsx';
 import InvestorTurnover from './InvestorTurnover.jsx';
 import CompanyPerformancePage from './CompanyPerformancePage.jsx';
 import CompanyBankLogo from './CompanyBankLogo.jsx';
-import RbiRepoRateChart from './RbiRepoRateChart.jsx';
 import {
   FestivalDecoration,
   FestivalEffects
@@ -1727,6 +1726,25 @@ export default function App() {
             </div>
             <InvestorTurnover financials={companyFinancials} />
           </section>
+          <section className="panel rbi-repo-rate-panel" aria-labelledby="rbiRepoRateTitle">
+            <div className="rbi-repo-rate-heading">
+              <span className="rbi-repo-rate-icon-wrap" aria-hidden="true">
+                <RbiSymbol className="rbi-symbol rbi-repo-rate-icon" />
+              </span>
+              <div>
+                <span className="wealth-kicker">INDIA · RBI POLICY RATE</span>
+                <h2 id="rbiRepoRateTitle">Repo rate</h2>
+              </div>
+            </div>
+            <a
+              className="rbi-repo-rate-link"
+              href="https://www.tradingview.com/symbols/ECONOMICS-ININTR/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Charts by TradingView
+            </a>
+          </section>
           </div>
 
           <div className="right">
@@ -1990,25 +2008,6 @@ export default function App() {
                 </div>
 
               </div>
-
-              <section className="rbi-repo-rate-panel" aria-labelledby="rbiRepoRateTitle">
-                <div className="rbi-repo-rate-heading">
-                  <div>
-                    <span className="wealth-kicker">INDIA · RBI POLICY RATE</span>
-                    <h2 id="rbiRepoRateTitle">Repo rate · YTD</h2>
-                  </div>
-                  <a
-                    href="https://www.tradingview.com/chart/?symbol=ECONOMICS%3AININTR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View live chart on TradingView ↗
-                  </a>
-                </div>
-                <div className="rbi-repo-rate-chart-wrap">
-                  <RbiRepoRateChart />
-                </div>
-              </section>
 
             </div>
 

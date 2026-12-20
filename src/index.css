@@ -1181,18 +1181,13 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-activity-empty { display: grid; min-height: 220px; margin: 0; place-items: center; padding: 24px; color: #7c8981; font-size: 11px; text-align: center; }
 .statement-page-foot { display: flex; justify-content: space-between; gap: 12px; padding: 12px 30px; border-top: 1px solid #e7ede8; background: #fbfdfb; color: #849087; font-size: 9px; }
 .chart-wrap { position: relative; width: 100%; height: 260px; }
-.rbi-repo-rate-panel { margin-top: 20px; }
-.rbi-repo-rate-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.rbi-repo-rate-panel { display: grid; align-content: start; gap: 14px; margin-top: 0; }
+.rbi-repo-rate-heading { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 0; }
 .rbi-repo-rate-heading h2 { margin: 4px 0 0; color: #243f32; font-size: 16px; }
-.rbi-repo-rate-heading a { flex: 0 0 auto; color: #087953; font-size: 11px; font-weight: 800; text-decoration: none; }
-.rbi-repo-rate-heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.rbi-repo-rate-heading a:focus-visible { outline: 2px solid #16875f; outline-offset: 3px; border-radius: 3px; }
-.rbi-repo-rate-chart-wrap { height: 330px; overflow: hidden; padding: 8px; border: 1px solid #e4eee6; border-radius: 14px; background: #fff; }
-.rbi-repo-rate-widget { width: 100%; height: 100%; }
-.rbi-repo-rate-widget .tradingview-widget-copyright { height: 32px; color: #718177; font-size: 10px; line-height: 32px; text-align: center; }
-.rbi-repo-rate-widget .tradingview-widget-copyright a { color: #087953; text-decoration: none; }
-.rbi-repo-rate-widget .tradingview-widget-copyright a:hover { text-decoration: underline; }
-.rbi-repo-rate-widget .tradingview-widget-container__widget.is-error { display: grid; place-items: center; padding: 16px; color: #718177; font-size: 12px; text-align: center; }
+.rbi-repo-rate-icon-wrap { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid #dce8df; border-radius: 12px; background: #f1f8f3; }
+.rbi-repo-rate-link { display: inline-flex; align-items: center; gap: 5px; color: #087953; font-size: 11px; font-weight: 800; text-decoration: none; }
+.rbi-repo-rate-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rbi-repo-rate-link:focus-visible { outline: 2px solid #16875f; outline-offset: 3px; border-radius: 3px; }
 canvas { display: block; width: 100%; height: 100%; }
 
 .investments { margin: 0 0 18px; padding: 14px; border: 1px solid #e1e9e3; border-radius: 13px; background: #fafcf9; }
@@ -1416,6 +1411,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .engine-ring { position: absolute; border: 1px solid #78bc96; border-radius: 50%; animation: engineTurn 7s linear infinite; }
 .ring-one { inset: 12px; border-style: dashed; } .ring-two { inset: 25px; border-color: #b4d7c2; animation-direction: reverse; }
 .rbi-symbol { z-index: 2; display: block; width: 78px; height: 78px; filter: drop-shadow(0 5px 8px rgba(22,135,95,.16)); }
+.rbi-repo-rate-icon { width: 38px; height: 38px; filter: none; }
 .rbi-symbol-medallion { fill: #fbfffc; stroke: #16875f; stroke-width: 2; }
 .rbi-symbol-inner { fill: none; stroke: #a9d3ba; stroke-width: 1; }
 .rbi-symbol-roof, .rbi-symbol-base { fill: #16875f; }
@@ -1549,7 +1545,6 @@ canvas { display: block; width: 100%; height: 100%; }
   .growth-engine { grid-column: 3; grid-row: 1; }
   .wealth-output { grid-column: 1 / -1; grid-row: 2; }
   .two { grid-template-columns: 1fr; }
-  .rbi-repo-rate-chart-wrap { height: 290px; }
   .statement-main { max-width: 720px; padding: 20px 14px 36px; }
   .hourglass-main { padding: 22px 14px 38px; }
   .compound-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1833,10 +1828,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-activity-chart-scroll { margin-right: -4px; margin-left: -4px; }
   .statement-activity-svg { min-width: 520px; }
   .statement-page-foot { align-items: flex-start; flex-direction: column; gap: 4px; padding: 10px 11px; }
-  .rbi-repo-rate-chart-wrap { height: 250px; padding: 4px; }
-  .rbi-repo-rate-heading { align-items: flex-start; }
   .rbi-repo-rate-heading h2 { font-size: 14px; }
-  .rbi-repo-rate-heading a { font-size: 10px; text-align: right; }
+  .rbi-repo-rate-link { font-size: 10px; }
   .interest-calendar { padding: 11px; }
   .interest-calendar-day, .interest-calendar-spacer { min-height: 27px; }
 }
