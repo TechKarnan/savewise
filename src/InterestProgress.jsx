@@ -73,14 +73,14 @@ export default function InterestProgress() {
   return (
     <section className="panel interest-progress" aria-labelledby="interestProgressTitle">
       <div className="interest-progress-heading">
-        <span>DAILY INTEREST MOMENT</span>
-        <h2 id="interestProgressTitle">Interest &amp; monthly progress</h2>
-        <p>Track today’s interest and your progress through the month.</p>
+        <span>DAILY FUNDS MOMENT</span>
+        <h2 id="interestProgressTitle">Funds &amp; monthly progress</h2>
+        <p>Track today’s funds and your progress through the month.</p>
       </div>
 
       <div className="interest-progress-grid">
         <InterestProgressCard
-          title="Today’s interest"
+          title="Today’s funds"
           valueId="todayInterestValue"
           barId="todayInterestBar"
           detailId="todayInterestDetail"
@@ -88,7 +88,7 @@ export default function InterestProgress() {
           icon="sun"
         />
         <InterestProgressCard
-          title="Interest this month"
+          title="Funds this month"
           valueId="cumulativeInterestValue"
           barId="cumulativeInterestBar"
           detailId="cumulativeInterestDetail"
@@ -98,7 +98,7 @@ export default function InterestProgress() {
         />
       </div>
       <p className="interest-progress-note" id="interestProgressNote">
-        Estimates use your current savings inputs. Actual bank interest may differ.
+        Estimated funds use your current savings inputs. Actual returns may differ.
       </p>
     </section>
   );

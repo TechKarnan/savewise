@@ -93,7 +93,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
       ]
     : [];
   const metrics = [
-    { label: 'Total funds available', value: formatCompactINR(totalFundsAvailable), detail: 'Provided period funds + bank investments' },
+    { label: 'Total funds', value: formatCompactINR(totalFundsAvailable), detail: 'Provided period funds + bank investments' },
     { label: 'Investments', value: formatCompactINR(initialInvestments), detail: 'Main page investments' },
     { label: 'Turnover', value: formatCompactINR(interest), detail: `Savings projection · ${yearsLabel}` },
     { label: 'Investment + profit', value: formatCompactINR(end), detail: `Savings projection · ${yearsLabel}` }
@@ -122,7 +122,6 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
 
         <section className="company-profile-panel">
           <div className="company-profile-copy">
-            <span className="company-performance-kicker">YOUR PERSONAL WEALTH VENTURE</span>
             <div className="company-profile-title-row">
               <CompanyBankLogo className="company-profile-logo" />
               <h1 id="companyPerformanceTitle">Preetham Investment Bank</h1>
@@ -132,7 +131,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
           <div className="company-profile-facts" aria-label="Company details">
             <div><span>Headquarters</span><strong>Bengaluru</strong></div>
             <div><span>Founded</span><strong>2021</strong></div>
-            <div><span>Total funds available</span><strong>{formatCompactINR(totalFundsAvailable)}</strong></div>
+            <div><span>Total funds</span><strong>{formatCompactINR(totalFundsAvailable)}</strong></div>
           </div>
         </section>
 
@@ -151,7 +150,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
             <div>
               <span className="company-performance-kicker">FUNDS BREAKDOWN</span>
               <h2>How total funds are allocated</h2>
-              <p>Total funds available: {formatCompactINR(totalFundsAvailable)}</p>
+              <p>Total funds: {formatCompactINR(totalFundsAvailable)}</p>
             </div>
           </div>
           <div className="company-funds-bars-content">

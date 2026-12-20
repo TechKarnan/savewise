@@ -7,8 +7,7 @@ import HourglassPage from './HourglassPage.jsx';
 import TechIndustryPage from './TechIndustryPage.jsx';
 import DailyInterestSimulation from './DailyInterestSimulation.jsx';
 import PinLockScreen from './PinLockScreen.jsx';
-import StatementPaymentDemo from './StatementPaymentDemo.jsx';
-import InvestorTransferTotal from './InvestorTransferTotal.jsx';
+import InvestorTurnover from './InvestorTurnover.jsx';
 import CompanyPerformancePage from './CompanyPerformancePage.jsx';
 import CompanyBankLogo from './CompanyBankLogo.jsx';
 import RbiRepoRateChart from './RbiRepoRateChart.jsx';
@@ -60,6 +59,7 @@ export default function App() {
     if (!isUnlocked) return;
 
     const $ = id => document.getElementById(id);
+    let statementProjectionPage = 0;
 
     const fmt = n =>
       new Intl.NumberFormat('en-IN', {
@@ -257,7 +257,6 @@ export default function App() {
     let model = null;
     let dirty = false;
     let calendarDateKey = '';
-    let statementOffset = 0;
 
     const inputs = [
       'initial',
@@ -364,204 +363,268 @@ export default function App() {
     }
 
     function updateStatement() {
-      const monthTitle = $('statementMonth');
-      const rowsContainer = $('statementRows');
-      const now = new Date();
-      const selectedStart = new Date(
-        now.getFullYear(),
-        now.getMonth() + statementOffset,
-        1,
-        12
-      );
-      const isCurrentMonth = statementOffset === 0;
-      const isFutureMonth = statementOffset > 0;
-      const monthKey = `${selectedStart.getFullYear()}-${String(selectedStart.getMonth() + 1).padStart(2, '0')}`;
+      const rangeLabel = $('statementRange');
+      const activityChart = $('statementActivityChart');
+      const startDate = new Date();
+      startDate.setHours(12, 0, 0, 0);
       const preciseFmt = new Intl.NumberFormat('en-IN', {
         style: 'currency',
         currency: 'INR',
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
-      const shortTimeFmt = new Intl.DateTimeFormat('en-IN', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-        timeZone: 'Asia/Kolkata'
-      });
-
-      monthTitle.textContent = selectedStart.toLocaleDateString('en-IN', {
-        month: 'long',
-        year: 'numeric'
-      });
-      $('statementPeriodType').textContent = isCurrentMonth
-        ? 'Current month'
-        : isFutureMonth
-          ? 'No scheduled entries yet'
-          : 'Saved notification history';
-      $('statementPeriodTypeFoot').textContent = isCurrentMonth
-        ? 'Saved during this month’s scheduled alerts'
-        : isFutureMonth
-          ? 'Entries appear when scheduled alerts trigger'
-          : 'Saved notification history';
-      $('statementPrev').disabled = statementOffset <= -12;
-      $('statementNext').disabled = statementOffset >= 12;
-      rowsContainer.replaceChildren();
+      activityChart.replaceChildren();
 
       const appendMessage = message => {
-        const messageRow = document.createElement('tr');
-        messageRow.className = 'statement-empty-row';
-        const messageCell = document.createElement('td');
-        messageCell.className = 'statement-empty';
-        messageCell.colSpan = 3;
-        messageCell.textContent = message;
-        messageRow.appendChild(messageCell);
-        rowsContainer.appendChild(messageRow);
+        const messageElement = document.createElement('p');
+        messageElement.className = 'statement-activity-empty';
+        messageElement.textContent = message;
+        activityChart.appendChild(messageElement);
       };
 
-      let savedEntries;
+      const numericIds = ['initial', 'contribution', 'rate', 'years'];
+      const invalid = numericIds.find(id => {
+        const value = $(id).value;
+        return value === '' || !Number.isFinite(Number(value)) || Number(value) < 0;
+      });
+      const annualRate = Number($('rate').value);
+      const enteredYears = Number($('years').value);
+      if (invalid || annualRate > 100 || enteredYears > 50) {
+        rangeLabel.textContent = '';
+        $('statementInterest').textContent = preciseFmt.format(0);
+        $('statementInterestLabel').textContent = 'Projection unavailable';
+        $('statementPeriodType').textContent = 'Check calculator inputs';
+        $('statementActivityCount').textContent = 'Projection unavailable';
+        $('statementPeriodTypeFoot').textContent = 'Check the main-page inputs and calculate again';
+        $('statementProjectionYear').textContent = 'Projection year unavailable';
+        $('statementPreviousYear').disabled = true;
+        $('statementNextYear').disabled = true;
+        appendMessage('Enter valid values on the main page to see the funds projection.');
+        return;
+      }
+
+      const interestOnly = enteredYears === 0;
+      const projectionYears = interestOnly ? 1 : Math.max(0.1, enteredYears);
+      const durationDays = Math.max(1, Math.round(projectionYears * 365));
+      const includeContributions = !interestOnly;
+      const projection = simulate(durationDays, startDate, startDate, includeContributions);
+      const monthYearFmt = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' });
+      $('statementInterest').textContent = preciseFmt.format(projection.interest);
+      $('statementInterestLabel').textContent = 'Projected funds over selected duration';
+      $('statementPeriodType').textContent = interestOnly
+        ? '1 year · no contributions'
+        : `${projectionYears} ${projectionYears === 1 ? 'year' : 'years'} selected`;
+
+      const dateKey = date => [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
+      const monthKey = date => dateKey(date).slice(0, 7);
+      const projectedByMonth = new Map();
+      projection.daily.forEach(({ date, earned }) => {
+        const key = monthKey(date);
+        const previous = projectedByMonth.get(key);
+        if (!previous || date > previous.date) {
+          projectedByMonth.set(key, { date, amount: earned, source: 'projected' });
+        }
+      });
+      const monthlyPoints = [...projectedByMonth.values()].sort((a, b) => a.date - b.date);
+
+      let savedEntryError = '';
+      let savedEntries = [];
       try {
         savedEntries = getInterestStatementEntries();
       } catch (error) {
-        $('statementInterest').textContent = preciseFmt.format(0);
-        appendMessage(`Could not load saved estimates: ${error.message}`);
-        return;
+        savedEntryError = `Saved current-month estimate unavailable: ${error.message}`;
       }
 
-      const bankById = new Map(banks.map(bank => [bank.id, bank]));
-      const selectedEntries = savedEntries
-        .filter(entry =>
-          (entry.type === 'scheduled-estimate' || entry.type === 'daily-total') &&
-          entry.date.startsWith(`${monthKey}-`) &&
-          entry.amount > 0 &&
-          (entry.type === 'daily-total' || bankById.has(entry.bankId))
-        )
-        .map(entry => {
-          const [year, month, day] = entry.date.split('-').map(Number);
-          const date = new Date(year, month - 1, day, 12);
-          const createdAt = new Date(entry.createdAt);
-          if (
-            date.getFullYear() !== year ||
-            date.getMonth() !== month - 1 ||
-            date.getDate() !== day ||
-            !Number.isFinite(createdAt.getTime())
-          ) {
-            return null;
-          }
-          return {
-            ...entry,
-            date,
-            createdAt,
-            bank: entry.type === 'daily-total' ? null : bankById.get(entry.bankId)
-          };
-        })
-        .filter(Boolean)
-        .filter(entry => {
-          if (entry.type === 'daily-total') return true;
-          const hasDailyTotal = savedEntries.some(saved =>
-            saved.type === 'daily-total' && saved.date === entry.date.toISOString().slice(0, 10));
-          return !hasDailyTotal;
-        })
-        .sort((a, b) => b.createdAt - a.createdAt);
-      const selectedTransfers = savedEntries
-        .filter(entry =>
-          entry.type === 'demo-transfer' &&
-          entry.date.startsWith(`${monthKey}-`) &&
-          entry.amount > 0
-        )
-        .map(entry => {
-          const [year, month, day] = entry.date.split('-').map(Number);
-          const date = new Date(year, month - 1, day, 12);
-          const createdAt = new Date(entry.createdAt);
-          if (
-            date.getFullYear() !== year ||
-            date.getMonth() !== month - 1 ||
-            date.getDate() !== day ||
-            !Number.isFinite(createdAt.getTime())
-          ) {
-            return null;
-          }
-          return { ...entry, date, createdAt };
-        })
-        .filter(Boolean);
-      $('statementInterestLabel').textContent = selectedTransfers.length
-        ? 'Net saved estimated interest'
-        : 'Saved estimated interest';
-      const statementEntries = [...selectedEntries, ...selectedTransfers]
-        .sort((a, b) => b.createdAt - a.createdAt);
-      const totalInterest = selectedEntries.reduce(
-        (total, entry) => total + entry.amount,
-        0
-      ) - selectedTransfers.reduce((total, entry) => total + entry.amount, 0);
-      $('statementInterest').textContent = preciseFmt.format(totalInterest);
-      if (!statementEntries.length) {
-        appendMessage(isFutureMonth
-          ? 'No scheduled estimates are saved for this month yet.'
-          : 'No scheduled estimates have been saved for this month.');
-        return;
-      }
-
-      const fragment = document.createDocumentFragment();
-      statementEntries.forEach(entry => {
-        const row = document.createElement('tr');
-        const dateCell = document.createElement('td');
-        dateCell.dataset.label = 'Value date';
-        const dateLabel = document.createElement('time');
-        dateLabel.className = 'statement-row-date';
-        dateLabel.dateTime = entry.date.toISOString().slice(0, 10);
-        dateLabel.textContent = entry.date.toLocaleDateString('en-IN', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        });
-        dateCell.append(dateLabel);
-        const timeLabel = document.createElement('time');
-        timeLabel.className = 'statement-row-time';
-        timeLabel.dateTime = entry.createdAt.toISOString();
-        timeLabel.textContent = shortTimeFmt.format(entry.createdAt) + ' IST';
-        dateCell.appendChild(timeLabel);
-
-        const particulars = document.createElement('td');
-        particulars.dataset.label = 'Transaction particulars';
-        particulars.className = 'statement-particulars';
-        const bankInfo = document.createElement('div');
-        bankInfo.className = 'statement-bank-info';
-        const bankCopy = document.createElement('span');
-        bankCopy.className = 'statement-bank-copy';
-        const bankName = document.createElement('strong');
-        bankName.textContent = entry.type === 'demo-transfer'
-          ? entry.recipient
-          : entry.type === 'daily-total'
-            ? 'Savings account'
-            : entry.bank.label;
-        const transactionType = document.createElement('small');
-        transactionType.textContent = entry.type === 'demo-transfer'
-          ? 'Demo transfer · no actual money moved'
-          : entry.type === 'daily-total'
-            ? 'Interest credited'
-            : 'Scheduled estimate · saved by Savewise, not a bank transaction';
-        bankCopy.append(bankName, transactionType);
-        bankInfo.appendChild(bankCopy);
-        particulars.appendChild(bankInfo);
-
-        const creditCell = document.createElement('td');
-        creditCell.dataset.label = 'Amount (₹)';
-        const credit = document.createElement('strong');
-        credit.className = entry.type === 'demo-transfer' ? 'statement-debit' : 'statement-credit';
-        credit.textContent = `${entry.type === 'demo-transfer' ? '−' : '+'}${preciseFmt.format(entry.amount)}`;
-        const creditArrow = document.createElement('span');
-        creditArrow.className = entry.type === 'demo-transfer' ? 'statement-debit-arrow' : 'statement-credit-arrow';
-        creditArrow.setAttribute('aria-hidden', 'true');
-        creditArrow.textContent = entry.type === 'demo-transfer' ? '↗' : '↙';
-        const creditAmount = document.createElement('span');
-        creditAmount.className = entry.type === 'demo-transfer'
-          ? 'statement-credit-amount statement-debit-amount'
-          : 'statement-credit-amount';
-        creditAmount.append(creditArrow, credit);
-        creditCell.appendChild(creditAmount);
-        row.append(dateCell, particulars, creditCell);
-        fragment.appendChild(row);
+      const currentMonthKey = monthKey(startDate);
+      const currentDateKey = dateKey(startDate);
+      const dailyTotalDates = new Set(savedEntries
+        .filter(entry => entry.type === 'daily-total')
+        .map(entry => entry.date));
+      const bankIds = new Set(banks.map(bank => bank.id));
+      const savedDailyTotals = new Map();
+      savedEntries.forEach(entry => {
+        if (
+          (entry.type !== 'daily-total' && entry.type !== 'scheduled-estimate') ||
+          !entry.date.startsWith(`${currentMonthKey}-`) ||
+          entry.date > currentDateKey ||
+          entry.amount <= 0 ||
+          (entry.type === 'scheduled-estimate' &&
+            (!bankIds.has(entry.bankId) || dailyTotalDates.has(entry.date)))
+        ) {
+          return;
+        }
+        const [year, month, day] = entry.date.split('-').map(Number);
+        const date = new Date(year, month - 1, day, 12);
+        if (
+          date.getFullYear() !== year ||
+          date.getMonth() !== month - 1 ||
+          date.getDate() !== day
+        ) {
+          return;
+        }
+        const total = savedDailyTotals.get(entry.date) ?? { date, amount: 0 };
+        total.amount += entry.amount;
+        savedDailyTotals.set(entry.date, total);
       });
-      rowsContainer.appendChild(fragment);
+      const savedCurrentMonthPoint = [...savedDailyTotals.values()]
+        .sort((a, b) => a.date - b.date)
+        .at(-1);
+      if (savedCurrentMonthPoint) {
+        monthlyPoints[0] = { ...savedCurrentMonthPoint, source: 'saved' };
+      }
+
+      const selectedMonthCount = Math.max(1, Math.ceil(projectionYears * 12));
+      const projectionYearCount = Math.ceil(selectedMonthCount / 12);
+      statementProjectionPage = Math.min(
+        statementProjectionPage,
+        projectionYearCount - 1
+      );
+      const pageStart = statementProjectionPage * 12;
+      const pagePoints = monthlyPoints.slice(
+        pageStart,
+        Math.min(pageStart + 12, selectedMonthCount)
+      );
+      const pageStartDate = pagePoints[0].date;
+      const pageEndDate = pagePoints[pagePoints.length - 1].date;
+      rangeLabel.textContent =
+        `${monthYearFmt.format(pageStartDate)} – ${monthYearFmt.format(pageEndDate)}`;
+      $('statementProjectionYear').textContent =
+        `Projection year ${statementProjectionPage + 1} of ${projectionYearCount}`;
+      $('statementPreviousYear').disabled = statementProjectionPage === 0;
+      $('statementNextYear').disabled =
+        statementProjectionPage >= projectionYearCount - 1;
+
+      $('statementActivityCount').textContent = `${pagePoints.length} months shown`;
+      $('statementPeriodTypeFoot').textContent = savedEntryError ||
+        'Starts this month · future values projected from main-page settings';
+
+      const width = Math.max(960, pagePoints.length * 34 + 110);
+      const height = 360;
+      const padding = { top: 28, right: 28, bottom: 68, left: 82 };
+      const plotWidth = width - padding.left - padding.right;
+      const plotHeight = height - padding.top - padding.bottom;
+      const plotBottom = padding.top + plotHeight;
+      const maxAmount = Math.max(...pagePoints.map(point => point.amount));
+      const axisMax = Math.max(maxAmount * 1.15, 1);
+      const compactCurrencyFmt = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        notation: 'compact',
+        maximumFractionDigits: 1
+      });
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNamespace, 'svg');
+      svg.classList.add('statement-activity-svg');
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.style.width = `${width}px`;
+      svg.setAttribute('role', 'img');
+      svg.setAttribute(
+        'aria-label',
+        `Daily funds projection from ${monthYearFmt.format(pageStartDate)} through ${monthYearFmt.format(pageEndDate)}. Each point shows the latest daily funds value in that month.`
+      );
+      const description = document.createElementNS(svgNamespace, 'desc');
+      description.textContent = `The solid marker shows the latest saved daily funds estimate for the current month when available. The dashed line shows illustrative future projections based on the main-page inputs.`;
+      svg.appendChild(description);
+
+      const addSvgElement = (tag, attributes) => {
+        const element = document.createElementNS(svgNamespace, tag);
+        Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+        svg.appendChild(element);
+        return element;
+      };
+
+      for (let tick = 0; tick <= 3; tick += 1) {
+        const value = axisMax * (tick / 3);
+        const y = plotBottom - plotHeight * (tick / 3);
+        addSvgElement('line', {
+          class: 'statement-activity-gridline',
+          x1: padding.left,
+          x2: width - padding.right,
+          y1: y,
+          y2: y
+        });
+        const label = addSvgElement('text', {
+          class: 'statement-activity-axis-label',
+          x: padding.left - 12,
+          y: y + 4,
+          'text-anchor': 'end'
+        });
+        label.textContent = compactCurrencyFmt.format(value);
+      }
+
+      const slotWidth = plotWidth / pagePoints.length;
+      const pointCoordinates = pagePoints.map((point, index) => point.date
+        ? {
+          x: padding.left + slotWidth * (index + 0.5),
+          y: plotBottom - (point.amount / axisMax) * plotHeight
+        }
+        : null
+      );
+      let linePath = '';
+      let previousPointExists = false;
+      pointCoordinates.forEach(coordinates => {
+        if (!coordinates) {
+          previousPointExists = false;
+          return;
+        }
+        linePath += `${previousPointExists ? 'L' : 'M'} ${coordinates.x} ${coordinates.y} `;
+        previousPointExists = true;
+      });
+      if (linePath) {
+        addSvgElement('path', {
+          class: 'statement-activity-line',
+          d: linePath.trim()
+        });
+      }
+
+      pagePoints.forEach((point, index) => {
+        const x = padding.left + slotWidth * (index + 0.5);
+        const coordinates = pointCoordinates[index];
+        if (coordinates) {
+          const marker = addSvgElement('circle', {
+            class: `statement-activity-point ${point.source === 'saved' ? 'is-saved' : 'is-projected'}`,
+            cx: coordinates.x,
+            cy: coordinates.y,
+            r: 5,
+            tabindex: 0,
+            'aria-label': `${monthYearFmt.format(point.date)}: ${point.source === 'saved' ? 'saved funds estimate' : 'projected daily funds'} ${preciseFmt.format(point.amount)}`
+          });
+          const title = document.createElementNS(svgNamespace, 'title');
+          title.textContent = `${monthYearFmt.format(point.date)} · ${point.source === 'saved' ? 'saved funds estimate' : 'projected daily funds'}: ${preciseFmt.format(point.amount)}`;
+          marker.appendChild(title);
+          if (pagePoints.length <= 18) {
+            const valueLabel = addSvgElement('text', {
+              class: 'statement-activity-value-label',
+              x: coordinates.x,
+              y: coordinates.y - 12,
+              'text-anchor': 'middle'
+            });
+            valueLabel.textContent = compactCurrencyFmt.format(point.amount);
+          }
+        }
+
+        const monthLabel = addSvgElement('text', {
+          class: 'statement-activity-date-label',
+          x,
+          y: plotBottom + 22,
+          'text-anchor': 'middle'
+        });
+        monthLabel.textContent = point.date.toLocaleDateString('en-IN', { month: 'short' });
+        if (point.date.getMonth() === 0 || index === 0) {
+          const yearMarker = addSvgElement('text', {
+            class: 'statement-activity-year-label',
+            x,
+            y: plotBottom + 44,
+            'text-anchor': 'middle'
+          });
+          yearMarker.textContent = String(point.date.getFullYear());
+        }
+      });
+      activityChart.appendChild(svg);
     }
 
     function periodGroups(daily, kind) {
@@ -1075,7 +1138,7 @@ export default function App() {
 
       $('finalDetail').textContent =
         interestOnly
-          ? '1-year interest only; no regular contributions'
+          ? '1-year funds growth; no regular contributions'
           : 'After ' + years + (years === 1 ? ' year' : ' years');
       const heroProjected = $('heroProjected');
       if (heroProjected) heroProjected.textContent = compact(end);
@@ -1157,8 +1220,8 @@ export default function App() {
         $('todayInterestValue').textContent = compact(todayInterest);
         $('cumulativeInterestValue').textContent = compact(cumulativeInterest);
         $('interestProgressNote').textContent = interestOnly
-          ? '0-year duration uses a 1-year interest-only calculation; regular contributions are excluded.'
-          : 'Estimates use your current savings inputs. Actual bank interest may differ.';
+          ? '0-year duration shows a 1-year projection with regular contributions excluded.'
+          : 'Estimated funds use your current savings inputs. Actual returns may differ.';
         updateTimeProgress();
       }
 
@@ -1212,7 +1275,7 @@ export default function App() {
           Number($('rate').value) > 100
         ) {
           $('calculationStatus').textContent =
-            'Duration must be between 0 and 50 years, and annual interest at most 100%.';
+            'Duration must be between 0 and 50 years, and the annual funds rate must not exceed 100%.';
 
           return;
         }
@@ -1222,7 +1285,7 @@ export default function App() {
 
         $('calculationStatus').textContent =
           Number($('years').value) === 0
-            ? 'Calculated 1-year interest-only growth; regular contributions excluded.'
+            ? 'Calculated 1-year funds growth; regular contributions excluded.'
             : 'Calculated using all current inputs.';
       }
     );
@@ -1242,7 +1305,7 @@ export default function App() {
       $('techPulsePage').hidden = !showingTechPulse;
       $('companyPerformancePage').hidden = !showingCompany;
       document.title = showingStatement
-        ? 'Estimated Interest Statement — Savewise'
+        ? 'Funds Projection — Preetham Investment Bank'
         : showingShares
           ? 'Bank Loans & Deposits — Savewise'
           : showingHourglass
@@ -1278,16 +1341,16 @@ export default function App() {
     };
     window.addEventListener(interestStatementUpdatedEvent, handleInterestStatementChange);
     window.addEventListener('storage', handleInterestStatementChange);
-
-    $('statementPrev').addEventListener('click', () => {
-      statementOffset = Math.max(-12, statementOffset - 1);
+    const handlePreviousProjectionYear = () => {
+      statementProjectionPage = Math.max(0, statementProjectionPage - 1);
       updateStatement();
-    });
-
-    $('statementNext').addEventListener('click', () => {
-      statementOffset = Math.min(12, statementOffset + 1);
+    };
+    const handleNextProjectionYear = () => {
+      statementProjectionPage += 1;
       updateStatement();
-    });
+    };
+    $('statementPreviousYear').addEventListener('click', handlePreviousProjectionYear);
+    $('statementNextYear').addEventListener('click', handleNextProjectionYear);
 
     document
       .querySelectorAll(
@@ -1343,7 +1406,7 @@ export default function App() {
                 Number($('rate').value) > 100
               ) {
                 $('calculationStatus').textContent =
-                  'Check duration (0–50 years) and annual interest before changing the chart.';
+                  'Check duration (0–50 years) and the annual funds rate before changing the chart.';
 
                 return;
               }
@@ -1395,6 +1458,8 @@ export default function App() {
       window.removeEventListener('popstate', syncPageFromUrl);
       window.removeEventListener(interestStatementUpdatedEvent, handleInterestStatementChange);
       window.removeEventListener('storage', handleInterestStatementChange);
+      $('statementPreviousYear').removeEventListener('click', handlePreviousProjectionYear);
+      $('statementNextYear').removeEventListener('click', handleNextProjectionYear);
     };
   }, [isUnlocked]);
 
@@ -1479,12 +1544,12 @@ export default function App() {
 
             <section
               className="interest-calendar"
-              aria-label="Estimated interest calendar"
+              aria-label="Estimated funds calendar"
             >
               <div className="interest-calendar-heading">
                 <div>
                   <span className="interest-calendar-kicker">
-                    SAVINGS INTEREST TRACKER
+                    SAVINGS FUNDS TRACKER
                   </span>
                   <h3 id="interestCalendarMonth"></h3>
                 </div>
@@ -1492,7 +1557,7 @@ export default function App() {
               </div>
               <div className="interest-calendar-summary">
                 <strong id="interestCalendarTotal">₹0</strong>
-                <span>interest credited this month</span>
+                <span>funds credited this month</span>
               </div>
               <div className="interest-calendar-weekdays" aria-hidden="true">
                 <span>S</span><span>M</span><span>T</span><span>W</span>
@@ -1502,7 +1567,7 @@ export default function App() {
                 className="interest-calendar-days"
                 id="interestCalendarDays"
                 role="list"
-                aria-label="Current month interest accrual"
+                aria-label="Current month funds accrual"
               ></div>
               <p className="interest-calendar-note">
                 ✓ marks each day that has passed in the current month.
@@ -1591,7 +1656,7 @@ export default function App() {
 
               <div className="field">
                 <label htmlFor="rate">
-                  Annual interest
+                  Annual funds growth rate
                 </label>
 
                 <input
@@ -1650,7 +1715,6 @@ export default function App() {
             <div className="investor-card-top">
               <CompanyBankLogo className="investor-card-mark" />
               <div>
-                <span className="investor-card-label">YOUR PERSONAL WEALTH VENTURE</span>
                 <h2>Preetham Investment Bank</h2>
               </div>
               <span className="investor-card-motto">EARN · UPSKILL · INVEST</span>
@@ -1660,9 +1724,8 @@ export default function App() {
                 <strong>Preetham M.N</strong>
                 <span>Founder &amp; Investor</span>
               </div>
-              <p>Building a brighter future, one investment at a time.</p>
             </div>
-            <InvestorTransferTotal />
+            <InvestorTurnover financials={companyFinancials} />
           </section>
           </div>
 
@@ -1672,7 +1735,7 @@ export default function App() {
 
               <div className="metric primary">
                 <div className="label">
-                  Projected final savings
+                  Net Worth
                 </div>
 
                 <div
@@ -1733,7 +1796,7 @@ export default function App() {
                 </div>
 
                 <div className="detail">
-                  Interest ÷ your contributions
+                  Funds ÷ your contributions
                 </div>
               </div>
 
@@ -1745,8 +1808,8 @@ export default function App() {
                   <img src={`${import.meta.env.BASE_URL}bank-interest-icon.jpg`} alt="" />
                 </span>
                 <span className="statement-link-copy">
-                  <strong>View bank interest statement</strong>
-                  <small>Daily estimated interest credits by bank</small>
+                  <strong>View funds statement</strong>
+                  <small>Monthly funds projections</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
@@ -1756,7 +1819,7 @@ export default function App() {
                 </span>
                 <span className="statement-link-copy">
                   <strong>Bank shares &amp; gold tracker</strong>
-                  <small>Track daily shares, gold value, and estimated interest</small>
+                  <small>Track daily shares and gold value</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
@@ -1796,7 +1859,7 @@ export default function App() {
                   </h2>
 
                   <p>
-                    Track estimated interest growth through your savings plan.
+                    Track estimated funds growth through your savings plan.
                   </p>
                 </div>
 
@@ -1829,7 +1892,7 @@ export default function App() {
 
                   <p>
                     See your contributions,
-                    earned interest and total
+                    projected funds and total
                     balance over time.
                   </p>
                 </div>
@@ -1963,9 +2026,13 @@ export default function App() {
         <header className="statement-page-header">
           <div className="statement-page-top">
             <a className="statement-brand" href="?" data-page-link="dashboard">
-              ✦ save<span>wise</span>
+              <CompanyBankLogo className="statement-brand-mark" />
+              <span className="statement-brand-copy">
+                <strong>Preetham Investment Bank</strong>
+                <small>DAILY FUNDS LEDGER</small>
+              </span>
             </a>
-            <span className="statement-page-tag">EARN · UPSKILL · INVEST</span>
+            <span className="statement-page-tag">FUNDS PROJECTION</span>
           </div>
         </header>
 
@@ -1977,46 +2044,51 @@ export default function App() {
           <section className="branch-statement" aria-labelledby="statementTitle">
             <div className="branch-statement-heading">
               <div>
-                <span className="statement-kicker">SAVEWISE · SAVINGS SUMMARY</span>
-                <h1 id="statementTitle">Interest credit statement</h1>
-                <p>Keep learning, grow your income, and invest more as your money grows.</p>
-              </div>
-              <div className="statement-month-navigation">
-                <button type="button" id="statementPrev" aria-label="View previous month">‹</button>
-                <button type="button" id="statementNext" aria-label="View next month">›</button>
+                <span className="statement-kicker">PREETHAM INVESTMENT BANK · FUNDS PROJECTION</span>
+                <h1 id="statementTitle">Daily Funds Projection</h1>
+                <p>Track per-day funds across the duration selected in the main calculator.</p>
               </div>
             </div>
 
             <div className="statement-period-bar">
               <div>
-                <span>Statement period</span>
-                <strong id="statementMonth"></strong>
+                <span>Projection range</span>
+                <strong id="statementRange"></strong>
               </div>
               <span className="statement-period-type" id="statementPeriodType"></span>
             </div>
 
             <div className="statement-credit-summary">
-              <span><i className="statement-growth-dot" aria-hidden="true"></i><span id="statementInterestLabel">Saved estimated interest</span></span>
+              <span><i className="statement-growth-dot" aria-hidden="true"></i><span id="statementInterestLabel">Projected funds over selected duration</span></span>
               <strong id="statementInterest">₹0.00</strong>
-              <StatementPaymentDemo />
             </div>
 
-            <div className="statement-table-wrap">
-              <table className="branch-statement-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Value date</th>
-                    <th scope="col">Transaction particulars</th>
-                    <th scope="col" className="statement-credit-heading">Amount (₹)</th>
-                  </tr>
-                </thead>
-                <tbody id="statementRows"></tbody>
-              </table>
-            </div>
+            <section className="statement-activity-panel" aria-labelledby="statementActivityTitle">
+              <div className="statement-activity-heading">
+                <div>
+                  <span className="statement-kicker">MAIN CALCULATOR · MONTH-END DAILY VALUE</span>
+                  <h2 id="statementActivityTitle">Daily funds by month</h2>
+                </div>
+                <span className="statement-activity-count" id="statementActivityCount">Preparing projection</span>
+              </div>
+              <div className="statement-activity-navigation" aria-label="Projection year navigation">
+                <button id="statementPreviousYear" type="button" disabled>← Previous year</button>
+                <strong id="statementProjectionYear">Projection year 1 of 1</strong>
+                <button id="statementNextYear" type="button" disabled>Next year →</button>
+              </div>
+              <div className="statement-activity-chart-scroll">
+                <div id="statementActivityChart" className="statement-activity-chart" />
+              </div>
+              <div className="statement-activity-foot">
+                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-saved" aria-hidden="true" />Saved current-month funds</span>
+                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-projected" aria-hidden="true" />Projected daily funds</span>
+                <span>Projection is illustrative, not guaranteed</span>
+              </div>
+            </section>
 
             <div className="statement-page-foot">
-              <span>Saved scheduled estimates only</span>
-              <span id="statementPeriodTypeFoot">Month to date</span>
+              <span>Projection only · not an actual bank transaction</span>
+              <span id="statementPeriodTypeFoot">Based on the main-page inputs</span>
             </div>
           </section>
         </main>

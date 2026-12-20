@@ -17,7 +17,7 @@ const bankById = new Map(banks.map(bank => [bank.id, bank]));
 const configuredBanks = dailyInterestSimulationConfig.banks.map(config => {
   const bank = bankById.get(config.bankId);
   if (!bank) {
-    throw new Error(`Unknown bank in daily interest configuration: ${config.bankId}`);
+    throw new Error(`Unknown bank in daily funds configuration: ${config.bankId}`);
   }
 
   return {
@@ -53,13 +53,7 @@ function formatTime(time) {
 
 export default function DailyInterestSimulation() {
   const checkingRef = useRef(false);
-  const [status, setStatus] = useState('Scheduled estimates are checked while Savewise is open.');
-  const [notificationVisible, setNotificationVisible] = useState(false);
-
-  const showDailyNotification = useCallback(() => {
-    setNotificationVisible(true);
-    window.setTimeout(() => setNotificationVisible(false), 7000);
-  }, []);
+  const [status, setStatus] = useState('Scheduled funds estimates are checked while Savewise is open.');
 
   const saveDueEstimates = useCallback(() => {
     if (checkingRef.current) return;
@@ -87,17 +81,16 @@ export default function DailyInterestSimulation() {
       });
 
       if (!getInterestStatementEntries().some(entry => entry.id === id)) {
-        throw new Error('The daily interest total could not be verified in local storage.');
+        throw new Error('The daily funds estimate could not be verified in local storage.');
       }
 
-      setStatus(`Interest credited: ${money.format(dailyTotal)}.`);
-      showDailyNotification();
+      setStatus(`Daily funds estimate saved: ${money.format(dailyTotal)}.`);
     } catch (error) {
       setStatus(`Could not save today’s estimate: ${error.message}`);
     } finally {
       checkingRef.current = false;
     }
-  }, [showDailyNotification]);
+  }, []);
 
   useEffect(() => {
     saveDueEstimates();
@@ -115,15 +108,5 @@ export default function DailyInterestSimulation() {
     };
   }, [saveDueEstimates]);
 
-  return (
-    notificationVisible ? (
-      <div className="daily-interest-toast" role="status" aria-live="polite">
-        <span aria-hidden="true">₹</span>
-        <div>
-          <strong>Interest credited</strong>
-          <small>{money.format(configuredBanks.reduce((total, config) => total + config.dailyInterest, 0))}</small>
-        </div>
-      </div>
-    ) : null
-  );
+  return null;
 }
