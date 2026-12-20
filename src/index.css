@@ -1186,7 +1186,8 @@ input[type="number"]::-webkit-outer-spin-button {
 .rbi-repo-rate-heading > div { min-width: 0; }
 .rbi-repo-rate-heading .wealth-kicker { display: block; line-height: 1.35; overflow-wrap: anywhere; }
 .rbi-repo-rate-heading h2 { margin: 4px 0 0; color: #243f32; font-size: 16px; }
-.rbi-repo-rate-icon-wrap { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid #dce8df; border-radius: 12px; background: #f1f8f3; }
+.rbi-repo-rate-icon-wrap { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; overflow: hidden; border: 1px solid #dce8df; border-radius: 12px; background: #f1f8f3; }
+.rbi-repo-rate-icon-wrap > svg { width: 36px; height: 36px; }
 .rbi-repo-rate-link { display: inline-flex; align-items: center; gap: 5px; color: #087953; font-size: 11px; font-weight: 800; text-decoration: none; }
 .rbi-repo-rate-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rbi-repo-rate-link:focus-visible { outline: 2px solid #16875f; outline-offset: 3px; border-radius: 3px; }
