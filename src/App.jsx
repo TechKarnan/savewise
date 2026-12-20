@@ -15,10 +15,8 @@ import {
   FestivalEffects
 } from './FestivalEffects.jsx';
 import {
-  getInterestStatementEntries,
   interestStatementUpdatedEvent
 } from './interestStatementStorage.js';
-import { getEffectiveDailyRate } from './interestMath.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
 
 const MONTHLY_LIVING_EXPENSES = 15_000;
@@ -332,7 +330,8 @@ export default function App() {
         ? Math.max(0, +$('contribution').value || 0)
         : 0;
       let freq = $('frequency').value;
-      let per = getEffectiveDailyRate($('rate').value);
+      let annualRate = Math.max(0, Number($('rate').value) || 0) / 100;
+      let per = annualRate / 365;
 
       let start = new Date(startDate);
       start.setHours(12, 0, 0, 0);
@@ -356,7 +355,7 @@ export default function App() {
           principal += c;
         }
 
-        let earned = bal * per;
+        let earned = principal * per;
 
         bal += earned;
         interest += earned;
@@ -430,7 +429,13 @@ export default function App() {
       const projectionYears = interestOnly ? 1 : Math.max(0.1, enteredYears);
       const durationDays = Math.max(1, Math.round(projectionYears * 365));
       const includeContributions = !interestOnly;
-      const projection = simulate(durationDays, startDate, startDate, includeContributions);
+      const projection = simulate(
+        durationDays,
+        startDate,
+        startDate,
+        includeContributions,
+        false
+      );
       const monthYearFmt = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' });
       $('statementInterest').textContent = preciseFmt.format(projection.interest);
       $('statementInterestLabel').textContent = 'Projected funds over selected duration';
@@ -453,52 +458,26 @@ export default function App() {
         }
       });
       const monthlyPoints = [...projectedByMonth.values()].sort((a, b) => a.date - b.date);
-
-      let savedEntryError = '';
-      let savedEntries = [];
-      try {
-        savedEntries = getInterestStatementEntries();
-      } catch (error) {
-        savedEntryError = `Saved current-month estimate unavailable: ${error.message}`;
-      }
-
-      const currentMonthKey = monthKey(startDate);
-      const currentDateKey = dateKey(startDate);
-      const dailyTotalDates = new Set(savedEntries
-        .filter(entry => entry.type === 'daily-total')
-        .map(entry => entry.date));
-      const bankIds = new Set(banks.map(bank => bank.id));
-      const savedDailyTotals = new Map();
-      savedEntries.forEach(entry => {
-        if (
-          (entry.type !== 'daily-total' && entry.type !== 'scheduled-estimate') ||
-          !entry.date.startsWith(`${currentMonthKey}-`) ||
-          entry.date > currentDateKey ||
-          entry.amount <= 0 ||
-          (entry.type === 'scheduled-estimate' &&
-            (!bankIds.has(entry.bankId) || dailyTotalDates.has(entry.date)))
-        ) {
-          return;
-        }
-        const [year, month, day] = entry.date.split('-').map(Number);
-        const date = new Date(year, month - 1, day, 12);
-        if (
-          date.getFullYear() !== year ||
-          date.getMonth() !== month - 1 ||
-          date.getDate() !== day
-        ) {
-          return;
-        }
-        const total = savedDailyTotals.get(entry.date) ?? { date, amount: 0 };
-        total.amount += entry.amount;
-        savedDailyTotals.set(entry.date, total);
-      });
-      const savedCurrentMonthPoint = [...savedDailyTotals.values()]
-        .sort((a, b) => a.date - b.date)
-        .at(-1);
-      if (savedCurrentMonthPoint) {
-        monthlyPoints[0] = { ...savedCurrentMonthPoint, source: 'saved' };
-      }
+      const monthStart = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        1,
+        12
+      );
+      const monthToDateProjection = simulate(
+        startDate.getDate() - 1,
+        monthStart,
+        monthStart,
+        includeContributions,
+        includeContributions
+      );
+      const currentDailyPoint =
+        monthToDateProjection.daily[monthToDateProjection.daily.length - 1];
+      monthlyPoints[0] = {
+        date: currentDailyPoint.date,
+        amount: currentDailyPoint.earned,
+        source: 'current'
+      };
 
       const selectedMonthCount = Math.max(1, Math.ceil(projectionYears * 12));
       const projectionYearCount = Math.ceil(selectedMonthCount / 12);
@@ -522,8 +501,8 @@ export default function App() {
         statementProjectionPage >= projectionYearCount - 1;
 
       $('statementActivityCount').textContent = `${pagePoints.length} months shown`;
-      $('statementPeriodTypeFoot').textContent = savedEntryError ||
-        'Starts this month · future values projected from main-page settings';
+      $('statementPeriodTypeFoot').textContent =
+        'Simple interest · earned funds are not reinvested';
 
       const width = Math.max(960, pagePoints.length * 34 + 110);
       const height = 360;
@@ -550,7 +529,7 @@ export default function App() {
         `Daily funds projection from ${monthYearFmt.format(pageStartDate)} through ${monthYearFmt.format(pageEndDate)}. Each point shows the latest daily funds value in that month.`
       );
       const description = document.createElementNS(svgNamespace, 'desc');
-      description.textContent = `The solid marker shows the latest saved daily funds estimate for the current month when available. The dashed line shows illustrative future projections based on the main-page inputs.`;
+      description.textContent = 'The solid marker shows today’s daily funds amount. Outlined markers show projected month-end daily funds. Projections use simple interest; earned funds are not reinvested.';
       svg.appendChild(description);
 
       const addSvgElement = (tag, attributes) => {
@@ -609,15 +588,15 @@ export default function App() {
         const coordinates = pointCoordinates[index];
         if (coordinates) {
           const marker = addSvgElement('circle', {
-            class: `statement-activity-point ${point.source === 'saved' ? 'is-saved' : 'is-projected'}`,
+            class: `statement-activity-point ${point.source === 'current' ? 'is-current' : 'is-projected'}`,
             cx: coordinates.x,
             cy: coordinates.y,
             r: 5,
             tabindex: 0,
-            'aria-label': `${monthYearFmt.format(point.date)}: ${point.source === 'saved' ? 'saved funds estimate' : 'projected daily funds'} ${preciseFmt.format(point.amount)}`
+            'aria-label': `${monthYearFmt.format(point.date)}: ${point.source === 'current' ? 'current daily funds' : 'projected month-end daily funds'} ${preciseFmt.format(point.amount)}`
           });
           const title = document.createElementNS(svgNamespace, 'title');
-          title.textContent = `${monthYearFmt.format(point.date)} · ${point.source === 'saved' ? 'saved funds estimate' : 'projected daily funds'}: ${preciseFmt.format(point.amount)}`;
+          title.textContent = `${monthYearFmt.format(point.date)} · ${point.source === 'current' ? 'current daily funds' : 'projected month-end daily funds'}: ${preciseFmt.format(point.amount)}`;
           marker.appendChild(title);
           if (pagePoints.length <= 18) {
             const valueLabel = addSvgElement('text', {
@@ -1359,7 +1338,6 @@ export default function App() {
 
     window.addEventListener('popstate', syncPageFromUrl);
     const handleInterestStatementChange = () => {
-      updateStatement();
       updateInterestCalendarCompletion();
     };
     window.addEventListener(interestStatementUpdatedEvent, handleInterestStatementChange);
@@ -1679,7 +1657,7 @@ export default function App() {
 
               <div className="field">
                 <label htmlFor="rate">
-                  Annual funds growth rate
+                  Funds growth rate
                 </label>
 
                 <input
@@ -1822,7 +1800,7 @@ export default function App() {
                 </div>
 
                 <div className="detail">
-                  Growth from compounding
+                  Funds earned (not reinvested)
                 </div>
               </div>
 
@@ -2040,7 +2018,7 @@ export default function App() {
         </div>
 
         <div className="footer">
-          Savings projections are illustrative, not guaranteed. Actual savings rates, taxes, fees and deposit timing may differ.
+          Savings projections use simple interest; earned funds are not reinvested. Actual rates, taxes, fees and deposit timing may differ.
         </div>
       </main>
       </div>
@@ -2089,7 +2067,7 @@ export default function App() {
             <section className="statement-activity-panel" aria-labelledby="statementActivityTitle">
               <div className="statement-activity-heading">
                 <div>
-                  <span className="statement-kicker">MAIN CALCULATOR · MONTH-END DAILY VALUE</span>
+                  <span className="statement-kicker">MAIN CALCULATOR INPUTS · SIMPLE INTEREST</span>
                   <h2 id="statementActivityTitle">Daily funds by month</h2>
                 </div>
                 <span className="statement-activity-count" id="statementActivityCount">Preparing projection</span>
@@ -2103,8 +2081,8 @@ export default function App() {
                 <div id="statementActivityChart" className="statement-activity-chart" />
               </div>
               <div className="statement-activity-foot">
-                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-saved" aria-hidden="true" />Saved current-month funds</span>
-                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-projected" aria-hidden="true" />Projected daily funds</span>
+                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-current" aria-hidden="true" />Current daily funds</span>
+                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-projected" aria-hidden="true" />Projected month-end daily funds · no reinvestment</span>
                 <span>Projection is illustrative, not guaranteed</span>
               </div>
             </section>
