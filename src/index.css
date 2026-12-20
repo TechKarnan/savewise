@@ -1181,8 +1181,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-activity-empty { display: grid; min-height: 220px; margin: 0; place-items: center; padding: 24px; color: #7c8981; font-size: 11px; text-align: center; }
 .statement-page-foot { display: flex; justify-content: space-between; gap: 12px; padding: 12px 30px; border-top: 1px solid #e7ede8; background: #fbfdfb; color: #849087; font-size: 9px; }
 .chart-wrap { position: relative; width: 100%; height: 260px; }
-.rbi-repo-rate-panel { display: grid; align-content: start; gap: 14px; margin-top: 0; }
-.rbi-repo-rate-heading { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 0; }
+.rbi-repo-rate-panel { display: grid; min-width: 0; align-content: start; gap: 14px; margin-top: 0; }
+.rbi-repo-rate-heading { display: flex; min-width: 0; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 0; }
+.rbi-repo-rate-heading > div { min-width: 0; }
+.rbi-repo-rate-heading .wealth-kicker { display: block; line-height: 1.35; overflow-wrap: anywhere; }
 .rbi-repo-rate-heading h2 { margin: 4px 0 0; color: #243f32; font-size: 16px; }
 .rbi-repo-rate-icon-wrap { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid #dce8df; border-radius: 12px; background: #f1f8f3; }
 .rbi-repo-rate-link { display: inline-flex; align-items: center; gap: 5px; color: #087953; font-size: 11px; font-weight: 800; text-decoration: none; }
@@ -1411,7 +1413,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .engine-ring { position: absolute; border: 1px solid #78bc96; border-radius: 50%; animation: engineTurn 7s linear infinite; }
 .ring-one { inset: 12px; border-style: dashed; } .ring-two { inset: 25px; border-color: #b4d7c2; animation-direction: reverse; }
 .rbi-symbol { z-index: 2; display: block; width: 78px; height: 78px; filter: drop-shadow(0 5px 8px rgba(22,135,95,.16)); }
-.rbi-repo-rate-icon { width: 38px; height: 38px; filter: none; }
+.rbi-symbol.rbi-repo-rate-icon { width: 38px; height: 38px; filter: none; }
 .rbi-symbol-medallion { fill: #fbfffc; stroke: #16875f; stroke-width: 2; }
 .rbi-symbol-inner { fill: none; stroke: #a9d3ba; stroke-width: 1; }
 .rbi-symbol-roof, .rbi-symbol-base { fill: #16875f; }
