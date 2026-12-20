@@ -323,9 +323,12 @@ export default function App() {
       startDate = new Date(),
       scheduleStartDate = startDate,
       includeContributions = true,
-      includeScheduledContributionAtStart = false
+      includeScheduledContributionAtStart = false,
+      startingPrincipal = null
     ) {
-      let initial = Math.max(0, +$('initial').value || 0);
+      let initial = startingPrincipal === null
+        ? Math.max(0, +$('initial').value || 0)
+        : Math.max(0, startingPrincipal);
       let c = includeContributions
         ? Math.max(0, +$('contribution').value || 0)
         : 0;
@@ -429,12 +432,28 @@ export default function App() {
       const projectionYears = interestOnly ? 1 : Math.max(0.1, enteredYears);
       const durationDays = Math.max(1, Math.round(projectionYears * 365));
       const includeContributions = !interestOnly;
+      const monthStart = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        1,
+        12
+      );
+      const monthToDateProjection = simulate(
+        startDate.getDate() - 1,
+        monthStart,
+        monthStart,
+        includeContributions,
+        includeContributions
+      );
+      const currentDailyPoint =
+        monthToDateProjection.daily[monthToDateProjection.daily.length - 1];
       const projection = simulate(
         durationDays,
         startDate,
-        startDate,
+        monthStart,
         includeContributions,
-        false
+        false,
+        currentDailyPoint.principal
       );
       const monthYearFmt = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' });
       $('statementInterest').textContent = preciseFmt.format(projection.interest);
@@ -458,21 +477,6 @@ export default function App() {
         }
       });
       const monthlyPoints = [...projectedByMonth.values()].sort((a, b) => a.date - b.date);
-      const monthStart = new Date(
-        startDate.getFullYear(),
-        startDate.getMonth(),
-        1,
-        12
-      );
-      const monthToDateProjection = simulate(
-        startDate.getDate() - 1,
-        monthStart,
-        monthStart,
-        includeContributions,
-        includeContributions
-      );
-      const currentDailyPoint =
-        monthToDateProjection.daily[monthToDateProjection.daily.length - 1];
       monthlyPoints[0] = {
         date: currentDailyPoint.date,
         amount: currentDailyPoint.earned,
