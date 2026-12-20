@@ -1424,10 +1424,6 @@ export default function App() {
             ✦ save<span>wise</span>
           </div>
 
-          <a className="top-statement-link" href="?view=statement" data-page-link="statement">
-            Bank interest statement <span aria-hidden="true">↗</span>
-          </a>
-
           <div className="tag">
             EARN · UPSKILL · INVEST
           </div>
