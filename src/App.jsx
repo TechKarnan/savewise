@@ -297,6 +297,7 @@ export default function App() {
       let d = addDays(start, day);
       let anchor = new Date(scheduleStart);
       anchor.setHours(12, 0, 0, 0);
+      if (d < anchor) return false;
       const offset = Math.round((d.getTime() - anchor.getTime()) / 86_400_000);
 
       if (offset === 0) return true;
@@ -432,29 +433,19 @@ export default function App() {
       const projectionYears = interestOnly ? 1 : Math.max(0.1, enteredYears);
       const durationDays = Math.max(1, Math.round(projectionYears * 365));
       const includeContributions = !interestOnly;
-      const monthStart = new Date(
+      const nextMonthStart = new Date(
         startDate.getFullYear(),
-        startDate.getMonth(),
+        startDate.getMonth() + 1,
         1,
         12
       );
-      const monthToDateProjection = simulate(
-        startDate.getDate() - 1,
-        monthStart,
-        monthStart,
-        includeContributions,
-        includeContributions
-      );
-      const currentDailyPoint =
-        monthToDateProjection.daily[monthToDateProjection.daily.length - 1];
       const projection = simulate(
         durationDays,
         startDate,
-        monthStart,
-        includeContributions,
-        false,
-        currentDailyPoint.principal
+        nextMonthStart,
+        includeContributions
       );
+      const currentDailyPoint = projection.daily[0];
       const monthYearFmt = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' });
       $('statementInterest').textContent = preciseFmt.format(projection.interest);
       $('statementInterestLabel').textContent = 'Projected funds over selected duration';
@@ -506,7 +497,7 @@ export default function App() {
 
       $('statementActivityCount').textContent = `${pagePoints.length} months shown`;
       $('statementPeriodTypeFoot').textContent =
-        'Simple interest · earned funds are not reinvested';
+        'Current month uses Investments only · regular contributions begin next month';
 
       const width = Math.max(960, pagePoints.length * 34 + 110);
       const height = 360;
@@ -533,7 +524,7 @@ export default function App() {
         `Daily funds projection from ${monthYearFmt.format(pageStartDate)} through ${monthYearFmt.format(pageEndDate)}. Each point shows the latest daily funds value in that month.`
       );
       const description = document.createElementNS(svgNamespace, 'desc');
-      description.textContent = 'The solid marker shows today’s daily funds amount. Outlined markers show projected month-end daily funds. Projections use simple interest; earned funds are not reinvested.';
+      description.textContent = 'The solid marker shows daily funds on the Investments amount only. Outlined markers show projected month-end daily funds after regular contributions begin next month. Projections use simple interest; earned funds are not reinvested.';
       svg.appendChild(description);
 
       const addSvgElement = (tag, attributes) => {
@@ -1062,10 +1053,16 @@ export default function App() {
         Math.round(years * 365)
       );
 
-      let sim = simulate(days, undefined, undefined, includeContributions);
-      let daily = sim.daily;
       let today = new Date();
       today.setHours(12, 0, 0, 0);
+      let nextMonthStart = new Date(
+        today.getFullYear(),
+        today.getMonth() + 1,
+        1,
+        12
+      );
+      let sim = simulate(days, today, nextMonthStart, includeContributions);
+      let daily = sim.daily;
       calendarDateKey = [
         today.getFullYear(),
         today.getMonth(),
@@ -1086,15 +1083,13 @@ export default function App() {
       let monthToDateSim = simulate(
         elapsedMonthDays,
         monthStart,
-        monthStart,
-        includeContributions,
+        nextMonthStart,
         includeContributions
       );
       let fullMonthSim = simulate(
         daysInMonth - 1,
         monthStart,
-        monthStart,
-        includeContributions,
+        nextMonthStart,
         includeContributions
       );
       let todayInterest =
@@ -1221,13 +1216,13 @@ export default function App() {
         $('monthlyInterestForecastValue').textContent =
           compact(projectedMonthInterest);
         $('monthlyInterestForecastDetail').textContent =
-          'Estimated for all ' + daysInMonth + ' days of this month.';
+          'Investments only this month; regular contributions begin next month.';
 
         $('todayInterestValue').textContent = compact(todayInterest);
         $('cumulativeInterestValue').textContent = compact(cumulativeInterest);
         $('interestProgressNote').textContent = interestOnly
           ? '0-year duration shows a 1-year projection with regular contributions excluded.'
-          : 'Estimated funds use your current savings inputs. Actual returns may differ.';
+          : 'Simple interest on Investments this month; regular contributions begin next month.';
         updateTimeProgress();
       }
 
@@ -2071,7 +2066,7 @@ export default function App() {
             <section className="statement-activity-panel" aria-labelledby="statementActivityTitle">
               <div className="statement-activity-heading">
                 <div>
-                  <span className="statement-kicker">MAIN CALCULATOR INPUTS · SIMPLE INTEREST</span>
+                  <span className="statement-kicker">INVESTMENTS ONLY THIS MONTH · CONTRIBUTIONS FROM NEXT MONTH</span>
                   <h2 id="statementActivityTitle">Daily funds by month</h2>
                 </div>
                 <span className="statement-activity-count" id="statementActivityCount">Preparing projection</span>
@@ -2085,7 +2080,7 @@ export default function App() {
                 <div id="statementActivityChart" className="statement-activity-chart" />
               </div>
               <div className="statement-activity-foot">
-                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-current" aria-hidden="true" />Current daily funds</span>
+                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-current" aria-hidden="true" />Current daily funds · Investments only</span>
                 <span className="statement-activity-key"><i className="statement-activity-legend-dot is-projected" aria-hidden="true" />Projected month-end daily funds · no reinvestment</span>
                 <span>Projection is illustrative, not guaranteed</span>
               </div>
