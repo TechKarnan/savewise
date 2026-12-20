@@ -349,9 +349,6 @@ export default function CompanyStatementInsights({
         </p>
       </article>
 
-      <p className="statement-insight-caveat">
-        The Total funds metric includes bank investments entered on the dashboard. Monthly and cumulative charts show only the supplied historical period totals; current bank investments are not assigned to past months.
-      </p>
     </section>
   );
 }

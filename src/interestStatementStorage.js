@@ -5,6 +5,8 @@ export const interestStatementStorageKey = 'savewise.interest-statement-entries.
 export const interestStatementUpdatedEvent = 'savewise:interest-statement-updated';
 const legacyDemoTransferStorageKey = 'savewise.payment-demo-transfers.v1';
 const calculationMethod = 'effective-daily-compound-v1';
+const demoTransferRecipient = 'Preetham Investment Bank';
+const legacyDemoTransferRecipient = 'Preetham Private Limited';
 const configByBankId = new Map(
   dailyInterestSimulationConfig.banks.map(config => [config.bankId, config])
 );
@@ -23,7 +25,7 @@ export function getInterestStatementEntries() {
       : entry.type === 'scheduled-estimate'
         ? typeof entry.bankId !== 'string'
         : entry.type === 'demo-transfer'
-          ? entry.recipient !== 'Preetham Private Limited'
+          ? ![demoTransferRecipient, legacyDemoTransferRecipient].includes(entry.recipient)
           : true)
   )) {
     throw new Error('Saved interest statement entries are invalid.');
@@ -31,7 +33,12 @@ export function getInterestStatementEntries() {
 
   let migrated = false;
   const currentEntries = entries.map(entry => {
-    if (entry.type === 'demo-transfer' || entry.calculationMethod === calculationMethod) return entry;
+    if (entry.type === 'demo-transfer') {
+      if (entry.recipient !== legacyDemoTransferRecipient) return entry;
+      migrated = true;
+      return { ...entry, recipient: demoTransferRecipient };
+    }
+    if (entry.calculationMethod === calculationMethod) return entry;
 
     const config = configByBankId.get(entry.bankId);
     if (!config) return entry;
@@ -70,7 +77,7 @@ export function getInterestStatementEntries() {
         type: 'demo-transfer',
         date: `${createdAt.getFullYear()}-${String(createdAt.getMonth() + 1).padStart(2, '0')}-${String(createdAt.getDate()).padStart(2, '0')}`,
         amount: transfer.amount,
-        recipient: 'Preetham Private Limited',
+        recipient: demoTransferRecipient,
         createdAt: transfer.createdAt
       });
       migrated = true;
@@ -115,7 +122,7 @@ export function recordDemoTransfer(amount) {
     type: 'demo-transfer',
     date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
     amount: roundedAmount,
-    recipient: 'Preetham Private Limited',
+    recipient: demoTransferRecipient,
     createdAt: now.toISOString()
   };
   entries.push(transfer);

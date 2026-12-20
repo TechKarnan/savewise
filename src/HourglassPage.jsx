@@ -508,14 +508,6 @@ export default function HourglassPage() {
             </div>
           </div>
 
-          <p className="compound-disclaimer">
-            The green line shows monthly interest paid out on the initial investment and monthly
-            non-compound investment. The gold line starts at ₹0 and shows only monthly compound
-            contributions, with interest reinvested monthly; it excludes the initial investment.
-            These are separate projections. Estimates use
-            the effective monthly equivalent of a {annualRatePercent}% annual rate and are
-            illustrative, not guaranteed.
-          </p>
         </section>
       </main>
     </section>

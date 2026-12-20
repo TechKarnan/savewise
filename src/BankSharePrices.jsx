@@ -621,9 +621,6 @@ export default function BankSharePrices({ cumulativeInterest }) {
       {error && <p className="share-quotes-error" role="alert">{error}</p>}
       {marketCapError && <p className="share-quotes-error" role="status">{marketCapError}</p>}
       {storageError && <p className="share-quotes-error" role="alert">{storageError}</p>}
-      <p className="bank-share-price-disclaimer">
-        Cap labels use each company’s rank in TradingView’s Indian market-cap scan: top 100 large-cap, next 150 mid-cap, remainder small-cap. Canara Bank is shown as Large-cap by classification override; labels are estimates, not the official AMFI list. Shares are allocated by each bank’s free-float market-cap weight, independently of cap labels. Only whole shares are held, so the remaining cash stays uninvested rather than being used to favor lower-priced stocks. Holdings are saved on this device and are not rebalanced daily. Quotes may be delayed and the TradingView scanner endpoint is undocumented.
-      </p>
     </section>
   );
 }

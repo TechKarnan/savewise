@@ -10,6 +10,7 @@ import PinLockScreen from './PinLockScreen.jsx';
 import StatementPaymentDemo from './StatementPaymentDemo.jsx';
 import InvestorTransferTotal from './InvestorTransferTotal.jsx';
 import CompanyPerformancePage from './CompanyPerformancePage.jsx';
+import CompanyBankLogo from './CompanyBankLogo.jsx';
 import {
   FestivalDecoration,
   FestivalEffects
@@ -106,12 +107,7 @@ export default function App() {
       $('investmentJarCoverage').textContent = formatDuration(monthsCovered);
       $('investmentJarCoverageLabel').textContent =
         `${formatDurationValue(monthsCovered)} ${monthsCovered >= 12 ? 'yrs' : 'mos'}`;
-      const jar = $('investmentJarGlass');
-      jar.style.setProperty('--jar-coverage-level', coverageLevel + '%');
-      jar.style.setProperty(
-        '--jar-remaining-level',
-        Math.max(0, 100 - coverageLevel) + '%'
-      );
+      $('investmentJarGaugeArc').style.strokeDashoffset = String(100 - coverageLevel);
       $('investmentJarNote').textContent =
         'Estimate uses 10% of total contributions as a one-time amount; excludes growth, inflation and taxes.';
     }
@@ -1170,7 +1166,7 @@ export default function App() {
         $('interestChart'),
         [
           {
-            name: 'Interest earned',
+            name: 'Turnover',
             values: visible.map(g => ({
               x: g.day,
               y: g.value,
@@ -1222,7 +1218,7 @@ export default function App() {
             values: labels
           },
           {
-            name: 'Interest earned',
+            name: 'Turnover',
             color: '#72bd91',
             values: sample.map(r => ({
               x: r.day,
@@ -1372,7 +1368,7 @@ export default function App() {
             : showingTechPulse
               ? 'Technology Industry Intelligence — Savewise'
               : showingCompany
-                ? 'Preetham Private Limited — Company Overview'
+                ? 'Preetham Investment Bank — Company Overview'
                 : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
@@ -1747,28 +1743,6 @@ export default function App() {
 
             </div>
 
-            <div className="note">
-              <b>
-                Calculation assumption
-              </b>
-
-              <br />
-
-              Interest compounds daily using
-              an effective daily rate of
-              (1 + annual rate)
-              <sup>1/365</sup>
-              − 1. Contributions are added
-              at the start of each contribution
-              period (including today for the
-              first period), then earn interest.
-              A 0-year duration uses a 1-year
-              interest-only calculation and
-              excludes regular contributions.
-              A 365-day year is used; leap days
-              are treated as ordinary days.
-            </div>
-
             <button
               type="button"
               id="calculateBtn"
@@ -1793,13 +1767,13 @@ export default function App() {
               className="investor-card-open"
               href="?view=company"
               data-page-link="company"
-              aria-label="Open Preetham Private Limited company performance"
+              aria-label="Open Preetham Investment Bank company performance"
             />
             <div className="investor-card-top">
-              <span className="investor-card-mark" aria-hidden="true">↗</span>
+              <CompanyBankLogo className="investor-card-mark" />
               <div>
                 <span className="investor-card-label">YOUR PERSONAL WEALTH VENTURE</span>
-                <h2>Preetham Private Limited</h2>
+                <h2>Preetham Investment Bank</h2>
               </div>
               <span className="investor-card-motto">EARN · UPSKILL · INVEST</span>
             </div>
@@ -1855,13 +1829,13 @@ export default function App() {
 
               <div className="metric">
                 <div className="label">
-                  Interest earned
+                  Turnover
                 </div>
 
                 <div
                   className="value"
                 >
-                  <span id="interest">—</span><em aria-label="Interest growing">↗</em>
+                  <span id="interest">—</span><em aria-label="Turnover growing">↗</em>
                 </div>
 
                 <div className="detail">
@@ -1940,7 +1914,7 @@ export default function App() {
 
                 <div>
                   <h2>
-                    Interest earned by interval
+                    Turnover by interval
                   </h2>
 
                   <p>
@@ -1960,7 +1934,7 @@ export default function App() {
               <div className="chart-wrap">
                 <canvas
                   id="interestChart"
-                  aria-label="Interest earned per interval bar chart"
+                  aria-label="Turnover per interval bar chart"
                 ></canvas>
               </div>
 
@@ -2091,7 +2065,7 @@ export default function App() {
 
                 <span>
                   <i className="dot dot-green"></i>
-                  Interest earned
+                  Turnover
                 </span>
 
                 <span>

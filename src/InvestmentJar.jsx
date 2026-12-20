@@ -32,15 +32,31 @@ export default function InvestmentJar() {
         </div>
 
         <div className="investment-jar-visual" aria-hidden="true">
-          <div className="investment-jar-neck" />
-          <div className="investment-jar-glass" id="investmentJarGlass">
-            <div className="investment-jar-remaining" />
-            <div className="investment-jar-coverage">
-              <span className="investment-jar-coverage-label" id="investmentJarCoverageLabel" />
+          <div className="investment-coverage-gauge">
+            <svg viewBox="0 0 120 120" className="investment-coverage-gauge-svg">
+              <defs>
+                <linearGradient id="investment-coverage-gradient" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0%" stopColor="#80d9a8" />
+                  <stop offset="100%" stopColor="#16875f" />
+                </linearGradient>
+              </defs>
+              <circle className="investment-coverage-gauge-track" cx="60" cy="60" r="48" />
+              <circle
+                id="investmentJarGaugeArc"
+                className="investment-coverage-gauge-arc"
+                cx="60"
+                cy="60"
+                r="48"
+                pathLength="100"
+                strokeDasharray="100"
+                strokeDashoffset="100"
+              />
+            </svg>
+            <div className="investment-coverage-gauge-center">
+              <strong id="investmentJarCoverageLabel" />
+              <span>of 10 yrs</span>
             </div>
-            <span className="investment-jar-shine" />
           </div>
-          <div className="investment-jar-base" />
         </div>
 
         <div className="investment-jar-values">
