@@ -12,7 +12,8 @@ const categories = [
   { id: 'ai', label: 'AI', icon: '✳', tag: 'AI concepts' },
   { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' },
   { id: 'javadsa', label: 'Java DSA', icon: 'DSA', tag: 'java dsa' },
-  { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA', tag: 'java problem solving' }
+  { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA', tag: 'java problem solving' },
+  { id: 'corefinance', label: 'Core Finance', icon: '₹', href: 'https://www.khanacademy.org/economics-finance-domain/core-finance' }
 ];
 
 export default function TechIndustryPage({ active }) {
@@ -39,20 +40,27 @@ export default function TechIndustryPage({ active }) {
           </div>
 
           <div className="daily-tech-topic-grid" aria-label="Technology topics">
-            {categories.map(category => (
-              <a
-                className="daily-tech-topic-card"
-                key={category.id}
-                href={`https://dev.to/search?utf8=%E2%9C%93&q=${encodeURIComponent(category.tag).replace(/%20/g, '+')}+`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Search DEV Community for ${category.tag}`}
-              >
-                <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
-                <span className="daily-tech-topic-label">{category.label}</span>
-                <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
-              </a>
-            ))}
+            {categories.map(category => {
+              const isExternalCourse = Boolean(category.href);
+              const href = category.href ||
+                `https://dev.to/search?utf8=%E2%9C%93&q=${encodeURIComponent(category.tag).replace(/%20/g, '+')}+`;
+              return (
+                <a
+                  className="daily-tech-topic-card"
+                  key={category.id}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={isExternalCourse
+                    ? `Open ${category.label} on Khan Academy`
+                    : `Search DEV Community for ${category.tag}`}
+                >
+                  <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
+                  <span className="daily-tech-topic-label">{category.label}</span>
+                  <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
+                </a>
+              );
+            })}
           </div>
         </section>
       </main>

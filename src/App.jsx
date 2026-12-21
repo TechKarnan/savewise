@@ -58,6 +58,118 @@ function RbiSymbol({ className }) {
   );
 }
 
+function formatCompactRupees(value) {
+  const units = [
+    { threshold: 10_000_000, divisor: 10_000_000, suffix: 'Cr' },
+    { threshold: 100_000, divisor: 100_000, suffix: 'L' },
+    { threshold: 1_000, divisor: 1_000, suffix: 'K' }
+  ];
+  const unit = units.find(({ threshold }) => value >= threshold);
+  return unit
+    ? `₹${(value / unit.divisor).toFixed(1)}${unit.suffix}`
+    : `₹${value.toFixed(1)}`;
+}
+
+function CompoundingIllustration() {
+  const [hoverDay, setHoverDay] = useState(null);
+  const days = 30;
+  const finalAmount = 2 ** days;
+  const plot = { left: 28, right: 292, top: 32, bottom: 155 };
+  const points = Array.from({ length: days + 1 }, (_, day) => {
+    const x = plot.left + (plot.right - plot.left) * day / days;
+    const y = plot.bottom - (plot.bottom - plot.top) * (2 ** day) / finalAmount;
+    return { x, y };
+  });
+  const linePath = points
+    .map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
+    .join(' ');
+  const areaPath = `${linePath} L${plot.right},${plot.bottom} L${plot.left},${plot.bottom} Z`;
+  const hoverPoint = hoverDay === null ? null : points[hoverDay];
+  const tooltipWidth = 112;
+  const tooltipX = hoverPoint
+    ? Math.max(2, Math.min(320 - tooltipWidth - 2, hoverPoint.x - tooltipWidth / 2))
+    : 0;
+  const tooltipY = hoverPoint
+    ? hoverPoint.y < plot.top + 38
+      ? hoverPoint.y + 10
+      : hoverPoint.y - 30
+    : 0;
+
+  return (
+    <section className="panel compounding-demo-panel" aria-labelledby="compoundingDemoTitle">
+      <div className="compounding-demo-heading">
+        <span className="wealth-kicker">THE POWER OF COMPOUNDING</span>
+        <h2 id="compoundingDemoTitle">₹1 doubled daily for 30 days</h2>
+        <p>As the balance grows, each doubling adds more than the last.</p>
+      </div>
+      <svg
+        className="compounding-demo-chart"
+        viewBox="0 0 320 200"
+        role="img"
+        aria-label={`Illustrative exponential growth: one rupee doubled daily reaches ${new Intl.NumberFormat('en-IN').format(finalAmount)} rupees after 30 doublings.`}
+        onPointerMove={event => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const chartX = (event.clientX - bounds.left) / bounds.width * 320;
+          const progress = (chartX - plot.left) / (plot.right - plot.left);
+          setHoverDay(Math.round(Math.min(days, Math.max(0, progress * days))));
+        }}
+        onPointerLeave={() => setHoverDay(null)}
+      >
+        <defs>
+          <linearGradient id="compounding-demo-fill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#35a873" stopOpacity=".2" />
+            <stop offset="100%" stopColor="#35a873" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[plot.top, (plot.top + plot.bottom) / 2, plot.bottom].map(y => (
+          <line
+            key={y}
+            className="compounding-demo-gridline"
+            x1={plot.left}
+            x2={plot.right}
+            y1={y}
+            y2={y}
+          />
+        ))}
+        <path className="compounding-demo-area" d={areaPath} />
+        <path className="compounding-demo-line" d={linePath} pathLength="1" />
+        <circle className="compounding-demo-start" cx={points[0].x} cy={points[0].y} r="3" />
+        <circle className="compounding-demo-end" cx={points[days].x} cy={points[days].y} r="4" />
+        <text
+          className="compounding-demo-value"
+          x={plot.right - 2}
+          y={plot.top - 5}
+          textAnchor="end"
+          opacity={hoverDay === null ? 1 : 0}
+        >
+          {formatCompactRupees(finalAmount)}
+        </text>
+        {hoverPoint && (
+          <g className="compounding-demo-hover" aria-hidden="true">
+            <line
+              className="compounding-demo-hover-guide"
+              x1={hoverPoint.x}
+              x2={hoverPoint.x}
+              y1={plot.top}
+              y2={plot.bottom}
+            />
+            <circle className="compounding-demo-hover-dot" cx={hoverPoint.x} cy={hoverPoint.y} r="4" />
+            <g transform={`translate(${tooltipX},${tooltipY})`}>
+              <rect width={tooltipWidth} height="21" rx="6" />
+              <text x={tooltipWidth / 2} y="14" textAnchor="middle">
+                Day {hoverDay} · {formatCompactRupees(2 ** hoverDay)}
+              </text>
+            </g>
+          </g>
+        )}
+        <text className="compounding-demo-axis-label" x={plot.left} y="187" textAnchor="start">Day 0</text>
+        <text className="compounding-demo-axis-label" x={(plot.left + plot.right) / 2} y="187" textAnchor="middle">Day 15</text>
+        <text className="compounding-demo-axis-label" x={plot.right} y="187" textAnchor="end">Day 30</text>
+      </svg>
+    </section>
+  );
+}
+
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [currentView, setCurrentView] = useState(
@@ -1746,6 +1858,7 @@ export default function App() {
               Charts by TradingView
             </a>
           </section>
+          <CompoundingIllustration />
           </div>
 
           <div className="right">
