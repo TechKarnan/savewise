@@ -4,12 +4,11 @@ const goldQuoteSymbol = 'MCX:GOLD1!';
 const quoteApi = 'https://scanner.tradingview.com/global/scan';
 const quoteRefreshInterval = 60_000;
 const investmentAmount = 100_000;
-const portfolioStorageKey = 'savewise-gold-investment-v1';
 const purchaseDate = '2026-12-01';
 const purchasePricePerOunce = 387_625.53018;
 const gramsPerTroyOunce = 31.1034768;
 const purchasePricePer10g = purchasePricePerOunce * 10 / gramsPerTroyOunce;
-const purchaseTimestamp = Date.parse(`${purchaseDate}T00:00:00+05:30`) / 1000;
+const goldGrams = investmentAmount / (purchasePricePer10g / 10);
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -17,99 +16,14 @@ const inr = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 2
 });
 
-function formatSignedMoney(value) {
-  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${inr.format(Math.abs(value))}`;
-}
-
-function formatSignedPercent(value) {
-  return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
-}
-
-function isValidPortfolio(value) {
-  return (value?.version === 1 || value?.version === 2) &&
-    value.investedAmount === investmentAmount &&
-    Number.isFinite(value.goldGrams) &&
-    value.goldGrams > 0 &&
-    Number.isFinite(value.purchasePricePer10g) &&
-    value.purchasePricePer10g > 0 &&
-    Number.isFinite(value.purchasedAt) &&
-    value.purchasedAt > 0;
-}
-
-function createDecemberPortfolio() {
-  return {
-    version: 2,
-    investedAmount: investmentAmount,
-    goldGrams: investmentAmount / (purchasePricePer10g / 10),
-    purchasePricePer10g,
-    purchaseDate,
-    purchasedAt: purchaseTimestamp
-  };
-}
-
 export default function GoldInvestmentTracker() {
   const sectionRef = useRef(null);
   const requestRef = useRef(null);
-  const portfolioRef = useRef(null);
   const [quote, setQuote] = useState(null);
-  const [portfolio, setPortfolio] = useState(null);
-  const [storageReady, setStorageReady] = useState(false);
   const [error, setError] = useState('');
-  const [storageError, setStorageError] = useState('');
-
-  const savePortfolio = useCallback(nextPortfolio => {
-    portfolioRef.current = nextPortfolio;
-    setPortfolio(nextPortfolio);
-    try {
-      localStorage.setItem(portfolioStorageKey, JSON.stringify(nextPortfolio));
-      setStorageError('');
-    } catch {
-      setStorageError('Could not save your gold investment to this device. It may not persist after closing this page.');
-    }
-  }, []);
-
-  useEffect(() => {
-    let saved;
-    try {
-      saved = localStorage.getItem(portfolioStorageKey);
-    } catch {
-      setStorageError('Local storage is unavailable. Gold tracking will only last until this page is closed.');
-      const decemberPortfolio = createDecemberPortfolio();
-      portfolioRef.current = decemberPortfolio;
-      setPortfolio(decemberPortfolio);
-      setStorageReady(true);
-      return;
-    }
-
-    if (saved !== null) {
-      let parsed;
-      try {
-        parsed = JSON.parse(saved);
-      } catch {
-        setStorageError('Saved gold investment data could not be read and was left unchanged.');
-        setStorageReady(true);
-        return;
-      }
-
-      if (!isValidPortfolio(parsed)) {
-        setStorageError('Saved gold investment data is invalid and was left unchanged.');
-      } else {
-        const decemberPortfolio = createDecemberPortfolio();
-        const isDecemberBaseline = parsed.version === decemberPortfolio.version &&
-          parsed.purchaseDate === decemberPortfolio.purchaseDate &&
-          parsed.purchasePricePer10g === decemberPortfolio.purchasePricePer10g &&
-          parsed.goldGrams === decemberPortfolio.goldGrams;
-        savePortfolio(isDecemberBaseline ? parsed : decemberPortfolio);
-      }
-    } else {
-      savePortfolio(createDecemberPortfolio());
-    }
-
-    setStorageReady(true);
-  }, [savePortfolio]);
 
   const loadQuote = useCallback(async () => {
-    if (!storageReady || document.hidden || sectionRef.current?.closest('.share-market-page')?.hidden) {
+    if (document.hidden || sectionRef.current?.closest('.share-market-page')?.hidden) {
       return;
     }
 
@@ -127,7 +41,7 @@ export default function GoldInvestmentTracker() {
             tickers: [goldQuoteSymbol],
             query: { types: [] }
           },
-          columns: ['name', 'close', 'change', 'change_abs', 'update_time']
+          columns: ['name', 'close']
         }),
         signal: controller.signal
       });
@@ -142,20 +56,14 @@ export default function GoldInvestmentTracker() {
         : null;
       if (
         !Array.isArray(quoteData) ||
-        !Number.isFinite(quoteData[1]) || quoteData[1] <= 0 ||
-        !Number.isFinite(quoteData[2]) ||
-        !Number.isFinite(quoteData[3]) ||
-        !Number.isFinite(quoteData[4]) || quoteData[4] <= 0
+        !Number.isFinite(quoteData[1]) || quoteData[1] <= 0
       ) {
         throw new Error(`Quote data is unavailable for ${goldQuoteSymbol}`);
       }
 
       if (requestRef.current === controller) {
         const nextQuote = {
-          pricePer10g: quoteData[1],
-          changePercent: quoteData[2],
-          changePer10g: quoteData[3],
-          timestamp: quoteData[4]
+          pricePer10g: quoteData[1]
         };
         setQuote(nextQuote);
       }
@@ -168,10 +76,9 @@ export default function GoldInvestmentTracker() {
         requestRef.current = null;
       }
     }
-  }, [storageReady]);
+  }, []);
 
   useEffect(() => {
-    if (!storageReady) return undefined;
     const section = sectionRef.current;
     const page = section?.closest('.share-market-page');
     if (!section || !page) return undefined;
@@ -193,21 +100,11 @@ export default function GoldInvestmentTracker() {
       requestRef.current?.abort();
       requestRef.current = null;
     };
-  }, [loadQuote, storageReady]);
+  }, [loadQuote]);
 
-  const currentValue = quote && portfolio
-    ? portfolio.goldGrams * quote.pricePer10g / 10
+  const currentValue = quote
+    ? goldGrams * quote.pricePer10g / 10
     : null;
-  const dailyChange = quote && portfolio
-    ? portfolio.goldGrams * quote.changePer10g / 10
-    : null;
-  const dailyTrend = dailyChange === null
-    ? 'is-unchanged'
-    : dailyChange > 0
-      ? 'is-up'
-      : dailyChange < 0
-        ? 'is-down'
-        : 'is-unchanged';
 
   return (
     <section
@@ -223,20 +120,27 @@ export default function GoldInvestmentTracker() {
       </div>
       <div className="gold-investment-values" aria-live="polite">
         <article className="gold-investment-metric">
+          <span>Invested · {new Date(`${purchaseDate}T00:00:00`).toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          })} close</span>
+          <strong>{inr.format(investmentAmount)}</strong>
+        </article>
+        <article className="gold-investment-metric">
+          <span>Gold acquired</span>
+          <strong>{goldGrams.toFixed(3)} g</strong>
+        </article>
+        <article className="gold-investment-metric">
           <span>Estimated current value</span>
           <strong>{currentValue === null ? '—' : inr.format(currentValue)}</strong>
         </article>
-        <article className={`gold-investment-metric ${dailyTrend}`}>
-          <span>Latest session change</span>
-          <strong>
-            {dailyChange === null ? '—' : formatSignedMoney(dailyChange)}
-            {quote && <small>{formatSignedPercent(quote.changePercent)}</small>}
-          </strong>
-        </article>
+        <p className="gold-investment-note">
+          Hypothetical MCX gold value from {purchaseDate}; excludes physical-gold taxes, making charges, and fees.
+        </p>
       </div>
 
       {error && <p className="share-quotes-error" role="alert">{error}</p>}
-      {storageError && <p className="share-quotes-error" role="alert">{storageError}</p>}
     </section>
   );
 }

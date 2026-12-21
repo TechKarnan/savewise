@@ -15,12 +15,10 @@ const quoteColumns = [
   'close',
   'change',
   'change_abs',
-  'update_time',
-  'float_shares_outstanding'
+  'update_time'
 ];
-const portfolioStorageKey = 'savewise-bank-index-portfolio-v1';
-const portfolioBudget = 100_000;
 const comparisonInvestmentDate = '16 Dec 2026';
+const portfolioInvestment = 100_000;
 const comparisonClosingPrices = {
   axis: 1435.5,
   canara: 126.3,
@@ -28,12 +26,30 @@ const comparisonClosingPrices = {
   kotak: 516.1,
   ujjivan: 51.27
 };
+const indexWeights = {
+  axis: 0.4746,
+  canara: 0.0443,
+  idfc: 0.0587,
+  kotak: 0.4121,
+  ujjivan: 0.0102
+};
+const totalIndexWeight = Object.values(indexWeights).reduce(
+  (total, weight) => total + weight,
+  0
+);
+const fixedHoldings = Object.fromEntries(banks.map(bank => {
+  const weight = indexWeights[bank.id] / totalIndexWeight;
+  const allocation = portfolioInvestment * weight;
+  return [bank.id, {
+    shares: Math.floor(allocation / comparisonClosingPrices[bank.id]),
+    weight,
+    allocation
+  }];
+}));
 const marketCapCategoryOverrides = {
   canara: 'Large-cap'
 };
 const marketCapRankingRange = [0, 600];
-const marketCloseHour = 15;
-const marketCloseMinute = 30;
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -57,30 +73,21 @@ function formatSignedMoney(value) {
   return `${value > 0 ? '+' : value < 0 ? '−' : ''}${inr.format(Math.abs(value))}`;
 }
 
-function getPortfolioLiveValue(portfolio, quotes) {
+function getPortfolioLiveValue(quotes) {
   return banks.reduce((total, bank) => {
     const quote = quotes[bank.id];
-    return total + (quote ? portfolio.holdings[bank.id].shares * quote.price : 0);
+    return total + (quote ? fixedHoldings[bank.id].shares * quote.price : 0);
   }, 0);
 }
 
-function getPortfolioValueAtComparisonClose(portfolio) {
+function getPortfolioValueAtComparisonClose() {
   return banks.reduce(
-    (total, bank) => total + portfolio.holdings[bank.id].shares * comparisonClosingPrices[bank.id],
+    (total, bank) => total + fixedHoldings[bank.id].shares * comparisonClosingPrices[bank.id],
     0
   );
 }
 
-function getPortfolioPreviousCloseValue(portfolio) {
-  return banks.reduce((total, bank) => {
-    const closePrice = portfolio.previousClosePrices?.[bank.id];
-    return total + (Number.isFinite(closePrice)
-      ? portfolio.holdings[bank.id].shares * closePrice
-      : 0);
-  }, 0);
-}
-
-function getSignedDailyChange(portfolio, quotes) {
+function getSignedDailyChange(quotes) {
   return banks.reduce((total, bank) => {
     const quote = quotes[bank.id];
     if (!quote) return total;
@@ -89,31 +96,8 @@ function getSignedDailyChange(portfolio, quotes) {
       : quote.change > 0
         ? Math.abs(quote.changeAbs)
         : 0;
-    return total + portfolio.holdings[bank.id].shares * signedChangeAbs;
+    return total + fixedHoldings[bank.id].shares * signedChangeAbs;
   }, 0);
-}
-
-function getIstNow() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  return {
-    date: `${values.year}-${values.month}-${values.day}`,
-    hour: Number(values.hour),
-    minute: Number(values.minute)
-  };
-}
-
-function isAtOrAfterMarketClose(istNow) {
-  return istNow.hour > marketCloseHour ||
-    (istNow.hour === marketCloseHour && istNow.minute >= marketCloseMinute);
 }
 
 function getMarketCapCategories(rows) {
@@ -152,93 +136,6 @@ function getMarketCapCategories(rows) {
   }));
 }
 
-function isValidPortfolio(value) {
-  return value?.version === 1 &&
-    value.investedAmount === portfolioBudget &&
-    (!Object.hasOwn(value, 'previousCloseValue') || (Number.isFinite(value.previousCloseValue) && value.previousCloseValue >= 0)) &&
-    (!Object.hasOwn(value, 'previousClosePrices') || Object.values(value.previousClosePrices || {}).every(price => Number.isFinite(price) && price > 0)) &&
-    (!Object.hasOwn(value, 'closeValueDate') || value.closeValueDate === null || typeof value.closeValueDate === 'string') &&
-    (!Object.hasOwn(value, 'todaysChange') || Number.isFinite(value.todaysChange)) &&
-    (!Object.hasOwn(value, 'closeSaved') || typeof value.closeSaved === 'boolean') &&
-    (!Object.hasOwn(value, 'todaysChange') || Number.isFinite(value.todaysChange)) &&
-    Number.isFinite(value.cash) && value.cash >= 0 &&
-    Number.isFinite(value.purchaseCost) && value.purchaseCost >= 0 &&
-    banks.every(bank =>
-      Number.isInteger(value.holdings?.[bank.id]?.shares) &&
-      value.holdings[bank.id].shares >= 0 &&
-      Number.isFinite(value.holdings[bank.id].weight) &&
-      value.holdings[bank.id].weight > 0 &&
-      Number.isFinite(value.holdings[bank.id].allocation) &&
-      value.holdings[bank.id].allocation > 0
-    );
-}
-
-function alignLegacyPortfolio(portfolio, quotes) {
-  if (portfolio.allocationMethod === 'float-market-cap-whole-share-v2') {
-    return portfolio;
-  }
-
-  let cash = portfolio.cash;
-  const holdings = Object.fromEntries(
-    banks.map(bank => [bank.id, { ...portfolio.holdings[bank.id] }])
-  );
-  banks.forEach(bank => {
-    const price = quotes[bank.id].price;
-    const sharesAtMarketCapWeight = Math.floor(holdings[bank.id].allocation / price);
-    const sharesToMoveToCash = Math.max(0, holdings[bank.id].shares - sharesAtMarketCapWeight);
-    holdings[bank.id].shares -= sharesToMoveToCash;
-    cash += sharesToMoveToCash * price;
-  });
-
-  return {
-    ...portfolio,
-    holdings,
-    cash,
-    allocationMethod: 'float-market-cap-whole-share-v2'
-  };
-}
-
-function createPortfolio(quotes) {
-  const totalFreeFloatMarketCap = banks.reduce(
-    (total, bank) => total + quotes[bank.id].freeFloatMarketCap,
-    0
-  );
-  const holdings = {};
-  let purchaseCost = 0;
-
-  banks.forEach(bank => {
-    const quote = quotes[bank.id];
-    const weight = quote.freeFloatMarketCap / totalFreeFloatMarketCap;
-    const allocation = portfolioBudget * weight;
-    const shares = Math.floor(allocation / quote.price);
-    purchaseCost += shares * quote.price;
-    holdings[bank.id] = { shares, weight, allocation };
-  });
-  const initialCash = portfolioBudget - purchaseCost;
-  const istNow = getIstNow();
-  const initialValue = banks.reduce(
-    (total, bank) => total + holdings[bank.id].shares * quotes[bank.id].price,
-    0
-  );
-
-  return {
-    version: 1,
-    investedAmount: portfolioBudget,
-    purchaseCost,
-    cash: initialCash,
-    previousCloseValue: initialValue,
-    previousClosePrices: Object.fromEntries(
-      banks.map(bank => [bank.id, quotes[bank.id].price])
-    ),
-    lastKnownValue: initialValue,
-    todaysChange: 0,
-    closeSaved: false,
-    closeValueDate: null,
-    investedAt: new Date().toISOString(),
-    allocationMethod: 'float-market-cap-whole-share-v2',
-    holdings
-  };
-}
 
 function BankSharePriceCard({ bank, quote, holding, marketCapCategory, loading }) {
   const symbol = bankQuoteSymbols[bank.id];
@@ -302,78 +199,13 @@ function BankSharePriceCard({ bank, quote, holding, marketCapCategory, loading }
 export default function BankSharePrices({ cumulativeInterest }) {
   const sectionRef = useRef(null);
   const requestRef = useRef(null);
-  const portfolioRef = useRef(null);
-  const storageBlockedRef = useRef(false);
   const [quotes, setQuotes] = useState({});
   const [marketCapCategories, setMarketCapCategories] = useState({});
-  const [portfolio, setPortfolio] = useState(null);
-  const [storageReady, setStorageReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [marketCapError, setMarketCapError] = useState('');
-  const [storageError, setStorageError] = useState('');
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(portfolioStorageKey);
-      if (saved !== null) {
-        const parsed = JSON.parse(saved);
-        if (!isValidPortfolio(parsed)) {
-          storageBlockedRef.current = true;
-          setStorageError('Saved portfolio data is invalid. It was left unchanged; clear this app’s saved portfolio data to start a new one.');
-        } else {
-          const istNow = getIstNow();
-          const alreadyClosedToday = parsed.closeValueDate === istNow.date &&
-            isAtOrAfterMarketClose(istNow);
-          const normalized = {
-            ...parsed,
-            previousClosePrices: parsed.previousClosePrices &&
-              Object.values(parsed.previousClosePrices).every(price => Number.isFinite(price) && price > 0)
-                ? parsed.previousClosePrices
-                : null,
-            closeValueDate: alreadyClosedToday &&
-              parsed.previousCloseValue === portfolioBudget
-                ? null
-                : parsed.closeValueDate,
-            previousCloseValue: alreadyClosedToday &&
-              Number.isFinite(parsed.lastKnownValue) &&
-              parsed.previousCloseValue === portfolioBudget
-                ? parsed.lastKnownValue
-                : Number.isFinite(parsed.previousCloseValue)
-              ? parsed.previousCloseValue
-              : portfolioBudget,
-            lastKnownValue: Number.isFinite(parsed.lastKnownValue)
-              ? parsed.lastKnownValue
-              : parsed.investedAmount,
-            todaysChange: alreadyClosedToday &&
-              Number.isFinite(parsed.todaysChange)
-                ? parsed.todaysChange
-                : 0
-          };
-          portfolioRef.current = normalized;
-          setPortfolio(normalized);
-        }
-      }
-    } catch {
-      setStorageError('Local storage is unavailable. Your portfolio will only be kept until this page is closed.');
-    } finally {
-      setStorageReady(true);
-    }
-  }, []);
-
-  const savePortfolio = useCallback(nextPortfolio => {
-    portfolioRef.current = nextPortfolio;
-    setPortfolio(nextPortfolio);
-    try {
-      localStorage.setItem(portfolioStorageKey, JSON.stringify(nextPortfolio));
-      setStorageError('');
-    } catch {
-      setStorageError('Could not save your portfolio to local storage. Your current session will continue, but the portfolio may not persist after closing this page.');
-    }
-  }, []);
 
   const loadQuotes = useCallback(async () => {
-    if (!storageReady) return;
     if (document.hidden || sectionRef.current?.closest('.share-market-page')?.hidden) return;
 
     requestRef.current?.abort();
@@ -414,8 +246,7 @@ export default function BankSharePrices({ cumulativeInterest }) {
           !Number.isFinite(data[1]) || data[1] <= 0 ||
           !Number.isFinite(data[2]) ||
           !Number.isFinite(data[3]) ||
-          !Number.isFinite(data[4]) || data[4] <= 0 ||
-          !Number.isFinite(data[5]) || data[5] <= 0
+          !Number.isFinite(data[4]) || data[4] <= 0
         ) {
           throw new Error(`Quote data is unavailable for ${symbol}`);
         }
@@ -424,55 +255,12 @@ export default function BankSharePrices({ cumulativeInterest }) {
           price: data[1],
           change: data[2],
           changeAbs: data[3],
-          timestamp: data[4],
-          freeFloatMarketCap: data[1] * data[5]
+          timestamp: data[4]
         }];
       }));
 
       if (requestRef.current === controller) {
         setQuotes(nextQuotes);
-        if (!portfolioRef.current && !storageBlockedRef.current) {
-          savePortfolio(createPortfolio(nextQuotes));
-        } else if (portfolioRef.current) {
-          let alignedPortfolio = alignLegacyPortfolio(portfolioRef.current, nextQuotes);
-          const istNow = getIstNow();
-          const dailyChange = getSignedDailyChange(alignedPortfolio, nextQuotes);
-          const liveValue = banks.reduce(
-            (total, bank) => total + alignedPortfolio.holdings[bank.id].shares * nextQuotes[bank.id].price,
-            0
-          );
-          const canRollClose = isAtOrAfterMarketClose(istNow) &&
-            alignedPortfolio.closeValueDate !== istNow.date;
-          if (canRollClose) {
-            alignedPortfolio = {
-              ...alignedPortfolio,
-              previousCloseValue: liveValue,
-              previousClosePrices: Object.fromEntries(
-                banks.map(bank => [bank.id, nextQuotes[bank.id].price])
-              ),
-              todaysChange: dailyChange,
-              closeValueDate: istNow.date,
-              lastKnownValue: liveValue
-            };
-          } else {
-            alignedPortfolio = {
-              ...alignedPortfolio,
-              todaysChange: isAtOrAfterMarketClose(istNow) &&
-                alignedPortfolio.closeValueDate === istNow.date
-                  ? (alignedPortfolio.todaysChange ?? 0)
-                  : dailyChange,
-              lastKnownValue: liveValue
-            };
-          }
-          if (
-            alignedPortfolio.previousCloseValue === undefined ||
-            alignedPortfolio.lastKnownValue !== portfolioRef.current.lastKnownValue ||
-            alignedPortfolio.closeValueDate !== portfolioRef.current.closeValueDate ||
-            alignedPortfolio !== portfolioRef.current
-          ) {
-            savePortfolio(alignedPortfolio);
-          }
-        }
       }
 
       try {
@@ -521,10 +309,9 @@ export default function BankSharePrices({ cumulativeInterest }) {
         setLoading(false);
       }
     }
-  }, [savePortfolio, storageReady]);
+  }, []);
 
   useEffect(() => {
-    if (!storageReady) return undefined;
     const section = sectionRef.current;
     if (!section) return undefined;
     const page = section.closest('.share-market-page') || section;
@@ -543,14 +330,10 @@ export default function BankSharePrices({ cumulativeInterest }) {
       requestRef.current?.abort();
       requestRef.current = null;
     };
-  }, [loadQuotes, storageReady]);
+  }, [loadQuotes]);
 
-  const dailyChange = portfolio
-    ? getSignedDailyChange(portfolio, quotes)
-    : 0;
-  const currentValue = portfolio
-    ? getPortfolioLiveValue(portfolio, quotes)
-    : 0;
+  const dailyChange = getSignedDailyChange(quotes);
+  const currentValue = getPortfolioLiveValue(quotes);
   const quotesReady = banks.every(bank => Number.isFinite(quotes[bank.id]?.price));
 
   return (
@@ -574,11 +357,11 @@ export default function BankSharePrices({ cumulativeInterest }) {
         </button>
       </div>
 
-      {portfolio && quotesReady ? (
+      {quotesReady ? (
         <div className="share-investment-summary bank-index-portfolio-summary" aria-live="polite">
           <div>
             <span>Estimated portfolio value</span>
-            <strong>{inr.format(getPortfolioLiveValue(portfolio, quotes))}</strong>
+            <strong>{inr.format(currentValue)}</strong>
           </div>
           <div className={dailyChange >= 0 ? 'is-up' : 'is-down'}>
             <span>Today’s change</span>
@@ -590,18 +373,14 @@ export default function BankSharePrices({ cumulativeInterest }) {
           </div>
           <div className="bank-index-investment-baseline">
             <span>Same shares · {comparisonInvestmentDate} close</span>
-            <strong>{inr.format(getPortfolioValueAtComparisonClose(portfolio))}</strong>
+            <strong>{inr.format(getPortfolioValueAtComparisonClose())}</strong>
           </div>
         </div>
       ) : (
         <p className="share-investment-wait" role="status">
-          {portfolio
-            ? loading
-              ? 'Refreshing share prices for your saved portfolio…'
-              : 'Current share prices are unavailable, so your saved portfolio value cannot be updated.'
-            : loading
-              ? 'Loading share prices and setting up your ₹1,00,000 index-style portfolio…'
-              : 'Your ₹1,00,000 portfolio will be set up when all five share prices are available.'}
+          {loading
+            ? 'Loading share prices for the fixed portfolio…'
+            : 'Current share prices are unavailable, so the fixed portfolio value cannot be updated.'}
         </p>
       )}
 
@@ -611,7 +390,7 @@ export default function BankSharePrices({ cumulativeInterest }) {
             key={bank.id}
             bank={bank}
             quote={quotes[bank.id]}
-            holding={portfolio?.holdings[bank.id]}
+            holding={fixedHoldings[bank.id]}
             marketCapCategory={marketCapCategories[bank.id]}
             loading={loading}
           />
@@ -620,7 +399,6 @@ export default function BankSharePrices({ cumulativeInterest }) {
 
       {error && <p className="share-quotes-error" role="alert">{error}</p>}
       {marketCapError && <p className="share-quotes-error" role="status">{marketCapError}</p>}
-      {storageError && <p className="share-quotes-error" role="alert">{storageError}</p>}
     </section>
   );
 }
