@@ -652,7 +652,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .company-funders-group { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; padding-right: 12px; }
 .company-funder-card { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 180px; height: 58px; padding: 6px; border: 1px solid #e3ebe5; border-radius: 10px; background: #fff; }
 .company-funder-logo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-@keyframes company-funders-scroll { to { transform: translateX(-50%); } }
+@keyframes company-funders-scroll { to { transform: translateX(-12.5%); } }
 .company-performance-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .company-performance-metric { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 17px; border: 1px solid #e0e9e2; border-radius: 13px; background: #fff; box-shadow: 0 5px 18px rgba(31,65,49,.04); }
 .company-performance-metric > span { color: #74847d; font-size: 9px; font-weight: 850; letter-spacing: .5px; text-transform: uppercase; }

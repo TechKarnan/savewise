@@ -236,18 +236,18 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
         <section className="company-funders-panel" aria-label="Funders and raisers">
           <div className="company-funders-marquee" role="region" aria-label="Subex, Jio Platforms Limited, and Blackhawk Networks">
             <div className="company-funders-track">
-              {[false, true].map(isDuplicate => (
+              {Array.from({ length: 8 }, (_, copyIndex) => (
                 <div
                   className="company-funders-group"
-                  key={String(isDuplicate)}
-                  aria-hidden={isDuplicate ? 'true' : undefined}
+                  key={copyIndex}
+                  aria-hidden={copyIndex > 0 ? 'true' : undefined}
                 >
                   {INVESTMENT_BANK_FUNDERS.map(funder => (
                     <div className="company-funder-card" key={funder.className}>
                       <img
                         className={`company-funder-logo company-funder-logo--${funder.className}`}
                         src={`${import.meta.env.BASE_URL}${funder.image}`}
-                        alt={isDuplicate ? '' : funder.name}
+                        alt={copyIndex > 0 ? '' : funder.name}
                       />
                     </div>
                   ))}
