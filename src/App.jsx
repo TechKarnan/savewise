@@ -21,6 +21,7 @@ import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.j
 
 const MONTHLY_LIVING_EXPENSES = 15_000;
 const CONTRIBUTION_SHARE = 0.1;
+const PROCESSING_FEE_RATE = 0.02;
 const JAR_COVERAGE_SCALE_YEARS = 10;
 const INITIAL_INVESTMENT_BASE = 1_225_000;
 const SNOWBALL_INVESTMENTS = [
@@ -39,8 +40,7 @@ const MONTHLY_IN_HAND_FORMATTER = new Intl.NumberFormat('en-IN', {
 const PROCESSING_FEE_FORMATTER = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
+  maximumFractionDigits: 0
 });
 
 function RbiSymbol({ className }) {
@@ -194,6 +194,43 @@ export default function App() {
   const nextInvestmentMilestone = SNOWBALL_INVESTMENTS.find(
     investment => mainPageInvestment < investment
   );
+  const maxSnowballInvestment = SNOWBALL_INVESTMENTS[SNOWBALL_INVESTMENTS.length - 1];
+  const maxMonthlyInHand = isSnowballRateValid
+    ? maxSnowballInvestment * snowballRate / 1200
+    : 0;
+  const snowballMilestones = SNOWBALL_INVESTMENTS.map(investment => {
+    const investmentInLakhs = investment / 100_000;
+    const isAchieved = mainPageInvestment >= investment;
+    const isNextMilestone = investment === nextInvestmentMilestone;
+    const fundingRatio = isAchieved
+      ? 1
+      : isNextMilestone
+        ? Math.min(1, mainPageInvestment / investment)
+        : 0;
+    const progressPercent = isNextMilestone
+      ? Math.min(100, Math.round(fundingRatio * 100))
+      : 0;
+    const annualGrowth = investment * (snowballRate / 100);
+    const monthlyInHandValue = isSnowballRateValid ? annualGrowth / 12 : null;
+    const monthlyInHand = monthlyInHandValue === null
+      ? '—'
+      : MONTHLY_IN_HAND_FORMATTER.format(monthlyInHandValue);
+
+    return {
+      investment,
+      investmentInLakhs,
+      isAchieved,
+      isNextMilestone,
+      progressPercent,
+      monthlyInHand,
+      barWidth: monthlyInHandValue !== null && maxMonthlyInHand > 0
+        ? monthlyInHandValue / maxMonthlyInHand * 100
+        : 0,
+      fundedBarWidth: monthlyInHandValue !== null && maxMonthlyInHand > 0
+        ? monthlyInHandValue / maxMonthlyInHand * 100 * fundingRatio
+        : 0
+    };
+  });
   useEffect(() => {
     if (!isUnlocked) return;
 
@@ -1334,7 +1371,7 @@ export default function App() {
         $('monthlyInterestForecastValue').textContent =
           compact(projectedMonthInterest);
         $('monthlyProcessingFeeValue').textContent =
-          PROCESSING_FEE_FORMATTER.format(projectedMonthInterest * 0.1);
+          PROCESSING_FEE_FORMATTER.format(projectedMonthInterest * PROCESSING_FEE_RATE);
         $('monthlyInterestForecastDetail').textContent =
           'Investments only this month; regular contributions begin next month.';
 
@@ -2241,64 +2278,44 @@ export default function App() {
                   </small>
                 </div>
               </div>
-              <div className="snowball-table-scroll">
-                <table className="snowball-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Investment</th>
-                      <th scope="col">CTC</th>
-                      <th scope="col">Monthly InHand</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {SNOWBALL_INVESTMENTS.map(investment => {
-                      const investmentInLakhs = investment / 100_000;
-                      const isAchieved = mainPageInvestment >= investment;
-                      const isNextMilestone = investment === nextInvestmentMilestone;
-                      const progressPercent = isNextMilestone
-                        ? Math.min(100, Math.round(mainPageInvestment / investment * 100))
-                        : 0;
-                      const annualGrowth = investment * (snowballRate / 100);
-                      const ctcLpa = isSnowballRateValid
-                        ? `${CTC_LPA_FORMATTER.format(annualGrowth / 100_000)} LPA`
-                        : '—';
-                      const monthlyInHand = isSnowballRateValid
-                        ? MONTHLY_IN_HAND_FORMATTER.format(annualGrowth / 12)
-                        : '—';
-                      return (
-                        <tr
-                          key={investment}
-                          className={
-                            isAchieved
-                              ? 'is-achieved'
-                              : isNextMilestone
-                                ? 'is-next-milestone'
-                                : undefined
-                          }
-                          style={isNextMilestone
-                            ? { '--snowball-progress': `${progressPercent}%` }
-                            : undefined}
-                        >
-                          <th scope="row">
-                            ₹{investmentInLakhs} lakh{investmentInLakhs === 1 ? '' : 's'}
-                            {isAchieved && (
-                              <span className="snowball-achieved-label">Achieved</span>
-                            )}
-                            {isNextMilestone && (
-                              <span className="snowball-progress-label">{progressPercent}% funded</span>
-                            )}
-                          </th>
-                          <td>
-                            <span className="snowball-growth-value">{ctcLpa}</span>
-                          </td>
-                          <td className="snowball-monthly-in-hand">{monthlyInHand}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="snowball-ladder-panel">
+                <div className="snowball-ladder-heading">
+                  <div>
+                    <h3>Monthly InHand ladder</h3>
+                    <p>Bar length shows each milestone’s monthly InHand; green fill shows your progress.</p>
+                  </div>
+                  <div className="snowball-ladder-legend" aria-label="Chart legend">
+                    <span><i className="is-target" />Milestone</span>
+                    <span><i className="is-funded" />Your progress</span>
+                  </div>
+                </div>
+                <div className="snowball-ladder" role="list" aria-label="Monthly InHand by investment milestone">
+                  {snowballMilestones.map(milestone => (
+                    <div
+                      className={`snowball-ladder-row${milestone.isAchieved ? ' is-achieved' : milestone.isNextMilestone ? ' is-next-milestone' : ''}`}
+                      key={milestone.investment}
+                      role="listitem"
+                      style={{
+                        '--snowball-bar-width': `${milestone.barWidth}%`,
+                        '--snowball-funded-width': `${milestone.fundedBarWidth}%`
+                      }}
+                    >
+                      <div className="snowball-ladder-label">
+                        <strong>₹{milestone.investmentInLakhs} lakh{milestone.investmentInLakhs === 1 ? '' : 's'}</strong>
+                        {milestone.isAchieved && <span className="snowball-ladder-status">Achieved</span>}
+                        {milestone.isNextMilestone && (
+                          <span className="snowball-ladder-status is-next">{milestone.progressPercent}% funded</span>
+                        )}
+                      </div>
+                      <div className="snowball-ladder-track" aria-hidden="true">
+                        <span className="snowball-ladder-target" />
+                        <span className="snowball-ladder-funded" />
+                      </div>
+                      <strong className="snowball-ladder-value">{milestone.monthlyInHand}</strong>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="snowball-monthly-note">Monthly InHand is estimated as annual growth ÷ 12, before taxes and fees.</p>
             </section>
 
             <div className="statement-page-foot">

@@ -630,7 +630,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-market-page { min-height: 100vh; background: #f3f6f1; }
 .hourglass-page { min-height: 100vh; background: radial-gradient(ellipse at 76% 32%, #e5f3e9 0, #f3f6f1 44%, #f3f6f1 75%); }
 .tech-pulse-page { min-height: 100vh; background: #f3f6f3; }
-.company-performance-page { min-height: 100vh; background: radial-gradient(ellipse at 85% 12%, #e2f1e7 0, #f3f6f1 42%, #f3f6f1 76%); }
+.company-performance-page { min-height: 100vh; background: #fff; }
 .company-performance-main { max-width: 1040px; margin: 0 auto; padding: 24px 18px 48px; }
 .company-performance-kicker { color: #18845c; font-size: 9px; font-weight: 850; letter-spacing: 1px; }
 .company-profile-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 30px; padding: 30px; border: 1px solid #d5e8dc; border-radius: 18px; background: linear-gradient(120deg, #123b2d, #1d5b41 68%, #26704e); color: #fff; box-shadow: 0 16px 34px rgba(27,73,51,.13); }
@@ -654,6 +654,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .company-funds-bars-card { margin-top: 14px; }
 .company-funds-bars-content { padding: 24px 4px 8px; }
 .company-funds-bars { display: grid; gap: 22px; width: min(100%, 760px); margin: 0 auto; }
+.company-sector-distribution-card { margin-top: 16px; padding: 22px 24px; overflow: hidden; border: 1px solid #dce9df; border-top: 4px solid #16875f; border-radius: 15px; background: #fff; color: #294638; box-shadow: 0 8px 26px rgba(31,65,49,.06); }
+.company-sector-distribution-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 20px; margin: 12px 0 14px; padding: 0; color: #334c3d; font-size: 14px; line-height: 1.45; list-style: none; }
+.company-sector-distribution-legend li { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+.company-sector-distribution-icon { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
 .company-turnover-projection { width: min(100%, 760px); margin: 0 auto; padding: 18px 0 4px; border-top: 1px solid #e5ece6; }
 .company-funds-bar-row { display: grid; gap: 9px; }
 .company-funds-bar-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #176345; font-size: 12px; font-weight: 800; }
@@ -1023,6 +1027,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-quote-investment .is-up { color: #108257; }
 .share-investment-summary .is-down strong,
 .share-quote-investment .is-down { color: #bd444b; }
+.share-investment-summary .is-unchanged strong { color: #78867d; }
 .bank-index-portfolio-summary { margin: 0 0 12px; }
 .gold-investment-tracker { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 24px; margin-bottom: 22px; }
 .gold-biscuit-stack { position: relative; width: 160px; height: 105px; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; }
@@ -1135,37 +1140,38 @@ input[type="number"]::-webkit-outer-spin-button {
 .snowball-projection { padding: 22px 30px 24px; border-top: 1px solid #e6eee8; background: linear-gradient(145deg, #f8fcf9, #fff 68%); }
 .snowball-projection-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
 .snowball-projection-title { margin: 4px 0 3px; color: #294638; font-size: 17px; letter-spacing: -.3px; }
-.snowball-projection-heading p { margin: 0; color: #738178; font-size: 10px; line-height: 1.5; }
+.snowball-projection-heading p { margin: 0; color: #52645a; font-size: 12px; line-height: 1.5; }
 .snowball-projection-controls { display: grid; min-width: 220px; grid-template-columns: minmax(0, 1fr) 100px; align-items: center; gap: 5px 9px; }
-.snowball-projection-controls label { color: #52695b; font-size: 9px; font-weight: 850; }
+.snowball-projection-controls label { color: #385344; font-size: 11px; font-weight: 850; }
 .snowball-rate-input-wrap { position: relative; }
 .snowball-rate-input-wrap input { width: 100%; height: 34px; padding: 0 24px 0 9px; border: 1px solid #b9d7c2; border-radius: 8px; background: #fff; color: #19382c; font: inherit; font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
 .snowball-rate-input-wrap input:focus { border-color: #16875f; outline: 2px solid rgba(22,135,95,.18); }
 .snowball-rate-input-wrap input[aria-invalid="true"] { border-color: #c94d4d; }
 .snowball-rate-input-wrap > span { position: absolute; top: 50%; right: 9px; color: #52695b; font-size: 11px; font-weight: 800; transform: translateY(-50%); pointer-events: none; }
-.snowball-projection-controls small { grid-column: 1 / -1; color: #7a8980; font-size: 8px; text-align: right; }
+.snowball-projection-controls small { grid-column: 1 / -1; color: #52645a; font-size: 10px; text-align: right; }
 .snowball-projection-controls small.is-invalid { color: #b42318; font-weight: 800; }
-.snowball-table-scroll { overflow-x: auto; border: 1px solid #e3ebe4; border-radius: 10px; background: #fff; }
-.snowball-table { width: 100%; min-width: 480px; border-collapse: collapse; text-align: left; }
-.snowball-table th, .snowball-table td { padding: 11px 14px; border-bottom: 1px solid #e8efe9; font-size: 11px; }
-.snowball-table thead th { background: linear-gradient(110deg, #164b36, #277b53); color: #fff; font-size: 10px; font-weight: 850; }
-.snowball-table thead th:nth-child(n + 2), .snowball-table tbody td { text-align: right; }
-.snowball-table thead th { white-space: nowrap; }
-.snowball-table tbody th { color: #294638; font-size: 12px; font-weight: 850; }
-.snowball-table tbody td { color: #34745a; font-variant-numeric: tabular-nums; }
-.snowball-table tbody .snowball-monthly-in-hand { color: #087953; font-weight: 850; white-space: nowrap; }
-.snowball-growth-value { display: inline-block; padding: 5px 8px; border: 1px solid #bce2c8; border-radius: 7px; background: #e7f7eb; color: #087344; font-weight: 850; white-space: nowrap; }
-.snowball-achieved-label { display: inline-block; margin-left: 8px; padding: 3px 6px; border: 1px solid #9bd2aa; border-radius: 999px; background: #c9ecd3; color: #075f40; font-size: 8px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; vertical-align: 1px; }
-.snowball-table tr:last-child > * { border-bottom: 0; }
-.snowball-table tbody tr:nth-child(even) { background: #fbfdfb; }
-.snowball-table tbody tr:hover { background: #f0f8f2; }
-.snowball-table tbody tr.is-next-milestone { background: linear-gradient(90deg, #d4efdc 0 var(--snowball-progress), #f7fbf8 var(--snowball-progress) 100%); }
-.snowball-table tbody tr.is-next-milestone > * { background-color: transparent; }
-.snowball-table tbody tr.is-achieved { background: #dff3e5; box-shadow: inset 4px 0 #16875f; }
-.snowball-table tbody tr.is-achieved th { color: #075f40; }
-.snowball-table tbody tr.is-achieved .snowball-growth-value { border-color: #9bd2aa; background: #c9ecd3; color: #075f40; }
-.snowball-progress-label { display: inline-block; margin-left: 8px; padding: 3px 6px; border: 1px solid #a8d7b4; border-radius: 999px; background: rgba(255,255,255,.82); color: #176b44; font-size: 8px; font-weight: 850; white-space: nowrap; vertical-align: 1px; }
-.snowball-monthly-note { margin: 8px 0 0; color: #7a8980; font-size: 9px; line-height: 1.5; }
+.snowball-ladder-panel { margin: 0 0 14px; padding: 13px 15px; border: 1px solid #e1ebe3; border-radius: 11px; background: linear-gradient(145deg, #fff, #f8fcf9); }
+.snowball-ladder-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.snowball-ladder-heading h3 { margin: 0 0 3px; color: #294638; font-size: 14px; }
+.snowball-ladder-heading p { margin: 0; color: #52645a; font-size: 12px; line-height: 1.4; }
+.snowball-ladder-legend { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 10px; color: #52645a; font-size: 10px; }
+.snowball-ladder-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.snowball-ladder-legend i { width: 12px; height: 9px; border-radius: 4px; background: #dcece0; }
+.snowball-ladder-legend i.is-funded { background: #16875f; }
+.snowball-ladder { display: grid; gap: 3px; }
+.snowball-ladder-row { display: grid; grid-template-columns: minmax(155px, .9fr) minmax(120px, 2fr) minmax(100px, auto); align-items: center; gap: 12px; min-height: 38px; padding: 5px 8px; border: 1px solid transparent; border-radius: 7px; }
+.snowball-ladder-row.is-achieved { background: #e7f5eb; }
+.snowball-ladder-row.is-next-milestone { border-color: #bfe0c8; background: #f0f8f2; }
+.snowball-ladder-label { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
+.snowball-ladder-label > strong { color: #294638; font-size: 12px; white-space: nowrap; }
+.snowball-ladder-row.is-achieved .snowball-ladder-label > strong { color: #075f40; }
+.snowball-ladder-status { padding: 3px 7px; border: 1px solid #a8d7b4; border-radius: 999px; background: #d9f0df; color: #075f40; font-size: 9px; font-weight: 850; white-space: nowrap; }
+.snowball-ladder-status.is-next { border-color: #c1e3cc; background: #fff; color: #176b44; }
+.snowball-ladder-track { position: relative; height: 14px; overflow: hidden; border-radius: 999px; background: #e4ebe6; }
+.snowball-ladder-target, .snowball-ladder-funded { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transition: width .25s ease; }
+.snowball-ladder-target { width: var(--snowball-bar-width); background: #c8dfce; }
+.snowball-ladder-funded { width: var(--snowball-funded-width); background: linear-gradient(90deg, #36a875, #087953); }
+.snowball-ladder-value { color: #076645; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .statement-bank-summary { margin: 0 28px 16px; padding: 14px; border: 1px solid #e3ebe4; border-radius: 10px; background: #fbfdfb; }
 .statement-bank-summary-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .statement-bank-summary-heading h2 { margin: 0; color: #31473d; font-size: 12px; }
@@ -1669,6 +1675,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .company-chart-card { padding: 16px; }
   .company-funds-bars-card { margin-top: 10px; }
   .company-funds-bars-content { padding: 18px 0 5px; }
+  .company-sector-distribution-card { padding: 18px 15px; }
+  .company-sector-distribution-legend { grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0 10px; font-size: 12px; }
   .company-investment-spending-indicator { grid-template-columns: 1fr; gap: 14px; padding: 13px; }
   .company-funds-bars { gap: 18px; }
   .company-funds-bar-heading { font-size: 10px; }
@@ -1854,8 +1862,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .snowball-projection-heading { align-items: flex-start; }
   .snowball-projection-title { font-size: 15px; }
   .snowball-projection-controls { width: 100%; grid-template-columns: minmax(0, 1fr) 120px; }
-  .snowball-table { min-width: 460px; }
-  .snowball-table th, .snowball-table td { padding: 9px 10px; }
+  .snowball-ladder-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .snowball-ladder-row { grid-template-columns: minmax(115px, .9fr) minmax(80px, 1.5fr) minmax(88px, auto); gap: 8px; padding-right: 5px; padding-left: 5px; }
   .statement-activity-panel { padding: 18px 14px 13px; }
   .statement-activity-heading h2 { font-size: 14px; }
   .statement-activity-count { padding: 5px 8px; font-size: 8px; }
@@ -1904,8 +1912,12 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-credit-summary strong { font-size: 19px; }
   .snowball-projection { padding: 15px 11px; }
   .snowball-projection-heading { flex-direction: column; gap: 8px; }
-  .snowball-table { min-width: 440px; }
-  .snowball-table th, .snowball-table td { padding: 8px; }
+  .snowball-ladder-panel { padding: 10px 8px; }
+  .snowball-ladder-row { grid-template-columns: minmax(96px, .9fr) minmax(45px, 1.2fr) minmax(78px, auto); gap: 6px; padding: 5px 4px; }
+  .snowball-ladder-label { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .snowball-ladder-label > strong { font-size: 11px; }
+  .snowball-ladder-status { padding: 2px 5px; font-size: 9px; }
+  .snowball-ladder-value { font-size: 11px; }
   .statement-bank-summary { margin: 0 11px 11px; padding: 9px; }
   .statement-bank-summary-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
   .statement-bank-summary-heading h2 { font-size: 11px; }

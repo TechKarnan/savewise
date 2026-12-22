@@ -105,6 +105,13 @@ export default function GoldInvestmentTracker() {
   const currentValue = quote
     ? goldGrams * quote.pricePer10g / 10
     : null;
+  const currentValueTone = currentValue === null
+    ? ''
+    : currentValue > investmentAmount
+      ? ' is-up'
+      : currentValue < investmentAmount
+        ? ' is-down'
+        : ' is-unchanged';
 
   return (
     <section
@@ -131,7 +138,7 @@ export default function GoldInvestmentTracker() {
           <span>Gold acquired</span>
           <strong>{goldGrams.toFixed(3)} g</strong>
         </article>
-        <article className="gold-investment-metric">
+        <article className={`gold-investment-metric${currentValueTone}`}>
           <span>Estimated current value</span>
           <strong>{currentValue === null ? '—' : inr.format(currentValue)}</strong>
         </article>

@@ -334,6 +334,12 @@ export default function BankSharePrices({ cumulativeInterest }) {
 
   const dailyChange = getSignedDailyChange(quotes);
   const currentValue = getPortfolioLiveValue(quotes);
+  const comparisonValue = getPortfolioValueAtComparisonClose();
+  const portfolioValueTone = currentValue > comparisonValue
+    ? 'is-up'
+    : currentValue < comparisonValue
+      ? 'is-down'
+      : 'is-unchanged';
   const quotesReady = banks.every(bank => Number.isFinite(quotes[bank.id]?.price));
 
   return (
@@ -359,7 +365,7 @@ export default function BankSharePrices({ cumulativeInterest }) {
 
       {quotesReady ? (
         <div className="share-investment-summary bank-index-portfolio-summary" aria-live="polite">
-          <div>
+          <div className={portfolioValueTone}>
             <span>Estimated portfolio value</span>
             <strong>{inr.format(currentValue)}</strong>
           </div>
@@ -373,7 +379,7 @@ export default function BankSharePrices({ cumulativeInterest }) {
           </div>
           <div className="bank-index-investment-baseline">
             <span>Same shares · {comparisonInvestmentDate} close</span>
-            <strong>{inr.format(getPortfolioValueAtComparisonClose())}</strong>
+            <strong>{inr.format(comparisonValue)}</strong>
           </div>
         </div>
       ) : (

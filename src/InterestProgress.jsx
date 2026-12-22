@@ -81,14 +81,14 @@ export default function InterestProgress() {
         <div
           className="interest-progress-processing-fee"
           role="group"
-          aria-label="Processing fee equal to 10% of total monthly funds"
+          aria-label="Processing fee equal to 2% of total monthly funds"
           aria-live="polite"
         >
           <div className="interest-progress-processing-fee-copy">
             <span>Processing fee</span>
-            <small>10% of this month’s total</small>
+            <small>2% of this month’s total</small>
           </div>
-          <strong id="monthlyProcessingFeeValue">₹0.00</strong>
+          <strong id="monthlyProcessingFeeValue">₹0</strong>
         </div>
       </div>
 

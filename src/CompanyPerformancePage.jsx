@@ -17,6 +17,93 @@ const formatCompactINR = amount => {
 const PERIOD_FUNDS_TOTAL = companyStatementInsights.totals.funds;
 const ASSET_VALUE = 2_300_000;
 const TURNOVER_TARGET = 1_000_000;
+const SECTOR_REFERENCE_INVESTMENT = 1_225_000;
+const SECTOR_DISTRIBUTION = [
+  {
+    label: 'Retail & Individual Loans (Retail)',
+    share: 40.5,
+    icon: 'retail',
+    referenceAmount: 496_394,
+    color: '#0c6b45'
+  },
+  {
+    label: 'Investments (G-Secs & Bonds) (Invest.)',
+    share: 22.5,
+    icon: 'certificate',
+    referenceAmount: 275_666,
+    color: '#16875f'
+  },
+  {
+    label: 'Corporate & Wholesale Loans (Corp.)',
+    share: 18,
+    icon: 'building',
+    referenceAmount: 220_463,
+    color: '#26945d'
+  },
+  {
+    label: 'MSME, Agri & Small Business',
+    share: 13.6,
+    icon: 'agriculture',
+    referenceAmount: 166_648,
+    color: '#3fa56a'
+  },
+  {
+    label: 'Cash & RBI Reserves',
+    share: 5.4,
+    icon: 'bank',
+    referenceAmount: 65_829,
+    color: '#73b883'
+  }
+];
+
+const SectorDistributionIcon = ({ type, color }) => (
+  <svg
+    className="company-sector-distribution-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ color }}
+    aria-hidden="true"
+  >
+    {type === 'retail' && (
+      <>
+        <circle cx="9" cy="7" r="3.5" />
+        <path d="M2.5 20v-1.5A3.5 3.5 0 0 1 6 15h6a3.5 3.5 0 0 1 3.5 3.5V20M16 3.7a3.5 3.5 0 0 1 0 6.6M17 15h1.5a3 3 0 0 1 3 3v2" />
+      </>
+    )}
+    {type === 'certificate' && (
+      <>
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M8 7h8M8 10.5h8M8 14h4M14 17l2-1 2 1v-3h-4z" />
+      </>
+    )}
+    {type === 'building' && (
+      <>
+        <path d="M3 21h18M5 21V6l7-3 7 3v15M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" />
+      </>
+    )}
+    {type === 'agriculture' && (
+      <>
+        <path d="M3 21h18M5 21v-7l7-4 7 4v7M12 10V4M12 7c0-2 2-3 4-3 0 2-1 4-4 4M12 9c0-2-2-3-4-3 0 2 1 4 4 4" />
+      </>
+    )}
+    {type === 'bank' && (
+      <>
+        <path d="m3 9 9-6 9 6M4 10h16M6 10v8m4-8v8m4-8v8m4-8v8M3 20h18" />
+      </>
+    )}
+  </svg>
+);
+
+const formatSectorAmount = amount => {
+  if (amount >= 1e7) return `₹${(amount / 1e7).toFixed(2)} Cr`;
+  if (amount >= 1e5) return `₹${(amount / 1e5).toFixed(2)} L`;
+  if (amount >= 1e3) return `₹${(amount / 1e3).toFixed(2)} K`;
+  return formatCompactINR(amount);
+};
 
 export default function CompanyPerformancePage({ active, financials, bankInvestments = 0 }) {
   const { initialInvestments, interest, end, years } = financials ?? {};
@@ -92,6 +179,12 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
         }
       ]
     : [];
+  const investmentSectorDistribution = investmentAmount === null
+    ? []
+    : SECTOR_DISTRIBUTION.map(sector => ({
+        ...sector,
+        amount: investmentAmount * sector.referenceAmount / SECTOR_REFERENCE_INVESTMENT
+      }));
   const metrics = [
     { label: 'Total funds', value: formatCompactINR(totalFundsAvailable), detail: 'Provided period funds + bank investments' },
     { label: 'Investments', value: formatCompactINR(initialInvestments), detail: 'Main page investments' },
@@ -239,6 +332,19 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
             Spending is an estimate based on total funds available minus investments and assets.
           </p>
         </article>
+
+        {investmentAmount !== null && (
+          <article className="company-sector-distribution-card" aria-label="Sector distribution">
+            <ul className="company-sector-distribution-legend">
+              {investmentSectorDistribution.map(sector => (
+                <li key={sector.label}>
+                  <SectorDistributionIcon type={sector.icon} color={sector.color} />
+                  <span>{sector.label} : {formatSectorAmount(sector.amount)}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        )}
 
         <CompanyStatementInsights
           additionalFunds={bankInvestmentAmount}
