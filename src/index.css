@@ -645,6 +645,14 @@ input[type="number"]::-webkit-outer-spin-button {
 .company-profile-facts > div { display: grid; gap: 4px; min-width: 0; padding: 12px; border: 1px solid rgba(208,245,223,.2); border-radius: 11px; background: rgba(5,28,19,.14); }
 .company-profile-facts span { color: #b7d8c3; font-size: 9px; }
 .company-profile-facts strong { color: #fff; font-size: 13px; white-space: nowrap; }
+.company-funders-panel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; margin-top: 14px; padding: 13px 16px; overflow: hidden; border: 1px solid #dce9df; border-radius: 13px; background: #fff; }
+.company-funders-marquee { min-width: 0; overflow: hidden; }
+.company-funders-track { display: flex; width: max-content; animation: company-funders-scroll 28s linear infinite; }
+.company-funders-marquee:hover .company-funders-track { animation-play-state: paused; }
+.company-funders-group { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; padding-right: 12px; }
+.company-funder-card { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 180px; height: 58px; padding: 6px; border: 1px solid #e3ebe5; border-radius: 10px; background: #fff; }
+.company-funder-logo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+@keyframes company-funders-scroll { to { transform: translateX(-50%); } }
 .company-performance-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .company-performance-metric { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 17px; border: 1px solid #e0e9e2; border-radius: 13px; background: #fff; box-shadow: 0 5px 18px rgba(31,65,49,.04); }
 .company-performance-metric > span { color: #74847d; font-size: 9px; font-weight: 850; letter-spacing: .5px; text-transform: uppercase; }
@@ -1662,6 +1670,8 @@ canvas { display: block; width: 100%; height: 100%; }
 @media (max-width: 560px) {
   .company-performance-main { width: 100%; padding: 16px 10px 30px; }
   .company-profile-panel { grid-template-columns: 1fr; gap: 18px; padding: 20px 17px; border-radius: 15px; }
+  .company-funders-panel { padding: 11px; }
+  .company-funder-card { width: 170px; height: 54px; }
   .company-profile-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .company-profile-facts > div { padding: 9px 7px; }
   .company-profile-facts span { font-size: 8px; }
@@ -1991,6 +2001,9 @@ canvas { display: block; width: 100%; height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
+  .company-funders-marquee { overflow-x: auto; }
+  .company-funders-track { animation: none; }
+  .company-funders-group[aria-hidden="true"] { display: none; }
   .festival-effects span { animation: none; }
   .festival-effects--diwali .festival-firework { display: none; }
   .engine-flow-dot, .engine-ring, .engine-spark,
