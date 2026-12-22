@@ -55,12 +55,6 @@ const SECTOR_DISTRIBUTION = [
     color: '#73b883'
   }
 ];
-const INVESTMENT_BANK_FUNDERS = [
-  { name: 'Subex', image: 'subex-funder-logo.jpg', className: 'subex' },
-  { name: 'Jio Platforms Limited', image: 'jio-platforms-funder-logo.jpg', className: 'jio' },
-  { name: 'Blackhawk Networks', image: 'blackhawk-network-funder-logo.webp', className: 'blackhawk' }
-];
-
 const SectorDistributionIcon = ({ type, color }) => (
   <svg
     className="company-sector-distribution-icon"
@@ -230,30 +224,6 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
             <div><span>Headquarters</span><strong>Bengaluru</strong></div>
             <div><span>Founded</span><strong>2021</strong></div>
             <div><span>Total funds</span><strong>{formatCompactINR(totalFundsAvailable)}</strong></div>
-          </div>
-        </section>
-
-        <section className="company-funders-panel" aria-label="Funders and raisers">
-          <div className="company-funders-marquee" role="region" aria-label="Subex, Jio Platforms Limited, and Blackhawk Networks">
-            <div className="company-funders-track">
-              {Array.from({ length: 8 }, (_, copyIndex) => (
-                <div
-                  className="company-funders-group"
-                  key={copyIndex}
-                  aria-hidden={copyIndex > 0 ? 'true' : undefined}
-                >
-                  {INVESTMENT_BANK_FUNDERS.map(funder => (
-                    <div className="company-funder-card" key={funder.className}>
-                      <img
-                        className={`company-funder-logo company-funder-logo--${funder.className}`}
-                        src={`${import.meta.env.BASE_URL}${funder.image}`}
-                        alt={copyIndex > 0 ? '' : funder.name}
-                      />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
