@@ -1169,23 +1169,15 @@ input[type="number"]::-webkit-outer-spin-button {
 .snowball-ladder-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .snowball-ladder-heading h3 { margin: 0 0 3px; color: #294638; font-size: 14px; }
 .snowball-ladder-heading p { margin: 0; color: #52645a; font-size: 12px; line-height: 1.4; }
-.snowball-ladder-legend { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 10px; color: #52645a; font-size: 10px; }
-.snowball-ladder-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.snowball-ladder-legend i { width: 12px; height: 9px; border-radius: 4px; background: #dcece0; }
-.snowball-ladder-legend i.is-funded { background: #16875f; }
 .snowball-ladder { display: grid; gap: 3px; }
-.snowball-ladder-row { display: grid; grid-template-columns: minmax(155px, .9fr) minmax(120px, 2fr) minmax(100px, auto); align-items: center; gap: 12px; min-height: 38px; padding: 5px 8px; border: 1px solid transparent; border-radius: 7px; }
+.snowball-ladder-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, auto); align-items: center; gap: 12px; min-height: 38px; padding: 5px 8px; border: 1px solid transparent; border-radius: 7px; }
 .snowball-ladder-row.is-achieved { background: #e7f5eb; }
-.snowball-ladder-row.is-next-milestone { border-color: #bfe0c8; background: #f0f8f2; }
+.snowball-ladder-row.is-next-milestone { border-color: #bfe0c8; background: linear-gradient(90deg, #d9f0df 0 var(--snowball-progress), #fff var(--snowball-progress) 100%); }
 .snowball-ladder-label { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
 .snowball-ladder-label > strong { color: #294638; font-size: 12px; white-space: nowrap; }
 .snowball-ladder-row.is-achieved .snowball-ladder-label > strong { color: #075f40; }
 .snowball-ladder-status { padding: 3px 7px; border: 1px solid #a8d7b4; border-radius: 999px; background: #d9f0df; color: #075f40; font-size: 9px; font-weight: 850; white-space: nowrap; }
 .snowball-ladder-status.is-next { border-color: #c1e3cc; background: #fff; color: #176b44; }
-.snowball-ladder-track { position: relative; height: 14px; overflow: hidden; border-radius: 999px; background: #e4ebe6; }
-.snowball-ladder-target, .snowball-ladder-funded { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transition: width .25s ease; }
-.snowball-ladder-target { width: var(--snowball-bar-width); background: #c8dfce; }
-.snowball-ladder-funded { width: var(--snowball-funded-width); background: linear-gradient(90deg, #36a875, #087953); }
 .snowball-ladder-value { color: #076645; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .statement-bank-summary { margin: 0 28px 16px; padding: 14px; border: 1px solid #e3ebe4; border-radius: 10px; background: #fbfdfb; }
 .statement-bank-summary-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
@@ -1882,7 +1874,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .snowball-projection-title { font-size: 15px; }
   .snowball-projection-controls { width: 100%; grid-template-columns: minmax(0, 1fr) 120px; }
   .snowball-ladder-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
-  .snowball-ladder-row { grid-template-columns: minmax(115px, .9fr) minmax(80px, 1.5fr) minmax(88px, auto); gap: 8px; padding-right: 5px; padding-left: 5px; }
+  .snowball-ladder-row { grid-template-columns: minmax(0, 1fr) minmax(88px, auto); gap: 8px; padding-right: 5px; padding-left: 5px; }
   .statement-activity-panel { padding: 18px 14px 13px; }
   .statement-activity-heading h2 { font-size: 14px; }
   .statement-activity-count { padding: 5px 8px; font-size: 8px; }
@@ -1932,7 +1924,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .snowball-projection { padding: 15px 11px; }
   .snowball-projection-heading { flex-direction: column; gap: 8px; }
   .snowball-ladder-panel { padding: 10px 8px; }
-  .snowball-ladder-row { grid-template-columns: minmax(96px, .9fr) minmax(45px, 1.2fr) minmax(78px, auto); gap: 6px; padding: 5px 4px; }
+  .snowball-ladder-row { grid-template-columns: minmax(0, 1fr) minmax(78px, auto); gap: 6px; padding: 5px 4px; }
   .snowball-ladder-label { align-items: flex-start; flex-direction: column; gap: 2px; }
   .snowball-ladder-label > strong { font-size: 11px; }
   .snowball-ladder-status { padding: 2px 5px; font-size: 9px; }

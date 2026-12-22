@@ -194,21 +194,12 @@ export default function App() {
   const nextInvestmentMilestone = SNOWBALL_INVESTMENTS.find(
     investment => mainPageInvestment < investment
   );
-  const maxSnowballInvestment = SNOWBALL_INVESTMENTS[SNOWBALL_INVESTMENTS.length - 1];
-  const maxMonthlyInHand = isSnowballRateValid
-    ? maxSnowballInvestment * snowballRate / 1200
-    : 0;
   const snowballMilestones = SNOWBALL_INVESTMENTS.map(investment => {
     const investmentInLakhs = investment / 100_000;
     const isAchieved = mainPageInvestment >= investment;
     const isNextMilestone = investment === nextInvestmentMilestone;
-    const fundingRatio = isAchieved
-      ? 1
-      : isNextMilestone
-        ? Math.min(1, mainPageInvestment / investment)
-        : 0;
     const progressPercent = isNextMilestone
-      ? Math.min(100, Math.round(fundingRatio * 100))
+      ? Math.min(100, Math.round(mainPageInvestment / investment * 100))
       : 0;
     const annualGrowth = investment * (snowballRate / 100);
     const monthlyInHandValue = isSnowballRateValid ? annualGrowth / 12 : null;
@@ -222,13 +213,7 @@ export default function App() {
       isAchieved,
       isNextMilestone,
       progressPercent,
-      monthlyInHand,
-      barWidth: monthlyInHandValue !== null && maxMonthlyInHand > 0
-        ? monthlyInHandValue / maxMonthlyInHand * 100
-        : 0,
-      fundedBarWidth: monthlyInHandValue !== null && maxMonthlyInHand > 0
-        ? monthlyInHandValue / maxMonthlyInHand * 100 * fundingRatio
-        : 0
+      monthlyInHand
     };
   });
   useEffect(() => {
@@ -2249,7 +2234,7 @@ export default function App() {
                 <div>
                   <span className="statement-kicker">COMPOUNDING · ONE-YEAR PROJECTION</span>
                   <h2 className="snowball-projection-title" id="snowballProjectionTitle">The snowball effect</h2>
-                  <p>Green rows show milestones covered by your main-page Investments total.</p>
+                  <p>Adjust the annual rate to compare projected monthly income at each milestone.</p>
                 </div>
                 <div className="snowball-projection-controls">
                   <label htmlFor="snowballInterestRate">Annual interest rate</label>
@@ -2282,11 +2267,7 @@ export default function App() {
                 <div className="snowball-ladder-heading">
                   <div>
                     <h3>Monthly InHand ladder</h3>
-                    <p>Bar length shows each milestone’s monthly InHand; green fill shows your progress.</p>
-                  </div>
-                  <div className="snowball-ladder-legend" aria-label="Chart legend">
-                    <span><i className="is-target" />Milestone</span>
-                    <span><i className="is-funded" />Your progress</span>
+                    <p>Rows highlight completed milestones and progress toward your next goal.</p>
                   </div>
                 </div>
                 <div className="snowball-ladder" role="list" aria-label="Monthly InHand by investment milestone">
@@ -2296,8 +2277,7 @@ export default function App() {
                       key={milestone.investment}
                       role="listitem"
                       style={{
-                        '--snowball-bar-width': `${milestone.barWidth}%`,
-                        '--snowball-funded-width': `${milestone.fundedBarWidth}%`
+                        '--snowball-progress': `${milestone.progressPercent}%`
                       }}
                     >
                       <div className="snowball-ladder-label">
@@ -2306,10 +2286,6 @@ export default function App() {
                         {milestone.isNextMilestone && (
                           <span className="snowball-ladder-status is-next">{milestone.progressPercent}% funded</span>
                         )}
-                      </div>
-                      <div className="snowball-ladder-track" aria-hidden="true">
-                        <span className="snowball-ladder-target" />
-                        <span className="snowball-ladder-funded" />
                       </div>
                       <strong className="snowball-ladder-value">{milestone.monthlyInHand}</strong>
                     </div>
