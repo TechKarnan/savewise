@@ -1396,9 +1396,16 @@ canvas { display: block; width: 100%; height: 100%; }
 .year-horizon-legend i.is-future { background: #edf2ee; }
 
 .interest-progress { container-type: inline-size; padding: 22px; border-color: #d4e5da; background: linear-gradient(145deg, #fbfdfb, #f1f8f3); }
+.interest-progress-heading-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.interest-progress-heading { min-width: 0; }
 .interest-progress-heading > span { color: #16875f; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
 .interest-progress-heading h2 { margin: 8px 0 5px; color: #234b38; font-size: 23px; letter-spacing: -.5px; }
 .interest-progress-heading p { margin: 0; color: #718478; font-size: 13px; }
+.interest-progress-processing-fee { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 16px; min-width: 230px; padding: 13px 16px; border: 1px solid #cfe5d5; border-radius: 14px; background: linear-gradient(135deg, #fff, #f1f9f3); box-shadow: 0 7px 18px rgba(38,67,51,.06); }
+.interest-progress-processing-fee-copy { display: grid; gap: 4px; }
+.interest-progress-processing-fee-copy > span { color: #365b45; font-size: 10px; font-weight: 900; letter-spacing: .3px; }
+.interest-progress-processing-fee-copy > small { color: #718478; font-size: 9px; }
+.interest-progress-processing-fee > strong { color: #087d59; font-size: 23px; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .interest-progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
 .interest-progress-card { min-width: 0; min-height: 176px; display: flex; align-items: center; gap: 18px; padding: 19px; border: 1px solid #dcebe1; border-radius: 17px; background: #fff; box-shadow: 0 12px 30px rgba(38,67,51,.06); }
 .interest-progress-ring { --progress: 0%; position: relative; flex: 0 0 116px; width: 116px; height: 116px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(from -90deg, #299b68 var(--progress), #e5eee7 0); transition: background .35s ease; }
@@ -1414,6 +1421,9 @@ canvas { display: block; width: 100%; height: 100%; }
 .interest-progress-forecast > small { grid-column: 1 / -1; color: #84948a; font-size: 10px; }
 .interest-progress-note { margin: 15px 0 0; color: #718478; font-size: 11px; line-height: 1.5; }
 @container (max-width: 620px) {
+  .interest-progress-heading-row { flex-direction: column; gap: 12px; }
+  .interest-progress-processing-fee { width: 100%; min-width: 0; }
+  .interest-progress-processing-fee > strong { font-size: 21px; }
   .interest-progress-grid { grid-template-columns: minmax(0, 1fr); }
   .interest-progress-card { min-height: 0; }
 }
@@ -1936,6 +1946,10 @@ canvas { display: block; width: 100%; height: 100%; }
   .metric .value { gap: 4px; font-size: 15px; }
   .metric .detail { font-size: 9px; }
   .interest-progress { padding: 13px; }
+  .interest-progress-processing-fee { padding: 9px 11px; }
+  .interest-progress-processing-fee-copy > span { font-size: 9px; }
+  .interest-progress-processing-fee-copy > small { font-size: 8px; }
+  .interest-progress-processing-fee > strong { font-size: 19px; }
   .interest-progress-heading h2 { font-size: 20px; }
   .interest-progress-heading p { font-size: 12px; }
   .interest-progress-grid { gap: 12px; }

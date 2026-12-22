@@ -36,6 +36,12 @@ const MONTHLY_IN_HAND_FORMATTER = new Intl.NumberFormat('en-IN', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2
 });
+const PROCESSING_FEE_FORMATTER = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
 
 function RbiSymbol({ className }) {
   return (
@@ -1327,6 +1333,8 @@ export default function App() {
       ) {
         $('monthlyInterestForecastValue').textContent =
           compact(projectedMonthInterest);
+        $('monthlyProcessingFeeValue').textContent =
+          PROCESSING_FEE_FORMATTER.format(projectedMonthInterest * 0.1);
         $('monthlyInterestForecastDetail').textContent =
           'Investments only this month; regular contributions begin next month.';
 

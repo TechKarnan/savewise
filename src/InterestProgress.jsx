@@ -72,10 +72,24 @@ function InterestProgressCard({
 export default function InterestProgress() {
   return (
     <section className="panel interest-progress" aria-labelledby="interestProgressTitle">
-      <div className="interest-progress-heading">
-        <span>DAILY FUNDS MOMENT</span>
-        <h2 id="interestProgressTitle">Funds &amp; monthly progress</h2>
-        <p>Track today’s funds and your progress through the month.</p>
+      <div className="interest-progress-heading-row">
+        <div className="interest-progress-heading">
+          <span>DAILY FUNDS MOMENT</span>
+          <h2 id="interestProgressTitle">Funds &amp; monthly progress</h2>
+          <p>Track today’s funds and your progress through the month.</p>
+        </div>
+        <div
+          className="interest-progress-processing-fee"
+          role="group"
+          aria-label="Processing fee equal to 10% of total monthly funds"
+          aria-live="polite"
+        >
+          <div className="interest-progress-processing-fee-copy">
+            <span>Processing fee</span>
+            <small>10% of this month’s total</small>
+          </div>
+          <strong id="monthlyProcessingFeeValue">₹0.00</strong>
+        </div>
       </div>
 
       <div className="interest-progress-grid">
