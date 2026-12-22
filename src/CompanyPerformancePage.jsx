@@ -399,11 +399,10 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
               Examples are illustrative; bank names identify institutions named in the supplied associations.
             </p>
             <div className="company-sector-distribution-categories">
-              {investmentSectorDistribution.map((sector, sectorIndex) => (
+              {investmentSectorDistribution.map(sector => (
                 <details
                   className="company-sector-category"
                   key={sector.label}
-                  open={sectorIndex === 0}
                 >
                   <summary className="company-sector-category-summary">
                     <SectorDistributionIcon type={sector.icon} color={sector.color} />
