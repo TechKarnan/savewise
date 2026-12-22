@@ -1,6 +1,7 @@
 import React from 'react';
 import CompanyBankLogo from './CompanyBankLogo.jsx';
 import CompanyStatementInsights from './CompanyStatementInsights.jsx';
+import { banks } from './Investments.jsx';
 import { companyStatementInsights } from './companyStatementInsights.js';
 
 const formatCompactINR = amount => {
@@ -20,39 +21,99 @@ const TURNOVER_TARGET = 1_000_000;
 const SECTOR_REFERENCE_INVESTMENT = 1_225_000;
 const SECTOR_DISTRIBUTION = [
   {
-    label: 'Retail & Individual Loans (Retail)',
+    label: 'Retail & Individual Loans',
     share: 40.5,
     icon: 'retail',
     referenceAmount: 496_394,
-    color: '#0c6b45'
+    color: '#0c6b45',
+    examples: [
+      { name: 'Pradhan Mantri Awas Yojana (PMAY)', description: 'Credit-linked subsidized home loans for urban and rural families.', bankIds: ['axis', 'canara', 'ujjivan'] },
+      { name: 'Maruti Suzuki & Hyundai Auto Buyers', description: 'Dealer-tied passenger car loans for retail buyers.', bankIds: ['kotak', 'axis', 'idfc'] },
+      { name: 'Ather Energy & Ola Electric Buyers', description: "Two-wheeler EV loans funded via IDFC FIRST's Green Deposits and retail book.", bankIds: ['idfc'] },
+      { name: 'PM Vidyalaxmi Scheme', description: 'Collateral-free higher education loans for students at premier Indian institutions.', bankIds: ['canara', 'axis'] },
+      { name: 'Flipkart & Amazon No-Cost EMI Shoppers', description: 'Consumer durable and credit card installment loans.', bankIds: ['axis', 'kotak', 'idfc'] },
+      { name: 'Bajaj & Hero MotoCorp Two-Wheeler Buyers', description: 'Commuter motorcycle loans across semi-urban and rural branches.', bankIds: ['idfc', 'ujjivan'] },
+      { name: 'Muthoot / Manappuram-Style Household Gold Borrowers', description: 'Instant retail gold jewelry loans.', bankIds: ['canara', 'axis', 'ujjivan'] },
+      { name: 'Prestige & Brigade Group Homebuyers', description: 'Approved apartment mortgages for salaried IT employees in cities like Bengaluru.', bankIds: ['axis', 'kotak', 'idfc'] },
+      { name: 'Deendayal Antyodaya Yojana (DAY-NRLM)', description: "Women's Joint Liability Group (JLG) micro-loans.", bankIds: ['ujjivan', 'idfc'] },
+      { name: 'Croma & Reliance Digital Consumer Finance', description: 'Point-of-sale appliance and smartphone EMI loans.', bankIds: ['idfc', 'kotak'] }
+    ]
   },
   {
-    label: 'Investments (G-Secs & Bonds) (Invest.)',
+    label: 'Investments — G-Secs & Bonds',
     share: 22.5,
     icon: 'certificate',
     referenceAmount: 275_666,
-    color: '#16875f'
+    color: '#16875f',
+    examples: [
+      { name: 'Government of India Dated Securities (GOI G-Secs)', description: '10-year and 30-year sovereign bonds issued via the RBI.', bankIds: [] },
+      { name: 'Government of India Treasury Bills (T-Bills)', description: '91-day, 182-day, and 364-day short-term central government debt.', bankIds: [] },
+      { name: 'Karnataka & Maharashtra State Development Loans (SDLs)', description: 'State government bonds issued through RBI auctions.', bankIds: [] },
+      { name: 'National Highways Authority of India (NHAI) Bonds', description: 'AAA-rated infrastructure bonds backed by the Government of India.', bankIds: [] },
+      { name: 'Power Finance Corporation (PFC) & REC Limited Bonds', description: 'AAA-rated public sector power-financing debentures.', bankIds: [] },
+      { name: 'NTPC Limited & Power Grid Corporation Bonds', description: 'Sovereign-linked corporate bonds held in bank treasury books.', bankIds: [] },
+      { name: 'Reliance Industries Limited (RIL) Debentures', description: 'AAA-rated private corporate bonds and commercial papers.', bankIds: [] },
+      { name: 'Tata Capital & Bajaj Finance NCDs', description: 'High-grade non-convertible debentures from top NBFCs.', bankIds: [] },
+      { name: 'NABARD & SIDBI Bonds', description: 'Rural and small-industry development bonds qualifying for bank priority investments.', bankIds: [] },
+      { name: 'SBI Mutual Fund & HDFC Liquid Fund Units', description: 'Overnight and liquid debt mutual fund units for daily treasury parking.', bankIds: [] }
+    ]
   },
   {
-    label: 'Corporate & Wholesale Loans (Corp.)',
+    label: 'Corporate & Wholesale Loans',
     share: 18,
     icon: 'building',
     referenceAmount: 220_463,
-    color: '#26945d'
+    color: '#26945d',
+    examples: [
+      { name: 'Larsen & Toubro (L&T)', description: 'Working capital and project guarantees for metro rail, highway, and EPC construction.', bankIds: ['canara', 'axis'] },
+      { name: 'Tata Motors & Mahindra & Mahindra', description: 'Supply chain and dealer inventory financing facilities.', bankIds: ['kotak', 'axis', 'idfc'] },
+      { name: 'Adani Green Energy & Tata Power Renewables', description: 'Term loans for utility-scale solar and wind power projects.', bankIds: ['axis', 'canara'] },
+      { name: 'Reliance Jio & Bharti Airtel', description: 'Corporate term loans and telecom tower/5G infrastructure credit lines.', bankIds: ['axis', 'canara', 'kotak'] },
+      { name: 'JSW Steel & Tata Steel', description: 'Working capital cash-credit limits for steel manufacturing plants.', bankIds: ['canara', 'axis'] },
+      { name: 'Embassy Office Parks & DLF Limited', description: 'Commercial real estate lease-rental discounting and IT park construction loans.', bankIds: ['kotak', 'axis'] },
+      { name: 'Sun Pharma & Dr. Reddy’s Laboratories', description: 'Export packing credit and overseas working capital lines.', bankIds: ['kotak', 'axis'] },
+      { name: 'Infosys & Wipro Supplier Ecosystem', description: 'Corporate credit lines and vendor financing for IT hardware/facility suppliers.', bankIds: ['axis', 'kotak'] },
+      { name: 'Cholamandalam & Shriram Finance', description: 'Wholesale bank term loans lent to large NBFCs for onward vehicle lending.', bankIds: ['idfc', 'canara', 'kotak'] },
+      { name: 'Indian Oil Corporation (IOCL) & HPCL', description: 'Short-term working capital lines for crude oil refining and fuel distribution.', bankIds: ['canara'] }
+    ]
   },
   {
-    label: 'MSME, Agri & Small Business',
+    label: 'MSME, Agri & Small Business Loans',
     share: 13.6,
     icon: 'agriculture',
     referenceAmount: 166_648,
-    color: '#3fa56a'
+    color: '#3fa56a',
+    examples: [
+      { name: 'Pradhan Mantri MUDRA Yojana (PMMY)', description: 'Shishu, Kishore, and Tarun loans up to ₹20 lakh for micro-entrepreneurs.', bankIds: ['canara', 'ujjivan', 'idfc'] },
+      { name: 'Kisan Credit Card (KCC) Scheme', description: 'Crop cultivation and harvest loans for Indian farmers.', bankIds: ['canara'] },
+      { name: "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)", description: 'Micro working-capital loans for street vendors and hawkers.', bankIds: ['canara', 'ujjivan'] },
+      { name: 'CGTMSE-Backed MSME Term Loans', description: 'Collateral-free loans up to ₹10 crore guaranteed by the Credit Guarantee Fund Trust for Micro and Small Enterprises.', bankIds: ['idfc', 'kotak', 'canara'] },
+      { name: 'PM Vishwakarma Scheme', description: 'Subsidized credit for traditional artisans, carpenters, goldsmiths, and tailors.', bankIds: ['canara'] },
+      { name: 'Agriculture Infrastructure Fund (AIF)', description: 'Loans for cold storages, rural warehouses, and food-processing units.', bankIds: ['canara', 'axis'] },
+      { name: 'Stand-Up India Scheme', description: 'Greenfield enterprise loans between ₹10 lakh and ₹1 crore for SC/ST and women entrepreneurs.', bankIds: ['canara', 'axis'] },
+      { name: 'PM Formalisation of Micro Food Processing Enterprises (PMFME)', description: 'Equipment loans for small bakeries, spice mills, and dairy units.', bankIds: ['canara', 'ujjivan'] },
+      { name: 'Mahindra & John Deere Tractor Borrowers', description: 'Farm mechanization loans for small and medium farmers.', bankIds: ['kotak', 'canara'] },
+      { name: 'Ashok Leyland Dost & Tata Ace Small Fleet Operators', description: 'Light commercial vehicle loans for local goods transporters.', bankIds: ['kotak', 'idfc', 'ujjivan'] }
+    ]
   },
   {
     label: 'Cash & RBI Reserves',
     share: 5.4,
     icon: 'bank',
     referenceAmount: 65_829,
-    color: '#73b883'
+    color: '#73b883',
+    examples: [
+      { name: 'Reserve Bank of India (RBI) CRR Account', description: 'Mandatory 3% cash reserve balance held directly with the RBI in Mumbai.', bankIds: [] },
+      { name: 'RBI Standing Deposit Facility (SDF)', description: 'Overnight surplus cash parked directly with the RBI without collateral.', bankIds: [] },
+      { name: 'Clearing Corporation of India (CCIL) TREPS', description: 'Overnight tri-party repo lending against government securities.', bankIds: [] },
+      { name: 'National Payments Corporation of India (NPCI) Settlement Pool', description: 'Prefunded liquidity buffers for instant 24/7 UPI and IMPS clearing.', bankIds: [] },
+      { name: 'State Bank of India (SBI) Clearing Current Accounts', description: 'Operational settlement accounts used by smaller banks like Ujjivan SFB.', bankIds: ['ujjivan'] },
+      { name: 'CMS Info Systems & Brink’s India ATM Vaults', description: 'Physical rupee notes loaded inside bank ATMs and cash-in-transit vans.', bankIds: [] },
+      { name: 'RBI Currency Chests', description: 'Reserve bank-authorized cash vaults operated across major cities.', bankIds: ['canara', 'axis', 'kotak'] },
+      { name: 'JPMorgan Chase & Citibank Nostro Accounts', description: 'US dollar clearing balances in New York for cross-border wire transfers.', bankIds: [] },
+      { name: 'Interbank Call Money Market (NDS-CALL)', description: '1-day uncollateralized overnight lending between scheduled commercial banks.', bankIds: [] },
+      { name: 'Branch Strongroom Physical Cash', description: 'Daily teller counter cash held across bank branches.', bankIds: ['axis', 'canara', 'idfc', 'kotak', 'ujjivan'] }
+    ]
   }
 ];
 const SectorDistributionIcon = ({ type, color }) => (
@@ -334,14 +395,47 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
 
         {investmentAmount !== null && (
           <article className="company-sector-distribution-card" aria-label="Sector distribution">
-            <ul className="company-sector-distribution-legend">
-              {investmentSectorDistribution.map(sector => (
-                <li key={sector.label}>
-                  <SectorDistributionIcon type={sector.icon} color={sector.color} />
-                  <span>{sector.label} : {formatSectorAmount(sector.amount)}</span>
-                </li>
+            <p className="company-sector-distribution-note">
+              Examples are illustrative; bank names identify institutions named in the supplied associations.
+            </p>
+            <div className="company-sector-distribution-categories">
+              {investmentSectorDistribution.map((sector, sectorIndex) => (
+                <details
+                  className="company-sector-category"
+                  key={sector.label}
+                  open={sectorIndex === 0}
+                >
+                  <summary className="company-sector-category-summary">
+                    <SectorDistributionIcon type={sector.icon} color={sector.color} />
+                    <strong className="company-sector-category-title">{sector.label}</strong>
+                    <span className="company-sector-category-value">
+                      {formatSectorAmount(sector.amount)} · {sector.share.toFixed(1)}%
+                    </span>
+                  </summary>
+                  <ol className="company-sector-example-list">
+                    {sector.examples.map(example => {
+                      const associatedBanks = banks.filter(bank => example.bankIds.includes(bank.id));
+                      return (
+                        <li className="company-sector-example" key={example.name}>
+                          <p className="company-sector-example-copy">
+                            <strong>{example.name}</strong> — {example.description}
+                          </p>
+                          {associatedBanks.length > 0 && (
+                            <div className="company-sector-example-banks">
+                              {associatedBanks.map(bank => (
+                                <span className="company-sector-bank" key={bank.id}>
+                                  <span>{bank.label}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
               ))}
-            </ul>
+            </div>
           </article>
         )}
 
@@ -352,7 +446,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
         />
 
         <p className="company-performance-disclaimer">
-          Fund totals are distributed evenly across the periods provided. Dashboard investment, profit, and ending-balance figures are savings projections, not audited business results or realized company income.
+          Fund totals are distributed evenly across the periods provided. Sector examples and bank associations are illustrative, not verified bank exposures. Dashboard investment, profit, and ending-balance figures are savings projections, not audited business results or realized company income.
         </p>
       </main>
     </section>
