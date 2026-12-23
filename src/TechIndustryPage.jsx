@@ -13,7 +13,8 @@ const categories = [
   { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' },
   { id: 'javadsa', label: 'Java DSA', icon: 'DSA', tag: 'java dsa' },
   { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA', tag: 'java problem solving' },
-  { id: 'corefinance', label: 'Core Finance', icon: '₹', href: 'https://www.khanacademy.org/economics-finance-domain/core-finance' }
+  { id: 'corefinance', label: 'Core Finance', icon: '₹', href: 'https://www.khanacademy.org/economics-finance-domain/core-finance', externalLabel: 'Khan Academy' },
+  { id: 'banking', label: 'Banking', icon: '🏦', href: 'https://www.idfcfirstacademy.com/', externalLabel: 'IDFC FIRST Academy' }
 ];
 
 export default function TechIndustryPage({ active }) {
@@ -52,7 +53,7 @@ export default function TechIndustryPage({ active }) {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={isExternalCourse
-                    ? `Open ${category.label} on Khan Academy`
+                    ? `Open ${category.label} on ${category.externalLabel}`
                     : `Search DEV Community for ${category.tag}`}
                 >
                   <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
