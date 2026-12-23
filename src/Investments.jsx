@@ -36,7 +36,7 @@ export function BankLogo({ bank }) {
   );
 }
 
-export default function Investments({ onTotalChange }) {
+export default function Investments({ onTotalChange, onBankAmountsChange }) {
   const [values, setValues] = useState({
     axis: '0',
     canara: '0',
@@ -55,6 +55,11 @@ export default function Investments({ onTotalChange }) {
       Object.values(nextValues).reduce(
         (total, amount) => total + (Number(amount) || 0),
         0
+      )
+    );
+    onBankAmountsChange(
+      Object.fromEntries(
+        banks.map(bank => [bank.id, Number(nextValues[bank.id]) || 0])
       )
     );
   }

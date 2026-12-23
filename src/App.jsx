@@ -9,6 +9,7 @@ import DailyInterestSimulation from './DailyInterestSimulation.jsx';
 import PinLockScreen from './PinLockScreen.jsx';
 import InvestorTurnover from './InvestorTurnover.jsx';
 import CompanyPerformancePage from './CompanyPerformancePage.jsx';
+import BankInvestmentsPage from './BankInvestmentsPage.jsx';
 import CompanyBankLogo from './CompanyBankLogo.jsx';
 import {
   FestivalDecoration,
@@ -231,6 +232,9 @@ export default function App() {
   );
   const [companyFinancials, setCompanyFinancials] = useState(null);
   const [bankInvestments, setBankInvestments] = useState(0);
+  const [bankInvestmentAmounts, setBankInvestmentAmounts] = useState(
+    () => Object.fromEntries(banks.map(bank => [bank.id, 0]))
+  );
   const [monthlyCumulativeInterest, setMonthlyCumulativeInterest] = useState(0);
   const [snowballRateInput, setSnowballRateInput] = useState('6.5');
   const snowballRate = Number(snowballRateInput);
@@ -1496,13 +1500,15 @@ export default function App() {
       const showingHourglass = currentView === 'hourglass';
       const showingTechPulse = currentView === 'tech';
       const showingCompany = currentView === 'company';
+      const showingBankInvestments = currentView === 'bank-investments';
       setCurrentView(currentView || 'dashboard');
-      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass || showingTechPulse || showingCompany;
+      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass || showingTechPulse || showingCompany || showingBankInvestments;
       $('bankStatementPage').hidden = !showingStatement;
       $('shareMarketPage').hidden = !showingShares;
       $('hourglassPage').hidden = !showingHourglass;
       $('techPulsePage').hidden = !showingTechPulse;
       $('companyPerformancePage').hidden = !showingCompany;
+      $('bankInvestmentsPage').hidden = !showingBankInvestments;
       document.title = showingStatement
         ? 'Funds Projection — Preetham Investment Bank'
         : showingShares
@@ -1513,7 +1519,9 @@ export default function App() {
               ? 'Technology Industry Intelligence — Savewise'
               : showingCompany
                 ? 'Preetham Investment Bank — Company Overview'
-                : 'Savewise — Savings Growth Tracker';
+                : showingBankInvestments
+                  ? 'Bank Investment Details — Savewise'
+                  : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
 
@@ -1522,7 +1530,7 @@ export default function App() {
         event.preventDefault();
         const view = link.dataset.pageLink;
         const url = new URL(window.location.href);
-        if (view === 'statement' || view === 'shares' || view === 'hourglass' || view === 'tech' || view === 'company') {
+        if (view === 'statement' || view === 'shares' || view === 'hourglass' || view === 'tech' || view === 'company' || view === 'bank-investments') {
           url.searchParams.set('view', view);
         } else {
           url.searchParams.delete('view');
@@ -1782,6 +1790,7 @@ export default function App() {
                   new Event('input', { bubbles: true })
                 );
               }}
+              onBankAmountsChange={setBankInvestmentAmounts}
             />
 
             <div className="field initial-total-field">
@@ -2369,6 +2378,11 @@ export default function App() {
         active={currentView === 'company'}
         financials={companyFinancials}
         bankInvestments={bankInvestments}
+      />
+      <BankInvestmentsPage
+        active={currentView === 'bank-investments'}
+        investmentValue={mainPageInvestment}
+        bankInvestmentAmounts={bankInvestmentAmounts}
       />
     </>
   );
