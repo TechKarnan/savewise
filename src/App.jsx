@@ -770,8 +770,7 @@ export default function App() {
       if (linePath) {
         addSvgElement('path', {
           class: 'statement-activity-line',
-          d: linePath.trim(),
-          pathLength: 1
+          d: linePath.trim()
         });
       }
 
