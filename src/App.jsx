@@ -2027,8 +2027,8 @@ export default function App() {
                   <img src={`${import.meta.env.BASE_URL}stock-market-icon.webp`} alt="" />
                 </span>
                 <span className="statement-link-copy">
-                  <strong>Bank shares &amp; gold tracker</strong>
-                  <small>Track daily shares and gold value</small>
+                  <strong>Bank shares, gold &amp; rental tracker</strong>
+                  <small>Track shares, gold value &amp; rental income</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
@@ -2351,7 +2351,10 @@ export default function App() {
         </main>
       </section>
 
-      <ShareMarket cumulativeInterest={monthlyCumulativeInterest} />
+      <ShareMarket
+        cumulativeInterest={monthlyCumulativeInterest}
+        investmentValue={mainPageInvestment}
+      />
       <HourglassPage />
       <TechIndustryPage active={currentView === 'tech'} />
       <CompanyPerformancePage

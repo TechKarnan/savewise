@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { banks } from './Investments.jsx';
 import BankSharePrices from './BankSharePrices.jsx';
 import GoldInvestmentTracker from './GoldInvestmentTracker.jsx';
+import RentalInvestmentTracker from './RentalInvestmentTracker.jsx';
 
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -31,7 +32,7 @@ const initialRates = Object.fromEntries(
   banks.map(bank => [bank.id, '6.5'])
 );
 
-export default function ShareMarket({ cumulativeInterest }) {
+export default function ShareMarket({ cumulativeInterest, investmentValue }) {
   const [investments, setInvestments] = useState(initialInvestments);
   const [annualRates, setAnnualRates] = useState(initialRates);
 
@@ -97,8 +98,8 @@ export default function ShareMarket({ cumulativeInterest }) {
           <div className="share-market-heading">
             <div>
               <span className="share-market-kicker">YOUR MONEY, GROWING WITH PURPOSE</span>
-              <h1 id="shareMarketTitle">Bank shares &amp; gold tracker</h1>
-              <p>Track MCX gold rates and daily share prices across five banks, and estimate interest from your monthly investments.</p>
+              <h1 id="shareMarketTitle">Bank shares, gold &amp; rental tracker</h1>
+              <p>Track MCX gold rates, daily share prices, rental yield and estimated income from your investments.</p>
             </div>
           </div>
 
@@ -191,6 +192,7 @@ export default function ShareMarket({ cumulativeInterest }) {
 
           <BankSharePrices cumulativeInterest={cumulativeInterest} />
           <GoldInvestmentTracker />
+          <RentalInvestmentTracker investmentValue={investmentValue} />
         </section>
       </main>
     </section>

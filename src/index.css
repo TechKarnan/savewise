@@ -1045,7 +1045,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .share-investment-summary .is-unchanged strong { color: #78867d; }
 .bank-index-portfolio-summary { margin: 0 0 12px; }
 .gold-investment-tracker { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 24px; margin-bottom: 22px; }
-.gold-biscuit-stack { position: relative; width: 160px; height: 105px; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; }
+.gold-biscuit-stack { position: relative; width: 160px; height: 105px; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; transform: translateY(-12px); }
 .gold-biscuit-stack img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .gold-investment-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .gold-investment-metric { display: grid; align-content: center; gap: 10px; min-width: 0; min-height: 105px; padding: 16px; border: 1px solid #e0e9e2; border-radius: 12px; background: #fff; }
@@ -1057,6 +1057,15 @@ input[type="number"]::-webkit-outer-spin-button {
 .gold-investment-metric.is-unchanged > strong { color: #78867d; }
 .gold-investment-note { grid-column: 1 / -1; margin: 0; color: #718177; font-size: 9px; line-height: 1.5; }
 .gold-investment-tracker > .share-quotes-error { grid-column: 1 / -1; }
+.rental-investment-tracker { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 24px; margin-bottom: 22px; }
+.rental-property-icon { position: relative; width: 160px; height: 105px; overflow: hidden; border-radius: 12px; background: #fff; transform: translateY(-12px); }
+.rental-property-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rental-investment-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rental-investment-metric { display: grid; align-content: center; gap: 10px; min-width: 0; min-height: 105px; padding: 16px; border: 1px solid #e0e9e2; border-radius: 12px; background: #fff; }
+.rental-investment-metric > span { color: #74847d; font-size: 10px; font-weight: 800; }
+.rental-investment-metric > strong { color: #087953; font-size: clamp(17px, 2.2vw, 25px); font-variant-numeric: tabular-nums; }
+.rental-income-metric > strong { color: #176345; }
+.rental-investment-note { grid-column: 1 / -1; margin: 0; color: #718177; font-size: 9px; line-height: 1.5; }
 .bank-share-price-holding { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 8px; margin-top: 9px; padding-top: 9px; border-top: 1px solid #edf1ed; }
 .bank-share-price-holding > span { color: #718177; font-size: 10px; font-weight: 700; }
 .bank-share-price-holding > strong { color: #176345; font-size: 12px; text-align: right; }
@@ -1651,6 +1660,10 @@ canvas { display: block; width: 100%; height: 100%; }
   .share-mobile-label { display: block; color: #64766b; font-size: 11px; font-weight: 750; }
   .share-amount-field { display: grid; gap: 6px; }
   .share-market-disclaimer { padding-right: 26px; padding-left: 26px; }
+  .gold-investment-tracker, .rental-investment-tracker { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; }
+  .gold-biscuit-stack, .rental-property-icon { width: 100px; height: 84px; }
+  .gold-investment-values, .rental-investment-values { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+  .gold-investment-values > :nth-child(3), .rental-investment-values > :nth-child(3) { grid-column: 1 / -1; }
   .statement-page-header { padding-right: 14px; padding-left: 14px; }
   .branch-statement-heading { padding-right: 20px; padding-left: 20px; }
   .statement-period-bar, .statement-credit-summary { padding-right: 20px; padding-left: 20px; }
@@ -1818,12 +1831,20 @@ canvas { display: block; width: 100%; height: 100%; }
   .share-investment-summary.bank-index-portfolio-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .share-investment-summary:not(.bank-index-portfolio-summary) > div:last-child { grid-column: 1 / -1; }
   .gold-investment-tracker { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; min-height: 0; margin-bottom: 16px; padding: 12px; }
-  .gold-biscuit-stack { width: 84px; height: 72px; }
+  .gold-biscuit-stack { width: 84px; height: 72px; transform: translateY(-8px); }
   .gold-investment-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .gold-investment-values > :nth-child(3) { grid-column: 1 / -1; }
   .gold-investment-metric { gap: 6px; min-height: 72px; padding: 10px; }
   .gold-investment-metric > span { font-size: 9px; }
   .gold-investment-metric > strong { font-size: 16px; }
   .gold-investment-metric > strong > small { font-size: 10px; }
+  .rental-investment-tracker { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; min-height: 0; margin-bottom: 16px; padding: 12px; }
+  .rental-property-icon { width: 84px; height: 72px; transform: translateY(-8px); }
+  .rental-investment-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rental-investment-values > :nth-child(3) { grid-column: 1 / -1; }
+  .rental-investment-metric { gap: 6px; min-height: 72px; padding: 10px; }
+  .rental-investment-metric > span { font-size: 9px; }
+  .rental-investment-metric > strong { font-size: 16px; }
   .share-quotes-heading h2 { font-size: 17px; }
   .share-quotes-heading p { font-size: 11px; }
   .share-market-kicker { font-size: 9px; }
