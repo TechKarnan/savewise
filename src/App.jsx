@@ -242,12 +242,20 @@ export default function App() {
   const nextInvestmentMilestone = SNOWBALL_INVESTMENTS.find(
     investment => mainPageInvestment < investment
   );
-  const snowballMilestones = SNOWBALL_INVESTMENTS.map(investment => {
+  const snowballMilestones = SNOWBALL_INVESTMENTS.map((investment, index) => {
     const investmentInLakhs = investment / 100_000;
     const isAchieved = mainPageInvestment >= investment;
     const isNextMilestone = investment === nextInvestmentMilestone;
+    const previousInvestment = SNOWBALL_INVESTMENTS[index - 1] ?? 0;
     const progressPercent = isNextMilestone
-      ? Math.min(100, Math.round(mainPageInvestment / investment * 100))
+      ? Math.min(
+        99.99,
+        Math.floor(
+          (mainPageInvestment - previousInvestment) /
+          (investment - previousInvestment) *
+          10_000
+        ) / 100
+      )
       : 0;
     const annualGrowth = investment * (snowballRate / 100);
     const monthlyInHandValue = isSnowballRateValid ? annualGrowth / 12 : null;
@@ -762,7 +770,8 @@ export default function App() {
       if (linePath) {
         addSvgElement('path', {
           class: 'statement-activity-line',
-          d: linePath.trim()
+          d: linePath.trim(),
+          pathLength: 1
         });
       }
 
@@ -2316,7 +2325,7 @@ export default function App() {
                 <div className="snowball-ladder-heading">
                   <div>
                     <h3>Monthly InHand ladder</h3>
-                    <p>Rows highlight completed milestones and progress toward your next goal.</p>
+                    <p>Rows highlight completed milestones and progress from your last milestone to the next.</p>
                   </div>
                 </div>
                 <div className="snowball-ladder" role="list" aria-label="Monthly InHand by investment milestone">
@@ -2333,7 +2342,7 @@ export default function App() {
                         <strong>₹{milestone.investmentInLakhs} lakh{milestone.investmentInLakhs === 1 ? '' : 's'}</strong>
                         {milestone.isAchieved && <span className="snowball-ladder-status">Achieved</span>}
                         {milestone.isNextMilestone && (
-                          <span className="snowball-ladder-status is-next">{milestone.progressPercent}% funded</span>
+                          <span className="snowball-ladder-status is-next">{milestone.progressPercent.toFixed(2)}%</span>
                         )}
                       </div>
                       <strong className="snowball-ladder-value">{milestone.monthlyInHand}</strong>
