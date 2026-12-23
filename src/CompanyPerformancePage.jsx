@@ -301,16 +301,21 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
 
         {investmentAmount !== null && (
           <article className="company-sector-distribution-card" aria-label="Sector distribution">
-            <p className="company-sector-distribution-note">
-              Examples are illustrative; bank names identify institutions named in the supplied associations.
-            </p>
-            <a
-              className="company-sector-page-link"
-              href="?view=bank-investments"
-              data-page-link="bank-investments"
-            >
-              Open the separate bank-wise investment list →
-            </a>
+            <div className="company-sector-distribution-heading">
+              <div className="company-leverage-label">
+                <span className="company-leverage-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 19V5m0 14h16" />
+                    <path d="m7 15 4-4 3 2 5-7m-4 0h4v4" />
+                  </svg>
+                </span>
+                <span>Leverage</span>
+              </div>
+              <div className="company-sector-total-investment">
+                <span>Investments</span>
+                <strong>{formatSectorAmount(investmentAmount)}</strong>
+              </div>
+            </div>
             <div className="company-sector-distribution-categories">
               {investmentSectorDistribution.map(sector => (
                 <details
