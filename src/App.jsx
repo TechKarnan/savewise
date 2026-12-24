@@ -1703,8 +1703,9 @@ export default function App() {
 
           <div className="hero-title-row">
             <div>
-              <h1>
-                Upskill today. Invest more tomorrow.
+              <h1 className="hero-headline">
+                <CompanyBankLogo className="hero-headline-icon" />
+                <span>Be the Lender. Build Wealth with Confidence.</span>
               </h1>
               <p>
                 Build valuable skills, grow your earning potential, and invest consistently
