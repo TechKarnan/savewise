@@ -231,9 +231,6 @@ export default function HourglassPage() {
             <p>
               Compare monthly interest payouts with the growth of a separately compounded monthly investment.
             </p>
-            <div className="compound-thought">
-              <blockquote>“FDs and banks are for losers.”</blockquote>
-            </div>
           </div>
 
           <div className="compound-assumption">

@@ -919,8 +919,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .compound-heading { text-align: center; }
 .compound-heading h1 { margin: 8px 0 9px; color: #19382c; font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -1.4px; line-height: 1.1; }
 .compound-heading p { margin: 0 auto; color: #687b70; font-size: 15px; line-height: 1.6; }
-.compound-thought { width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 12px; margin: 16px auto 0; padding: 9px 15px; border: 1px solid #dce9df; border-radius: 14px; background: rgba(241,249,243,.9); box-shadow: 0 4px 14px rgba(27,70,47,.05); text-align: left; }
-.compound-thought blockquote { margin: 0; color: #315b45; font-size: 14px; font-weight: 750; line-height: 1.4; }
 .compound-assumption { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 24px 0 20px; }
 .compound-assumption span { padding: 10px 14px; border: 1px solid #e0ebe2; border-radius: 999px; background: rgba(255,255,255,.8); color: #718177; font-size: 12px; }
 .compound-assumption strong { color: #285d42; }
