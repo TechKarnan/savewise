@@ -1,0 +1,1928 @@
+[
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Zeta",
+    "description": "Modern cloud-native core banking and credit card processing stack.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Perfios",
+    "description": "B2B fintech software for credit decisioning, bank statement analysis, and financial data aggregation.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Razorpay",
+    "description": "Full-stack payments, business banking suite (RazorpayX), and payroll platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Groww",
+    "description": "Retail investment and wealth management platform for stocks, mutual funds, and bonds.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "CRED",
+    "description": "Credit card bill payment, consumer lending, and financial services platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Pine Labs",
+    "description": "Merchant commerce, point-of-sale (POS) payments, and card issuing infrastructure.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Juspay",
+    "description": "Enterprise payment orchestration and real-time UPI/banking infrastructure.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Navi Technologies",
+    "description": "Digital-first lending, home loans, mutual funds, and health insurance platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "KreditBee",
+    "description": "Automated digital personal lending and consumer credit platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Rupeek",
+    "description": "Asset-backed digital gold lending and credit platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Angel One",
+    "description": "Technology-led retail stockbroking and wealth management platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Upstox",
+    "description": "Online discount brokerage and wealth investment platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Acko",
+    "description": "Cloud-native digital-first general and health insurance company.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Digit Insurance",
+    "description": "Technology-driven general insurance provider with automated claims processing.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Policybazaar",
+    "description": "Online insurance aggregator and financial product comparison platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Paisabazaar",
+    "description": "Digital marketplace for consumer credit, loans, and credit score analytics.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Clear (ClearTax)",
+    "description": "Enterprise taxation, e-invoicing, and GST compliance SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Chargebee",
+    "description": "Subscription billing, recurring revenue management, and FinOps SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Icertis",
+    "description": "Enterprise contract lifecycle management and financial compliance software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "HighRadius",
+    "description": "AI-powered autonomous finance, treasury, and order-to-cash SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Kissht",
+    "description": "Instant digital consumer credit and checkout financing platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Slice",
+    "description": "Consumer payments, credit card, and digital banking platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "M2P Fintech",
+    "description": "API infrastructure provider for banking, card issuing, and embedded finance.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Lendingkart",
+    "description": "Digital working capital and business loan platform for MSMEs.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "BillDesk",
+    "description": "Enterprise payment gateway and recurring bill payment infrastructure.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Cashfree Payments",
+    "description": "API-first payment gateway, bulk payouts, and banking verification platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "PayU India",
+    "description": "Online payment processing and enterprise merchant financial services.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Wibmo",
+    "description": "Digital payment security, 3DS authentication, and prepaid card processing.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Yubi (CredAvenue)",
+    "description": "Enterprise debt marketplace and co-lending infrastructure platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Smallcase",
+    "description": "Thematic equity portfolio and wealth management infrastructure platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Dhan (Raise Financial)",
+    "description": "High-speed retail trading and investing technology platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Zerodha",
+    "description": "India's largest retail stockbroking and investment technology platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "INDmoney",
+    "description": "Super-app for wealth tracking, US/Indian stocks, and fixed-income investments.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Fi Money",
+    "description": "Neobanking and automated personal finance management app.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Jupiter",
+    "description": "Digital banking platform offering savings, credit, and wealth products.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Niyo",
+    "description": "Neobanking platform specializing in zero-forex travel cards and wealth products.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Open Financial Technologies",
+    "description": "SME neobanking platform integrating business banking, accounting, and tax.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Tide India",
+    "description": "Business financial platform for SMEs offering accounts, invoicing, and credit.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Khatabook",
+    "description": "Digital ledger, bookkeeping, and financial management app for MSMEs.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "OkCredit",
+    "description": "Mobile-first digital bookkeeping and payment collection app for small merchants.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "BharatPe",
+    "description": "QR payment network, POS machines, and merchant lending platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Mobikwik",
+    "description": "Digital wallet, UPI payments, and buy-now-pay-later credit platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Freecharge",
+    "description": "Digital payments, merchant lending, and financial services platform (Axis subsidiary).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Lazypay",
+    "description": "Consumer credit and deferred payment solution by PayU.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Simpl",
+    "description": "1-tap checkout and merchant pay-later network.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "EarlySalary (Fibe)",
+    "description": "Instant personal loan and consumer finance platform for salaried professionals.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "MoneyTap (Freo)",
+    "description": "App-based personal credit line and digital banking platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Stashfin",
+    "description": "Digital lending and credit line card platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "CASHe",
+    "description": "AI-driven credit-led consumer lending platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "PaySense",
+    "description": "Consumer lending platform offering personal loans via data-driven underwriting.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "BankBazaar",
+    "description": "Online financial marketplace for credit cards, loans, and free credit reports.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Turtlemint",
+    "description": "InsurTech platform empowering financial advisors to sell insurance digitally.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "InsuranceDekho",
+    "description": "Online insurance comparison and policy distribution platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Coverfox",
+    "description": "Digital insurance broking and policy management platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "RenewBuy",
+    "description": "Digital-first insurance distribution platform serving semi-urban and rural India.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Plum",
+    "description": "B2B employee health insurance and corporate benefits tech platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Onsurity",
+    "description": "Employee healthcare and SME insurance subscription platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "OneCard (FPL Technologies)",
+    "description": "Mobile-first metal credit card and personal finance management app.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "UNI Cards",
+    "description": "Credit card and consumer payment products platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Karbon Card",
+    "description": "Corporate credit cards and expense management platform for startups.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Happay",
+    "description": "Enterprise travel and expense management software (Cred/MakeMyTrip ecosystem).",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "EnKash",
+    "description": "B2B spend management and corporate card platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Volopay",
+    "description": "Corporate cards, automated bill payments, and accounting software.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "A.TREDS (Invoicemart)",
+    "description": "Digital invoice discounting (TReDS) exchange for MSME financing.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "FinBox",
+    "description": "Embedded finance and digital credit underwriting API infrastructure.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Thought Machine",
+    "description": "Cloud-native core banking engine (Vault Core) built on microservices.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Mambu",
+    "description": "SaaS cloud banking platform for lending and deposit management.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Backbase",
+    "description": "Engagement banking platform modernizing retail and commercial bank apps.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "nCino",
+    "description": "Cloud banking operating system for commercial and retail loan origination.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Candescent (NCR Digital Banking)",
+    "description": "Digital banking software suite for retail and business banking institutions.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Temenos (India Product Hub)",
+    "description": "Global core banking, wealth, and payments software provider.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Finastra (India Product Hub)",
+    "description": "Financial software provider for lending, treasury, and capital markets.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Avaloq",
+    "description": "Core banking and wealth management software for private banks.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Murex",
+    "description": "Cross-asset trading, risk management, and treasury software for capital markets.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Adenza / Calypso (Nasdaq)",
+    "description": "Capital markets trading, risk, and regulatory reporting software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "ION Group",
+    "description": "Trading, analytics, and risk management software for financial institutions.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Envestnet Yodlee",
+    "description": "Financial data aggregation and open banking analytics platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Morningstar India",
+    "description": "Investment research, portfolio management, and financial data software.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "FactSet India",
+    "description": "Financial data and portfolio analytics platform for investment professionals.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "S&P Global Market Intelligence (India Hub)",
+    "description": "Financial data, credit ratings analytics, and market intelligence platforms.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Moody's Analytics (India Hub)",
+    "description": "Financial intelligence, credit risk modeling, and regulatory software.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "MSCI India",
+    "description": "Investment decision support tools, indexes, and portfolio risk analytics.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "London Stock Exchange Group (LSEG India)",
+    "description": "Financial markets infrastructure, trading systems, and data analytics.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Deutsche Börse / Clearstream",
+    "description": "Securities post-trade, settlement, and market infrastructure technology.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Euroclear India",
+    "description": "Post-trade financial market infrastructure and settlement systems.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "SWIFT India",
+    "description": "Global financial messaging network and cross-border payment rails.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Euronet Worldwide",
+    "description": "Electronic payment processing, ATM networks, and cross-border remittances.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "ACI Worldwide",
+    "description": "Real-time electronic payment and banking software solutions.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Bottomline Technologies",
+    "description": "Business payment automation, treasury, and fraud prevention software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Q2 Software",
+    "description": "Digital banking and lending cloud solutions for banks and credit unions.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Jack Henry (India GCC)",
+    "description": "Core banking and payment processing software for financial institutions.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Alkami Technology",
+    "description": "Cloud-based digital banking platform for retail and commercial banks.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Marqeta",
+    "description": "Modern card issuing and payment processing API platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Galileo Financial Technologies",
+    "description": "API-based payment processing and banking infrastructure (SoFi subsidiary).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Tipalti",
+    "description": "Global payables automation and supplier payment software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Bill.com",
+    "description": "Cloud-based accounts payable, receivable, and spend management software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Brex",
+    "description": "Corporate credit cards, treasury, and spend management software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Ramp",
+    "description": "Finance automation and corporate card platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Airwallex",
+    "description": "Global cross-border business accounts, FX, and payment infrastructure.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Wise (TransferWise)",
+    "description": "International money transfer and multi-currency banking infrastructure.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Freshworks",
+    "description": "Cloud-based customer support (Freshdesk) and IT service management SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Zoho (Product Divisions)",
+    "description": "Suite of cloud business software for CRM, finance, HR, and collaboration.",
+    "employeeSize": "1,001–5,000 (Per Division)"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Darwinbox",
+    "description": "Cloud-native enterprise Human Capital Management (HRMS) platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Whatfix",
+    "description": "Digital adoption platform providing in-app guidance and AI workflow automation.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "LeadSquared",
+    "description": "High-velocity sales execution CRM and marketing automation SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "MoEngage",
+    "description": "AI-driven customer engagement and omnichannel marketing automation platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "WebEngage",
+    "description": "Full-stack retention operating system and customer data platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "CleverTap",
+    "description": "Mobile-first customer retention and real-time behavioral analytics SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Netcore Cloud",
+    "description": "AI-powered customer communication and product experience SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Capillary Technologies",
+    "description": "Enterprise loyalty management and customer data platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Zenoti",
+    "description": "All-in-one cloud software for salons, spas, and wellness chains.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Mindtickle",
+    "description": "Sales readiness, revenue enablement, and conversation intelligence SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Sprinklr",
+    "description": "Unified customer experience management (Unified-CXM) enterprise platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Haptik",
+    "description": "Enterprise conversational AI and virtual assistant platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Yellow.ai",
+    "description": "Generative AI-powered customer service automation platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Gupshup",
+    "description": "Conversational messaging and AI chatbot platform for enterprises.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Uniphore",
+    "description": "Enterprise conversational AI and workflow automation software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Exotel",
+    "description": "Cloud telephony and omnichannel customer engagement API platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Ozonetel",
+    "description": "Cloud contact center and AI-enabled customer experience platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Kaleyra",
+    "description": "Enterprise cloud communications platform (CPaaS) for SMS, voice, and WhatsApp.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Route Mobile",
+    "description": "Cloud communications platform providing messaging and API services.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Tanla Platforms",
+    "description": "CPaaS and blockchain-enabled enterprise messaging infrastructure.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Ameyo (Exotel)",
+    "description": "Omnichannel contact center software for enterprises.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Kissflow",
+    "description": "Low-code/no-code workflow automation and process management platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Smartsheet",
+    "description": "Enterprise work management and collaboration SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Planview",
+    "description": "Portfolio management and work delivery software for enterprises.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Asana",
+    "description": "Collaborative work and project management SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Monday.com",
+    "description": "Cloud-based Work OS for project and workflow management.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "ClickUp",
+    "description": "All-in-one productivity and project management SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Notion",
+    "description": "Connected workspace for docs, wikis, and project tracking.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Airtable",
+    "description": "Low-code cloud platform for building collaborative relational apps.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Miro",
+    "description": "Online visual collaboration and whiteboarding platform for distributed teams.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Figma",
+    "description": "Collaborative web-based interface design and prototyping platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Canva",
+    "description": "Online visual communication and graphic design SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Atlassian (India Product Hub)",
+    "description": "Team collaboration and software development tools (Jira, Confluence).",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "ServiceNow (India Product Hub)",
+    "description": "Enterprise cloud platform for IT, HR, and customer workflow automation.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Workday (India Product Hub)",
+    "description": "Enterprise cloud applications for finance and human resources.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Coupa",
+    "description": "Cloud-based business spend management, procurement, and treasury software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Ivalua",
+    "description": "Cloud spend management and supplier collaboration platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Zycus",
+    "description": "AI-powered source-to-pay procurement software suite.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "GEP Worldwide",
+    "description": "Unified procurement and supply chain software platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Jaggaer",
+    "description": "Autonomous commerce and enterprise procurement software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "SirionLabs",
+    "description": "AI-native contract lifecycle management (CLM) platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Conga",
+    "description": "Revenue lifecycle management and document automation software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "DocuSign (India Product Hub)",
+    "description": "Electronic signature and agreement cloud platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Box",
+    "description": "Cloud content management, workflow, and secure file sharing platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Dropbox",
+    "description": "Cloud file hosting, synchronization, and smart workspace software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Egnyte",
+    "description": "Multi-cloud content security and data governance platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Contentstack",
+    "description": "Composable headless Content Management System (CMS) for enterprises.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Contentful",
+    "description": "API-first composable content platform for digital experiences.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Sitecore",
+    "description": "Digital experience platform and enterprise content management software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Acquia",
+    "description": "Open digital experience platform built around Drupal cloud.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Bazaarvoice",
+    "description": "User-generated content and retail ratings/reviews SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Yext",
+    "description": "Digital knowledge management and brand search platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "SurveyMonkey (Momentive)",
+    "description": "Online survey, feedback management, and market research SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Qualtrics (India Product Hub)",
+    "description": "Experience management platform for customer and employee feedback.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Medallia",
+    "description": "Enterprise customer and employee experience feedback SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Gainsight",
+    "description": "Customer success, product experience, and community SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Zuora",
+    "description": "Subscription monetization, billing, and revenue recognition SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Veeva Systems (India Product Hub)",
+    "description": "Cloud software solutions for the global life sciences industry.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "BrowserStack",
+    "description": "Cloud web and mobile browser testing infrastructure for developers.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Postman",
+    "description": "API platform for building, testing, and collaborating on APIs.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Druva",
+    "description": "100% SaaS cloud data protection, backup, and disaster recovery platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Rubrik",
+    "description": "Zero-trust cloud data security and ransomware recovery software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Cohesity",
+    "description": "AI-powered enterprise data security and management platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Commvault",
+    "description": "Enterprise data protection and cyber resilience cloud software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Veeam Software",
+    "description": "Backup, recovery, and data management solutions for hybrid cloud.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Netskope",
+    "description": "Cloud-native Secure Access Service Edge (SASE) and zero-trust security.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Zscaler (India Product Hub)",
+    "description": "Cloud-native zero-trust exchange security platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "CrowdStrike (India Product Hub)",
+    "description": "Cloud-delivered endpoint protection and threat intelligence platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "SentinelOne",
+    "description": "Autonomous AI-powered cybersecurity platform for endpoints and cloud.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Palo Alto Networks (India Product Hub)",
+    "description": "Network, cloud, and AI-driven security operations platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Qualys",
+    "description": "Cloud-based IT security, vulnerability management, and compliance SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Rapid7",
+    "description": "Cybersecurity analytics, vulnerability management, and cloud security.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Tenable",
+    "description": "Exposure management and cyber risk assessment software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Okta (India Product Hub)",
+    "description": "Enterprise identity and access management (IAM) cloud platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "CyberArk",
+    "description": "Identity security and privileged access management (PAM) software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "SailPoint",
+    "description": "Enterprise identity governance and administration software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Ping Identity",
+    "description": "Intelligent identity authentication and access security software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Cloudflare",
+    "description": "Global cloud network, CDN, DDoS protection, and edge computing platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Fastly",
+    "description": "Edge cloud platform for content delivery and application security.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "New Relic",
+    "description": "All-in-one cloud observability and application performance monitoring (APM).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Datadog (India Product Hub)",
+    "description": "Cloud-scale monitoring and security platform for infrastructure and apps.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Dynatrace",
+    "description": "AI-powered software intelligence and cloud observability platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Elastic",
+    "description": "Enterprise search, observability, and security platform built on Elasticsearch.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Sumo Logic",
+    "description": "Cloud-native log management and continuous intelligence platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "LogicMonitor",
+    "description": "SaaS-based hybrid IT infrastructure monitoring and observability platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "SolarWinds",
+    "description": "IT infrastructure management, database, and observability software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "PagerDuty",
+    "description": "Digital operations management and incident response cloud platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Harness",
+    "description": "AI-native software delivery, CI/CD, and cloud cost management platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "JFrog",
+    "description": "Universal DevOps platform for binary repository management (Artifactory).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "GitLab",
+    "description": "Single-application DevSecOps platform for software lifecycle management.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "HashiCorp",
+    "description": "Multi-cloud infrastructure automation tools (Terraform, Vault, Consul).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Confluent",
+    "description": "Enterprise data streaming platform built around Apache Kafka.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "MongoDB (India Product Hub)",
+    "description": "Modern multi-cloud document database platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Couchbase",
+    "description": "Distributed NoSQL cloud database for mission-critical applications.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Redis",
+    "description": "In-memory real-time data platform and caching database.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "DataStax",
+    "description": "Real-time AI and vector database platform built on Apache Cassandra.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Snowflake (India Product Hub)",
+    "description": "Cloud data warehouse and AI data cloud platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Databricks (India Product Hub)",
+    "description": "Unified data analytics and generative AI lakehouse platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Cloudera",
+    "description": "Hybrid data platform for enterprise data engineering and machine learning.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Informatica (India Product Hub)",
+    "description": "Enterprise cloud data management, integration, and governance platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Qlik / Talend",
+    "description": "Data integration, data quality, and visual business intelligence platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Alteryx",
+    "description": "AI-driven data analytics and workflow automation platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Glean",
+    "description": "Enterprise AI work assistant and internal knowledge search engine.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "UiPath (India Product Hub)",
+    "description": "Enterprise robotic process automation (RPA) and agentic AI software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Automation Anywhere",
+    "description": "Cloud-native intelligent automation and enterprise AI agent platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Fractal Analytics (Product Division)",
+    "description": "Enterprise AI decision intelligence products (Crux, Eugenie, Asper).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Sigmoid",
+    "description": "Data engineering and AI-powered analytics product solutions.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "BMC Software (Product Engineering)",
+    "description": "Enterprise IT service management and autonomous digital enterprise software.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Tekion",
+    "description": "Cloud-native automotive retail ERP and dealer management SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "FourKites",
+    "description": "Real-time supply chain visibility and predictive logistics platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "FarEye",
+    "description": "Predictive logistics and last-mile delivery orchestration SaaS.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Locus",
+    "description": "AI-driven supply chain route optimization and dispatch management software.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Shipsy",
+    "description": "Smart logistics and cross-border supply chain management SaaS.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "BlackBuck",
+    "description": "Digital freight network and fleet management platform for truckers.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Porter",
+    "description": "On-demand intra-city logistics and goods transport marketplace.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Delhivery (Tech Hub)",
+    "description": "Technology-driven express parcel and supply chain logistics platform.",
+    "employeeSize": "1,001–5,000 (Tech Hub)"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Shiprocket",
+    "description": "E-commerce shipping, fulfillment, and checkout enablement platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Unicommerce",
+    "description": "E-commerce enablement SaaS for warehouse and order management.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Increff",
+    "description": "Merchandising, inventory optimization, and warehousing SaaS for retail.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "CommerceIQ",
+    "description": "AI-powered retail e-commerce management platform for consumer brands.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "BigCommerce",
+    "description": "Open SaaS e-commerce platform for B2C and B2B brands.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Shopify (India Engineering)",
+    "description": "Global commerce operating system and merchant storefront platform.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Wix",
+    "description": "Cloud-based web development and business commerce platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "GoDaddy (India Product Hub)",
+    "description": "Domain registration, cloud hosting, and small business web tools.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Newfold Digital (Bluehost/HostGator)",
+    "description": "Web presence, cloud hosting, and digital marketing solutions.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "MakeMyTrip (Go-MMT Tech)",
+    "description": "Online travel booking platform for flights, hotels, and holiday packages.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Cleartrip",
+    "description": "Online travel aggregator for flight and hotel bookings (Flipkart group).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Ixigo",
+    "description": "AI-based travel booking platform for trains, flights, buses, and hotels.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "EaseMyTrip",
+    "description": "Online travel portal offering flight, hotel, and bus reservations.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Yatra",
+    "description": "Corporate and consumer online travel services platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "RedBus",
+    "description": "Online inter-city bus ticketing and fleet software platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "BookMyShow",
+    "description": "Online entertainment ticketing and live event technology platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Dream11 (Dream Sports)",
+    "description": "High-concurrency sports technology and fantasy gaming platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Games24x7",
+    "description": "Data-science-driven online skill and casual gaming platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "MPL (Mobile Premier League)",
+    "description": "Mobile esports and competitive gaming platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Nazara Technologies",
+    "description": "Diversified gaming and sports media platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "WinZO",
+    "description": "Vernacular social gaming and interactive entertainment platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Swiggy (Core Tech)",
+    "description": "On-demand food delivery and quick-commerce logistics platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Zomato / Eternal (Core Tech)",
+    "description": "Restaurant discovery, food delivery, and quick-commerce technology.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Zepto",
+    "description": "10-minute quick-commerce grocery and essentials delivery platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "BigBasket (Tech Hub)",
+    "description": "Online grocery supermarket and supply chain technology.",
+    "employeeSize": "1,001–5,000 (Tech Hub)"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Lenskart (Tech Hub)",
+    "description": "Omnichannel eyewear retailer with 3D try-on and manufacturing tech.",
+    "employeeSize": "1,001–5,000 (Tech Hub)"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Urban Company",
+    "description": "App-based marketplace for standardized home and beauty services.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "NoBroker",
+    "description": "PropTech platform for peer-to-peer real estate rentals, sales, and society management.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Housing.com / REA India",
+    "description": "Digital real estate search and property transaction platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Cars24",
+    "description": "Online pre-owned vehicle buying, selling, and financing platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Spinny",
+    "description": "Full-stack used car retailing and inspection technology platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "CarDekho (GirnarSoft)",
+    "description": "Auto portal, insurance, and vehicle financing technology company.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "HealthTech & Bio-SaaS",
+    "name": "Practo",
+    "description": "Digital healthcare platform for doctor consultations, diagnostics, and clinic management SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "HealthTech & Bio-SaaS",
+    "name": "PharmEasy",
+    "description": "Consumer healthcare super-app for online pharmacy, diagnostics, and teleconsultation.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "HealthTech & Bio-SaaS",
+    "name": "1mg (Tata 1mg)",
+    "description": "Digital health platform for medicines, lab tests, and clinical information.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "HealthTech & Bio-SaaS",
+    "name": "Innovaccer",
+    "description": "Healthcare data activation and population health management cloud platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "HealthTech & Bio-SaaS",
+    "name": "HealthifyMe",
+    "description": "AI-powered health, fitness tracking, and nutrition coaching mobile platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "EdTech & Learning",
+    "name": "UpGrad",
+    "description": "Higher-education and professional upskilling tech platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "EdTech & Learning",
+    "name": "Unacademy",
+    "description": "Online test-preparation and live learning platform headquartered in Bengaluru.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "EdTech & Learning",
+    "name": "Vedantu",
+    "description": "Live interactive online tutoring and K-12 learning platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "EdTech & Learning",
+    "name": "Scaler (InterviewBit)",
+    "description": "Tech upskilling, coding education, and career acceleration platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "EdTech & Learning",
+    "name": "PhysicsWallah (PW)",
+    "description": "Hybrid and online test-prep and skills education technology platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Mobility, EV & AutoTech",
+    "name": "Ola Electric / Ola Consumer",
+    "description": "Ride-hailing super-app and connected electric vehicle software ecosystem.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Mobility, EV & AutoTech",
+    "name": "Ather Energy",
+    "description": "Smart electric scooters, connected vehicle OS, and charging grid software.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Mobility, EV & AutoTech",
+    "name": "Rapido",
+    "description": "Bike-taxi, auto, and hyperlocal intra-city mobility marketplace.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Mobility, EV & AutoTech",
+    "name": "Zoomcar",
+    "description": "Peer-to-peer self-drive car sharing marketplace and fleet tech.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Mobility, EV & AutoTech",
+    "name": "Motive (KeepTruckin)",
+    "description": "AI-powered fleet management, driver safety, and physical operations cloud.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Mobility, EV & AutoTech",
+    "name": "Samsara",
+    "description": "IoT connected operations cloud for fleet, equipment, and site visibility.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "AdTech, Media & Social",
+    "name": "InMobi / Glance",
+    "description": "Mobile advertising cloud, programmatic AdTech, and lock-screen content platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "AdTech, Media & Social",
+    "name": "ShareChat (Mohalla Tech)",
+    "description": "Vernacular social media and short-video platform (Moj) based in Bengaluru.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "AdTech, Media & Social",
+    "name": "Dailyhunt (VerSe Innovation)",
+    "description": "AI-driven local language news, content discovery, and short-video platform (Josh).",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "AdTech, Media & Social",
+    "name": "Pocket FM",
+    "description": "Audio series and serialized fiction entertainment streaming platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "AdTech, Media & Social",
+    "name": "Kuku FM",
+    "description": "Vernacular audio learning, podcasts, and storytelling mobile platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Stripe (India Hub)",
+    "description": "Global online payment processing APIs and financial infrastructure.",
+    "employeeSize": "501–1,000 (India Hub)"
+  },
+  {
+    "sector": "Core Finance, Banking Tech & Payments",
+    "name": "Navan (TripActions)",
+    "description": "Corporate travel, expense management, and business card platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Clearwater Analytics",
+    "description": "SaaS investment accounting, reporting, and analytics for institutional investors.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Global Banking, Capital Markets & Wealth Tech",
+    "name": "Intellect Design Arena",
+    "description": "Cloud-native composable banking, wealth, and insurance software suite.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "6sense",
+    "description": "AI-powered account engagement and B2B revenue intelligence platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Clari",
+    "description": "Revenue operations and AI sales forecasting SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Celonis",
+    "description": "Process mining and execution management enterprise SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Highspot",
+    "description": "Sales enablement, content management, and buyer engagement SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "RingCentral",
+    "description": "Cloud business communications, video conferencing, and contact center SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Twilio (India Hub)",
+    "description": "Customer engagement cloud and programmable communications APIs.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Braze",
+    "description": "Cross-channel customer engagement and lifecycle messaging SaaS.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Amplitude",
+    "description": "Digital product analytics and behavioral intelligence SaaS platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Mixpanel",
+    "description": "Event-based product and user analytics software for web and mobile apps.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Enterprise SaaS, B2B & Workflow Platforms",
+    "name": "Eightfold AI",
+    "description": "AI-native talent intelligence and enterprise HR recruitment platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Fivetran",
+    "description": "Automated data movement and ELT pipeline platform for cloud warehouses.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "ThoughtSpot",
+    "description": "AI-powered search and self-service business intelligence analytics platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Boomi",
+    "description": "Cloud-native integration platform as a service (iPaaS) and API management.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Illumio",
+    "description": "Zero-trust micro-segmentation and breach containment cybersecurity platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Armis",
+    "description": "Cyber asset attack surface management and IoT/OT security platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Meesho",
+    "description": "Social e-commerce marketplace serving value-conscious consumers and SMB sellers.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Udaan",
+    "description": "B2B e-commerce trade platform connecting retailers, wholesalers, and manufacturers.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Ninjacart",
+    "description": "Agri-tech supply chain platform connecting farmers directly to retailers.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Livspace",
+    "description": "Omnichannel home interior design, renovation, and furnishing tech platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Cure.fit (Cult.fit)",
+    "description": "Digital and offline fitness, mental wellness, and sportswear consumer platform.",
+    "employeeSize": "1,001–5,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Apna",
+    "description": "Professional networking and blue/grey-collar job marketplace platform.",
+    "employeeSize": "501–1,000"
+  },
+  {
+    "sector": "Commerce, Supply Chain, Vertical SaaS & Consumer Tech",
+    "name": "Grab (India R&D)",
+    "description": "Southeast Asian super-app R&D hub for mobility, delivery, and fintech.",
+    "employeeSize": "1,001–5,000 (India Hub)"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Rakuten India",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "FICO",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Sony India Software Centre",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Trellix",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Ivanti",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Arcesium",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Xperi",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Progress Software",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "HackerRank",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "ConnectWise",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Cornerstone OnDemand",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Scale AI",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Kore.ai",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Eventbrite",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Chain-Sys",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Phenom",
+    "description": "",
+    "employeeSize": "1,001-5,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "JumpCloud",
+    "description": "",
+    "employeeSize": "501-1,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Forage",
+    "description": "",
+    "employeeSize": "501-1,000"
+  },
+  {
+    "sector": "Enterprise Software",
+    "name": "Arcadia",
+    "description": "",
+    "employeeSize": "501-1,000"
+  },
+  {
+    "sector": "AI & Deep Tech",
+    "name": "Netradyne",
+    "description": "",
+    "employeeSize": "1,099"
+  },
+  {
+    "sector": "Consumer, Commerce & Mobility",
+    "name": "MyGate",
+    "description": "",
+    "employeeSize": "1,222"
+  },
+  {
+    "sector": "Cloud, Security & Data",
+    "name": "Aryaka",
+    "description": "",
+    "employeeSize": "530"
+  },
+  {
+    "sector": "Consumer, Commerce & Mobility",
+    "name": "Teachmint",
+    "description": "",
+    "employeeSize": "669"
+  },
+  {
+    "sector": "AI & Deep Tech",
+    "name": "Ola Krutrim",
+    "description": "",
+    "employeeSize": "506"
+  }
+]
