@@ -22,6 +22,18 @@ const formatCompactINR = amount => {
 const PERIOD_FUNDS_TOTAL = companyStatementInsights.totals.funds;
 const ASSET_VALUE = 2_300_000;
 const TURNOVER_TARGET = 1_000_000;
+const shuffleExamples = (examples, previousOrder) => {
+  const shuffled = [...examples];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  if (shuffled.length > 1 && shuffled.every((example, index) => example === previousOrder[index])) {
+    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+  }
+  return shuffled;
+};
+
 const SectorDistributionIcon = ({ type, color }) => (
   <svg
     className="company-sector-distribution-icon"
@@ -72,6 +84,7 @@ const formatSectorAmount = amount => {
 };
 
 export default function CompanyPerformancePage({ active, financials, bankInvestments = 0 }) {
+  const [sectorExamplesByLabel, setSectorExamplesByLabel] = React.useState({});
   const { initialInvestments, interest, end, years } = financials ?? {};
   const bankInvestmentAmount = Number.isFinite(bankInvestments)
     ? Math.max(0, bankInvestments)
@@ -321,6 +334,17 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
                 <details
                   className="company-sector-category"
                   key={sector.label}
+                  onToggle={event => {
+                    if (!event.currentTarget.open) return;
+                    const previousOrder = sectorExamplesByLabel[sector.label] ?? sector.examples;
+                    const shuffledExamples = shuffleExamples(sector.examples, previousOrder);
+                    setSectorExamplesByLabel(current => {
+                      return {
+                        ...current,
+                        [sector.label]: shuffledExamples
+                      };
+                    });
+                  }}
                 >
                   <summary className="company-sector-category-summary">
                     <SectorDistributionIcon type={sector.icon} color={sector.color} />
@@ -330,7 +354,7 @@ export default function CompanyPerformancePage({ active, financials, bankInvestm
                     </span>
                   </summary>
                   <ol className="company-sector-example-list">
-                    {sector.examples.map(example => {
+                    {(sectorExamplesByLabel[sector.label] ?? sector.examples).map(example => {
                       const associatedBanks = banks.filter(bank => example.bankIds.includes(bank.id));
                       return (
                         <li className="company-sector-example" key={example.name}>
