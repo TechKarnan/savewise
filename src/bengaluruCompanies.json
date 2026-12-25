@@ -57,14 +57,6 @@
   },
   {
     "sector": "Core Finance, Banking Tech & Payments",
-    "name": "Navi Technologies",
-    "description": "Digital-first lending, home loans, mutual funds, and health insurance platform.",
-    "employeeSize": "1,001–5,000",
-    "linkedinUrl": "https://www.linkedin.com/search/results/companies/?keywords=Navi%20Technologies",
-    "linkedinLinkType": "search"
-  },
-  {
-    "sector": "Core Finance, Banking Tech & Payments",
     "name": "KreditBee",
     "description": "Automated digital personal lending and consumer credit platform.",
     "employeeSize": "1,001–5,000",
@@ -2581,6 +2573,14 @@
     "description": "Global branded-payments platform for gift cards, rewards, and incentives.",
     "employeeSize": "1,001–5,000",
     "linkedinUrl": "https://www.linkedin.com/company/blackhawk-network/",
+    "linkedinLinkType": "profile"
+  },
+  {
+    "sector": "Cloud Infrastructure, Security, DevOps & Data/AI",
+    "name": "Nutanix",
+    "description": "Enterprise cloud software platform for hybrid multicloud infrastructure, virtualization, and data services.",
+    "employeeSize": "5,001–10,000",
+    "linkedinUrl": "https://www.linkedin.com/company/nutanix/",
     "linkedinLinkType": "profile"
   }
 ]
