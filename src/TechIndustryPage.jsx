@@ -29,7 +29,10 @@ function groupCompaniesBySector(companies) {
       typeof company.sector !== 'string' ||
       typeof company.name !== 'string' ||
       typeof company.description !== 'string' ||
-      typeof company.employeeSize !== 'string'
+      typeof company.employeeSize !== 'string' ||
+      typeof company.linkedinUrl !== 'string' ||
+      !/^https:\/\/(?:www|in)\.linkedin\.com\/(?:company\/|search\/results\/companies\/)/.test(company.linkedinUrl) ||
+      !['profile', 'search'].includes(company.linkedinLinkType)
     ) {
       throw new Error('The company directory contains an invalid record.');
     }
@@ -187,9 +190,21 @@ export default function TechIndustryPage({ active }) {
                           <p className="company-sector-example-copy">
                             <strong>{company.name}</strong> — {company.description || 'Description not provided in the CSV.'}
                           </p>
-                          <span className="daily-tech-company-size">
-                            Employee size: <strong>{company.employeeSize}</strong>
-                          </span>
+                          <div className="daily-tech-company-meta">
+                            <span className="daily-tech-company-size">
+                              Employee size: <strong>{company.employeeSize}</strong>
+                            </span>
+                            <a
+                              className="daily-tech-company-link"
+                              href={company.linkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${company.linkedinLinkType === 'profile' ? 'Open' : 'Search LinkedIn for'} ${company.name}`}
+                            >
+                              {company.linkedinLinkType === 'profile' ? 'LinkedIn profile' : 'Search LinkedIn'}
+                              <span aria-hidden="true">↗</span>
+                            </a>
+                          </div>
                         </li>
                       ))}
                     </ul>

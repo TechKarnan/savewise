@@ -867,8 +867,12 @@ input[type="number"]::-webkit-outer-spin-button {
 .daily-tech-company-directory-heading h2 { margin: 0 0 5px; color: #294638; font-size: 18px; }
 .daily-tech-company-directory-heading p { margin: 0; color: #718177; font-size: 12px; }
 .daily-tech-company-list { list-style: none; }
+.daily-tech-company-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .daily-tech-company-size { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid #e3ebe5; border-radius: 7px; background: #f8fbf8; color: #40594a; font-size: 10px; line-height: 1.2; }
 .daily-tech-company-size strong { margin-left: 3px; color: #174b36; }
+.daily-tech-company-link { display: inline-flex; align-items: center; gap: 3px; color: #087953; font-size: 10px; font-weight: 750; text-decoration: none; }
+.daily-tech-company-link:hover { text-decoration: underline; }
+.daily-tech-company-link:focus-visible { border-radius: 3px; outline: 2px solid #16875f; outline-offset: 2px; }
 .daily-tech-company-state { margin: 12px 0 4px; color: #718177; font-size: 12px; }
 .daily-tech-company-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid #efd6d3; border-radius: 9px; background: #fff8f7; color: #7a3e38; font-size: 12px; }
 .daily-tech-company-error button { padding: 6px 10px; border: 1px solid #d6e6da; border-radius: 7px; background: #fff; color: #176b49; font: inherit; font-weight: 750; cursor: pointer; }
