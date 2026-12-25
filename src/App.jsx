@@ -5,6 +5,7 @@ import InterestProgress from './InterestProgress.jsx';
 import ShareMarket from './ShareMarket.jsx';
 import HourglassPage from './HourglassPage.jsx';
 import TechIndustryPage from './TechIndustryPage.jsx';
+import BankSimulator from './BankSimulator.jsx';
 import DailyInterestSimulation from './DailyInterestSimulation.jsx';
 import PinLockScreen from './PinLockScreen.jsx';
 import InvestorTurnover from './InvestorTurnover.jsx';
@@ -1496,13 +1497,21 @@ export default function App() {
       const showingHourglass = currentView === 'hourglass';
       const showingTechPulse = currentView === 'tech';
       const showingCompany = currentView === 'company';
+      const showingBankSimulator = currentView === 'banklab';
       setCurrentView(currentView || 'dashboard');
-      $('dashboardPage').hidden = showingStatement || showingShares || showingHourglass || showingTechPulse || showingCompany;
+      $('dashboardPage').hidden =
+        showingStatement ||
+        showingShares ||
+        showingHourglass ||
+        showingTechPulse ||
+        showingCompany ||
+        showingBankSimulator;
       $('bankStatementPage').hidden = !showingStatement;
       $('shareMarketPage').hidden = !showingShares;
       $('hourglassPage').hidden = !showingHourglass;
       $('techPulsePage').hidden = !showingTechPulse;
       $('companyPerformancePage').hidden = !showingCompany;
+      $('bankSimulatorPage').hidden = !showingBankSimulator;
       document.title = showingStatement
         ? 'Funds Projection — Preetham Investment Bank'
         : showingShares
@@ -1513,7 +1522,9 @@ export default function App() {
               ? 'Technology Industry Intelligence — Savewise'
               : showingCompany
                 ? 'Preetham Investment Bank — Company Overview'
-                : 'Savewise — Savings Growth Tracker';
+                : showingBankSimulator
+                  ? 'Interactive Bank Lab — Savewise'
+                  : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
 
@@ -1526,7 +1537,14 @@ export default function App() {
       event.preventDefault();
       const view = link.dataset.pageLink;
       const url = new URL(window.location.href);
-      if (view === 'statement' || view === 'shares' || view === 'hourglass' || view === 'tech' || view === 'company') {
+      if (
+        view === 'statement' ||
+        view === 'shares' ||
+        view === 'hourglass' ||
+        view === 'tech' ||
+        view === 'company' ||
+        view === 'banklab'
+      ) {
         url.searchParams.set('view', view);
       } else {
         url.searchParams.delete('view');
@@ -2065,6 +2083,14 @@ export default function App() {
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
+              <a className="statement-card-link statement-card-link--banklab" href="?view=banklab" data-page-link="banklab">
+                <span className="statement-link-icon" aria-hidden="true">₹</span>
+                <span className="statement-link-copy">
+                  <strong>Interactive Bank Lab</strong>
+                  <small>Experiment with deposits, loans &amp; reserves</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
 
             <InvestmentJar />
@@ -2370,6 +2396,7 @@ export default function App() {
       />
       <HourglassPage />
       <TechIndustryPage active={currentView === 'tech'} />
+      <BankSimulator active={currentView === 'banklab'} />
       <CompanyPerformancePage
         active={currentView === 'company'}
         financials={companyFinancials}
