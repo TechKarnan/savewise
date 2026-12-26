@@ -635,14 +635,16 @@ input[type="number"]::-webkit-outer-spin-button {
 .tech-pulse-page { min-height: 100vh; background: #f3f6f3; }
 .company-performance-page { min-height: 100vh; background: #fff; }
 .bank-simulator-page { min-height: 100vh; background: radial-gradient(ellipse at 78% 22%, #e8f2eb 0, #f3f6f1 45%, #f3f6f1 78%); }
-.statement-card-link--banklab .statement-link-icon { background: #fff5df; color: #a67518; font-size: 23px; font-weight: 900; }
+.statement-card-link--banklab .statement-link-icon { overflow: hidden; background: #fff; }
+.statement-card-link--banklab .statement-link-icon img { transform: scale(2); }
 .bank-simulator-main { max-width: 1100px; margin: 0 auto; padding: 24px 18px 48px; }
 .bank-simulator-panel { overflow: hidden; border: 1px solid #dce8df; border-radius: 18px; background: #f8fbf9; box-shadow: 0 18px 48px rgba(31,65,49,.08); }
 .bank-simulator-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 28px 30px 24px; border-bottom: 1px solid #e5eee7; background: linear-gradient(115deg, #fff, #f5faf6); }
 .bank-simulator-kicker { color: #218255; font-size: 8px; font-weight: 900; letter-spacing: 1.1px; }
 .bank-simulator-heading h1 { margin: 6px 0 5px; color: #19382c; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.8px; }
 .bank-simulator-heading p { margin: 0; color: #738178; font-size: 12px; }
-.bank-simulator-mark { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; border: 1px solid #d7e8db; border-radius: 16px; background: linear-gradient(145deg, #f1f9f2, #d9efdf); color: #16875f; font-size: 25px; font-weight: 900; }
+.bank-simulator-mark { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; overflow: hidden; border: 1px solid #d7e8db; border-radius: 16px; background: #fff; }
+.bank-simulator-mark img { display: block; width: 42px; height: 42px; object-fit: contain; transform: scale(2); }
 .bank-simulator-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; padding: 18px 22px 0; }
 .bank-simulator-metric { display: grid; align-content: start; gap: 5px; min-width: 0; min-height: 93px; padding: 14px 16px; border: 1px solid #e0e9e2; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(31,65,49,.035); }
 .bank-simulator-metric > span { color: #74847d; font-size: 9px; font-weight: 850; letter-spacing: .35px; text-transform: uppercase; }
@@ -1884,7 +1886,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .bank-simulator-panel { border-radius: 14px; }
   .bank-simulator-heading { align-items: flex-start; padding: 21px 17px 18px; }
   .bank-simulator-heading p { max-width: 36ch; font-size: 11px; }
-  .bank-simulator-mark { width: 43px; height: 43px; flex-basis: 43px; border-radius: 13px; font-size: 21px; }
+  .bank-simulator-mark { width: 43px; height: 43px; flex-basis: 43px; border-radius: 13px; }
   .bank-simulator-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 0; }
   .bank-simulator-metric { min-height: 82px; padding: 11px; }
   .bank-simulator-metric > span { font-size: 8px; }

@@ -2084,7 +2084,9 @@ export default function App() {
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
               <a className="statement-card-link statement-card-link--banklab" href="?view=banklab" data-page-link="banklab">
-                <span className="statement-link-icon" aria-hidden="true">₹</span>
+                <span className="statement-link-icon" aria-hidden="true">
+                  <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />
+                </span>
                 <span className="statement-link-copy">
                   <strong>Interactive Bank Lab</strong>
                   <small>Experiment with deposits, loans &amp; reserves</small>

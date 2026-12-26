@@ -130,7 +130,9 @@ export default function BankSimulator({ active }) {
               <h1 id="bankSimulatorTitle">Interactive Bank Lab</h1>
               <p>See how deposits, vault reserves, loans, and defaults affect a simplified bank.</p>
             </div>
-            <span className="bank-simulator-mark" aria-hidden="true">₹</span>
+            <span className="bank-simulator-mark" aria-hidden="true">
+              <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />
+            </span>
           </div>
 
           <div className="bank-simulator-metrics" aria-label="Bank status">
