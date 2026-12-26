@@ -2089,7 +2089,7 @@ export default function App() {
                 </span>
                 <span className="statement-link-copy">
                   <strong>Economics &amp; Finance</strong>
-                  <small>Explore how banking and finance work</small>
+                  <small>Research and development</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>

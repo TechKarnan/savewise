@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { calculateSimpleInterestPayouts } from './interestMath.js';
 
 const INITIAL_STATE = {
   deposits: 500_000,
@@ -13,15 +14,25 @@ const money = new Intl.NumberFormat('en-IN', {
   currency: 'INR',
   maximumFractionDigits: 0
 });
+const payoutMoney = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 2
+});
 
 function formatMoney(value) {
   return money.format(Math.round(value));
 }
 
 export default function BankSimulator({ active }) {
+  const [selectedTool, setSelectedTool] = useState(null);
   const [state, setState] = useState(INITIAL_STATE);
   const [saverRate, setSaverRate] = useState(4);
   const [loanRate, setLoanRate] = useState(10);
+  const [principalInput, setPrincipalInput] = useState('100000');
+  const [annualRateInput, setAnnualRateInput] = useState('7');
+  const [durationInput, setDurationInput] = useState('1');
+  const [durationUnit, setDurationUnit] = useState('years');
   const [ledger, setLedger] = useState([
     { year: 1, message: 'Bank opened with ₹5,00,000 in deposits and ₹1,00,000 owner capital.' }
   ]);
@@ -103,12 +114,39 @@ export default function BankSimulator({ active }) {
   const reservePercent = state.deposits > 0
     ? Math.round((state.vault / state.deposits) * 100)
     : 100;
+  const principal = Number(principalInput);
+  const annualRate = Number(annualRateInput);
+  const duration = Number(durationInput);
+  const hasValidPayoutInputs =
+    principalInput.trim() !== '' &&
+    annualRateInput.trim() !== '' &&
+    durationInput.trim() !== '' &&
+    Number.isFinite(principal) &&
+    principal > 0 &&
+    Number.isFinite(annualRate) &&
+    annualRate >= 0 &&
+    annualRate <= 100 &&
+    Number.isFinite(duration) &&
+    duration > 0;
+  const payoutCalculation = calculateSimpleInterestPayouts(
+    principal,
+    annualRate,
+    duration,
+    durationUnit
+  );
+  const payoutCalculationIsFinite = Object.values(payoutCalculation).every(Number.isFinite) &&
+    Number.isFinite(payoutCalculation.totalValue);
+  const payoutError = !hasValidPayoutInputs
+    ? 'Enter a positive investment amount and duration, and an annual rate from 0% to 100%.'
+    : !payoutCalculationIsFinite
+      ? 'These values are too large to calculate. Please enter smaller amounts.'
+      : '';
 
   return (
     <section
       id="bankSimulatorPage"
       className="bank-simulator-page"
-      aria-labelledby="bankSimulatorTitle"
+      aria-labelledby={selectedTool === 'payout' ? 'bankPayoutCalculatorTitle' : 'bankSimulatorTitle'}
       hidden={!active}
     >
       <header className="statement-page-header">
@@ -123,112 +161,263 @@ export default function BankSimulator({ active }) {
           <span aria-hidden="true">←</span> Back to savings dashboard
         </a>
 
-        <section className="bank-simulator-panel">
-          <div className="bank-simulator-heading">
-            <div>
+        {selectedTool === null ? (
+          <>
+            <section className="bank-economics-overview" aria-labelledby="bankSimulatorTitle">
               <span className="bank-simulator-kicker">LEARN BY EXPLORING</span>
               <h1 id="bankSimulatorTitle">Economics &amp; Finance</h1>
-              <p>Explore how deposits, reserves, lending, interest, and loan defaults shape a simplified banking system.</p>
+              <p>Choose a tool to explore how banking works or estimate investment payouts.</p>
+            </section>
+            <div className="bank-economics-tools" aria-label="Economics and finance tools">
+              <button
+                type="button"
+                className="statement-card-link bank-economics-tool-card"
+                onClick={() => setSelectedTool('bank')}
+                aria-label="Open the banking simulator"
+              >
+                <span className="statement-link-icon bank-economics-bank-icon" aria-hidden="true">
+                  <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />
+                </span>
+                <span className="statement-link-copy">
+                  <strong>Banking simulator</strong>
+                  <small>Explore deposits, reserves, lending, and loan defaults</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                className="statement-card-link bank-economics-tool-card"
+                onClick={() => setSelectedTool('payout')}
+                aria-label="Open the investment payout calculator"
+              >
+                <span className="statement-link-icon bank-economics-payout-icon" aria-hidden="true">₹</span>
+                <span className="statement-link-copy">
+                  <strong>Investment payout calculator</strong>
+                  <small>Estimate simple-interest payouts for your investment</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </button>
             </div>
-            <span className="bank-simulator-mark" aria-hidden="true">
-              <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />
-            </span>
-          </div>
+          </>
+        ) : (
+          <div className="bank-economics-tool-view">
+            <button
+              type="button"
+              className="statement-back-link bank-economics-back"
+              onClick={() => setSelectedTool(null)}
+            >
+              <span aria-hidden="true">←</span> Back to Economics &amp; Finance
+            </button>
 
-          <div className="bank-simulator-metrics" aria-label="Bank status">
-            <div className="bank-simulator-metric">
-              <span>Customer deposits</span>
-              <strong>{formatMoney(state.deposits)}</strong>
-            </div>
-            <div className="bank-simulator-metric">
-              <span>Vault cash</span>
-              <strong>{formatMoney(state.vault)}</strong>
-            </div>
-            <div className="bank-simulator-metric">
-              <span>Active loans</span>
-              <strong>{formatMoney(state.loans)}</strong>
-            </div>
-            <div className="bank-simulator-metric">
-              <span>Bank own capital</span>
-              <strong>{formatMoney(state.capital)}</strong>
-            </div>
-            <div className="bank-simulator-metric">
-              <span>Vault safety</span>
-              <strong className={reservePercent < MIN_RESERVE_RATIO * 100 ? 'is-below-reserve' : ''}>
-                {reservePercent}%
-              </strong>
-              <small>Minimum lending reserve: 20%</small>
-            </div>
-            <div className="bank-simulator-metric">
-              <span>Year</span>
-              <strong>{state.year}</strong>
-            </div>
-          </div>
-
-          <section className="bank-simulator-card" aria-labelledby="bankSimulatorActionsTitle">
-            <div className="bank-simulator-section-heading">
-              <div>
-                <span className="bank-simulator-step">01</span>
-                <h2 id="bankSimulatorActionsTitle">Manual actions</h2>
-              </div>
-              <span>Choose an action to update the ledger</span>
-            </div>
-            <div className="bank-simulator-actions">
-              <button type="button" onClick={() => deposit(100_000)}>+ ₹1L saver deposit</button>
-              <button type="button" className="is-danger" onClick={() => withdraw(100_000)}>− ₹1L saver withdrawal</button>
-              <button type="button" onClick={() => lend(100_000)}>Approve ₹1L loan</button>
-              <button type="button" className="is-danger" onClick={() => recordDefault(50_000)}>₹50k loan default (NPA)</button>
-              <button type="button" className="is-success" onClick={closeYear}>Run 1 year · collect interest</button>
-            </div>
-
-            <div className="bank-simulator-rates">
-              <label className="bank-simulator-rate">
-                <span>Saver rate <strong>{saverRate}%</strong></span>
-                <input
-                  type="range"
-                  min="2"
-                  max="8"
-                  value={saverRate}
-                  onChange={event => setSaverRate(Number(event.target.value))}
-                />
-                <span className="bank-simulator-range-labels"><span>2%</span><span>8%</span></span>
-              </label>
-              <label className="bank-simulator-rate">
-                <span>Loan rate <strong>{loanRate}%</strong></span>
-                <input
-                  type="range"
-                  min="6"
-                  max="18"
-                  value={loanRate}
-                  onChange={event => setLoanRate(Number(event.target.value))}
-                />
-                <span className="bank-simulator-range-labels"><span>6%</span><span>18%</span></span>
-              </label>
-            </div>
-          </section>
-
-          <section className="bank-simulator-card bank-simulator-ledger-card" aria-labelledby="bankSimulatorLedgerTitle">
-            <div className="bank-simulator-section-heading">
-              <div>
-                <span className="bank-simulator-step">02</span>
-                <h2 id="bankSimulatorLedgerTitle">Live bank ledger</h2>
-              </div>
-              <span>{ledger.length} {ledger.length === 1 ? 'entry' : 'entries'}</span>
-            </div>
-            <div className="bank-simulator-ledger" role="log" aria-live="polite" aria-relevant="additions">
-              {ledger.map((entry, index) => (
-                <div className="bank-simulator-ledger-entry" key={`${entry.year}-${index}`}>
-                  <span>YEAR {entry.year}</span>
-                  <p>{entry.message}</p>
+            {selectedTool === 'bank' && (
+              <section className="bank-simulator-panel">
+                <div className="bank-simulator-heading">
+                  <div>
+                    <span className="bank-simulator-kicker">LEARN BY EXPLORING</span>
+                    <h1 id="bankSimulatorTitle">Banking simulator</h1>
+                    <p>Explore how deposits, reserves, lending, interest, and loan defaults shape a simplified banking system.</p>
+                  </div>
+                  <span className="bank-simulator-mark" aria-hidden="true">
+                    <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />
+                  </span>
                 </div>
-              ))}
-            </div>
-          </section>
 
-          <p className="bank-simulator-disclaimer">
-            Educational model only. Real banks operate under more detailed accounting, liquidity, and capital rules.
-          </p>
-        </section>
+                <div className="bank-simulator-metrics" aria-label="Bank status">
+                  <div className="bank-simulator-metric">
+                    <span>Customer deposits</span>
+                    <strong>{formatMoney(state.deposits)}</strong>
+                  </div>
+                  <div className="bank-simulator-metric">
+                    <span>Vault cash</span>
+                    <strong>{formatMoney(state.vault)}</strong>
+                  </div>
+                  <div className="bank-simulator-metric">
+                    <span>Active loans</span>
+                    <strong>{formatMoney(state.loans)}</strong>
+                  </div>
+                  <div className="bank-simulator-metric">
+                    <span>Bank own capital</span>
+                    <strong>{formatMoney(state.capital)}</strong>
+                  </div>
+                  <div className="bank-simulator-metric">
+                    <span>Vault safety</span>
+                    <strong className={reservePercent < MIN_RESERVE_RATIO * 100 ? 'is-below-reserve' : ''}>
+                      {reservePercent}%
+                    </strong>
+                    <small>Minimum lending reserve: 20%</small>
+                  </div>
+                  <div className="bank-simulator-metric">
+                    <span>Year</span>
+                    <strong>{state.year}</strong>
+                  </div>
+                </div>
+
+                <section className="bank-simulator-card" aria-labelledby="bankSimulatorActionsTitle">
+                  <div className="bank-simulator-section-heading">
+                    <div>
+                      <span className="bank-simulator-step">01</span>
+                      <h2 id="bankSimulatorActionsTitle">Manual actions</h2>
+                    </div>
+                    <span>Choose an action to update the ledger</span>
+                  </div>
+                  <div className="bank-simulator-actions">
+                    <button type="button" onClick={() => deposit(100_000)}>+ ₹1L saver deposit</button>
+                    <button type="button" className="is-danger" onClick={() => withdraw(100_000)}>− ₹1L saver withdrawal</button>
+                    <button type="button" onClick={() => lend(100_000)}>Approve ₹1L loan</button>
+                    <button type="button" className="is-danger" onClick={() => recordDefault(50_000)}>₹50k loan default (NPA)</button>
+                    <button type="button" className="is-success" onClick={closeYear}>Run 1 year · collect interest</button>
+                  </div>
+
+                  <div className="bank-simulator-rates">
+                    <label className="bank-simulator-rate">
+                      <span>Saver rate <strong>{saverRate}%</strong></span>
+                      <input
+                        type="range"
+                        min="2"
+                        max="8"
+                        value={saverRate}
+                        onChange={event => setSaverRate(Number(event.target.value))}
+                      />
+                      <span className="bank-simulator-range-labels"><span>2%</span><span>8%</span></span>
+                    </label>
+                    <label className="bank-simulator-rate">
+                      <span>Loan rate <strong>{loanRate}%</strong></span>
+                      <input
+                        type="range"
+                        min="6"
+                        max="18"
+                        value={loanRate}
+                        onChange={event => setLoanRate(Number(event.target.value))}
+                      />
+                      <span className="bank-simulator-range-labels"><span>6%</span><span>18%</span></span>
+                    </label>
+                  </div>
+                </section>
+
+                <section className="bank-simulator-card bank-simulator-ledger-card" aria-labelledby="bankSimulatorLedgerTitle">
+                  <div className="bank-simulator-section-heading">
+                    <div>
+                      <span className="bank-simulator-step">02</span>
+                      <h2 id="bankSimulatorLedgerTitle">Live bank ledger</h2>
+                    </div>
+                    <span>{ledger.length} {ledger.length === 1 ? 'entry' : 'entries'}</span>
+                  </div>
+                  <div className="bank-simulator-ledger" role="log" aria-live="polite" aria-relevant="additions">
+                    {ledger.map((entry, index) => (
+                      <div className="bank-simulator-ledger-entry" key={`${entry.year}-${index}`}>
+                        <span>YEAR {entry.year}</span>
+                        <p>{entry.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <p className="bank-simulator-disclaimer">
+                  Educational model only. Real banks operate under more detailed accounting, liquidity, and capital rules.
+                </p>
+              </section>
+            )}
+
+            {selectedTool === 'payout' && (
+              <section className="bank-payout-calculator" aria-labelledby="bankPayoutCalculatorTitle">
+                <div className="bank-payout-heading">
+                  <div>
+                    <span className="bank-simulator-kicker">PLAN YOUR RETURNS</span>
+                    <h2 id="bankPayoutCalculatorTitle">Investment payout calculator</h2>
+                    <p>Estimate interest payouts from an investment amount, rate, and term.</p>
+                  </div>
+                  <span className="bank-payout-method">Simple interest</span>
+                </div>
+
+                <div className="bank-payout-fields">
+                  <label className="bank-payout-field">
+                    <span>Principal / investment amount</span>
+                    <div className="bank-payout-input-wrap">
+                      <span aria-hidden="true">₹</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={principalInput}
+                        onChange={event => setPrincipalInput(event.target.value)}
+                        aria-label="Principal or investment amount in rupees"
+                      />
+                    </div>
+                  </label>
+                  <label className="bank-payout-field">
+                    <span>Annual interest rate</span>
+                    <div className="bank-payout-input-wrap">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="any"
+                        value={annualRateInput}
+                        onChange={event => setAnnualRateInput(event.target.value)}
+                        aria-label="Annual interest rate percentage"
+                      />
+                      <span aria-hidden="true">%</span>
+                    </div>
+                  </label>
+                  <div className="bank-payout-field">
+                    <label htmlFor="bankPayoutDuration">Investment duration</label>
+                    <div className="bank-payout-duration">
+                      <input
+                        id="bankPayoutDuration"
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={durationInput}
+                        onChange={event => setDurationInput(event.target.value)}
+                      />
+                      <select
+                        value={durationUnit}
+                        onChange={event => setDurationUnit(event.target.value)}
+                        aria-label="Investment duration unit"
+                      >
+                        <option value="days">Days</option>
+                        <option value="months">Months</option>
+                        <option value="years">Years</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {payoutError && <p className="bank-payout-error" role="alert">{payoutError}</p>}
+
+                <div className="bank-payout-results" aria-live="polite">
+                  <div className="bank-payout-result">
+                    <span>Monthly payout</span>
+                    <strong>{payoutCalculationIsFinite && hasValidPayoutInputs ? payoutMoney.format(payoutCalculation.monthly) : '—'}</strong>
+                  </div>
+                  <div className="bank-payout-result">
+                    <span>Quarterly payout</span>
+                    <strong>{payoutCalculationIsFinite && hasValidPayoutInputs ? payoutMoney.format(payoutCalculation.quarterly) : '—'}</strong>
+                  </div>
+                  <div className="bank-payout-result">
+                    <span>Yearly payout</span>
+                    <strong>{payoutCalculationIsFinite && hasValidPayoutInputs ? payoutMoney.format(payoutCalculation.yearly) : '—'}</strong>
+                  </div>
+                </div>
+
+                {payoutCalculationIsFinite && hasValidPayoutInputs && (
+                  <div className="bank-payout-term-summary">
+                    <span>
+                      Estimated interest for {duration} {durationUnit}: <strong>{payoutMoney.format(payoutCalculation.totalInterest)}</strong>
+                    </span>
+                    <span>
+                      Estimated total at term end: <strong>{payoutMoney.format(payoutCalculation.totalValue)}</strong>
+                    </span>
+                  </div>
+                )}
+
+                <p className="bank-payout-disclaimer">
+                  Estimates use simple interest on a fixed principal; payouts are annualized, and the term total prorates days using a 365-day year. No compounding, fees, or taxes are included.
+                </p>
+              </section>
+            )}
+          </div>
+        )}
       </main>
     </section>
   );
