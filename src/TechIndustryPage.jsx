@@ -13,7 +13,25 @@ const categories = [
   { id: 'systemdesign', label: 'System Design', icon: '⌬' },
   { id: 'javadsa', label: 'Java DSA', icon: 'DSA' },
   { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA' },
-  { id: 'banking', label: 'Banking', icon: '🏦', contentType: 'learning-concepts' }
+  { id: 'banking', label: 'Banking', icon: '🏦', contentType: 'learning-concepts' },
+  {
+    id: 'chatgpt',
+    label: 'ChatGPT',
+    iconUrl: `${import.meta.env.BASE_URL}ai-logos/chatgpt.svg`,
+    providerUrl: 'https://chatgpt.com/'
+  },
+  {
+    id: 'gemini',
+    label: 'Gemini',
+    iconUrl: `${import.meta.env.BASE_URL}ai-logos/gemini.png`,
+    providerUrl: 'https://gemini.google.com/app'
+  },
+  {
+    id: 'claude',
+    label: 'Claude',
+    iconUrl: `${import.meta.env.BASE_URL}ai-logos/claude.svg`,
+    providerUrl: 'https://claude.ai/new'
+  }
 ];
 
 function createAiModeUrl(category) {
@@ -126,17 +144,32 @@ export default function TechIndustryPage({ active }) {
               <a
                 className="daily-tech-topic-card"
                 key={category.id}
-                href={createAiModeUrl(category)}
+                href={category.providerUrl ?? createAiModeUrl(category)}
                 target="_blank"
                 rel="noreferrer"
                 onClick={event => {
-                  event.currentTarget.href = createAiModeUrl(category);
+                  if (!category.providerUrl) {
+                    event.currentTarget.href = createAiModeUrl(category);
+                  }
                 }}
-                aria-label={category.contentType === 'learning-concepts'
-                  ? 'Ask Google AI Mode to teach 10 banking concepts'
-                  : `Ask Google AI Mode for 10 frequently asked ${category.label} interview questions at product-based companies`}
+                aria-label={category.providerUrl
+                  ? `Open ${category.label}`
+                  : category.contentType === 'learning-concepts'
+                    ? 'Ask Google AI Mode to teach 10 banking concepts'
+                    : `Ask Google AI Mode for 10 frequently asked ${category.label} interview questions at product-based companies`}
               >
-                <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
+                <span
+                  className={`daily-tech-topic-icon${category.iconUrl
+                    ? ` daily-tech-ai-logo-icon daily-tech-ai-logo-icon--${category.id}`
+                    : category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving'
+                      ? ' java-topic-icon'
+                      : ''}`}
+                  aria-hidden="true"
+                >
+                  {category.iconUrl
+                    ? <img className="daily-tech-ai-logo" src={category.iconUrl} alt="" />
+                    : category.icon}
+                </span>
                 <span className="daily-tech-topic-label">{category.label}</span>
                 <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
               </a>

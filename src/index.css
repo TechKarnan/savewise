@@ -904,6 +904,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .daily-tech-topic-icon.java-topic-icon { color: #b94a3d; font-family: Arial, sans-serif; font-size: 8px; font-weight: 900; letter-spacing: .2px; }
 .daily-tech-topic-label { font-size: 14px; font-weight: 850; }
 .daily-tech-topic-arrow { color: #16875f; font-size: 14px; font-weight: 900; text-align: right; }
+.daily-tech-ai-logo-icon--chatgpt { background: #fff; }
+.daily-tech-ai-logo-icon--gemini { background: #f3effa; }
+.daily-tech-ai-logo-icon--claude { background: #fff4ec; }
+.daily-tech-ai-logo { display: block; width: 26px; height: 26px; object-fit: contain; }
 .daily-tech-company-directory { margin: 0 32px 32px; }
 .daily-tech-company-directory-heading { align-items: center; }
 .daily-tech-company-directory-heading h2 { margin: 0 0 5px; color: #294638; font-size: 18px; }
