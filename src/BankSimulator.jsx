@@ -126,9 +126,9 @@ export default function BankSimulator({ active }) {
         <section className="bank-simulator-panel">
           <div className="bank-simulator-heading">
             <div>
-              <span className="bank-simulator-kicker">A HANDS-ON MONEY LAB</span>
-              <h1 id="bankSimulatorTitle">Interactive Bank Lab</h1>
-              <p>See how deposits, vault reserves, loans, and defaults affect a simplified bank.</p>
+              <span className="bank-simulator-kicker">LEARN BY EXPLORING</span>
+              <h1 id="bankSimulatorTitle">Economics &amp; Finance</h1>
+              <p>Explore how deposits, reserves, lending, interest, and loan defaults shape a simplified banking system.</p>
             </div>
             <span className="bank-simulator-mark" aria-hidden="true">
               <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />

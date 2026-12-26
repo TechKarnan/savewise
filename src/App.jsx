@@ -1523,7 +1523,7 @@ export default function App() {
               : showingCompany
                 ? 'Preetham Investment Bank — Company Overview'
                 : showingBankSimulator
-                  ? 'Interactive Bank Lab — Savewise'
+                    ? 'Economics & Finance — Savewise'
                   : 'Savewise — Savings Growth Tracker';
       if (showingStatement) updateStatement();
     }
@@ -2088,8 +2088,8 @@ export default function App() {
                   <img src={`${import.meta.env.BASE_URL}bank-statement-icon.jpg`} alt="" />
                 </span>
                 <span className="statement-link-copy">
-                  <strong>Interactive Bank Lab</strong>
-                  <small>Experiment with deposits, loans &amp; reserves</small>
+                  <strong>Economics &amp; Finance</strong>
+                  <small>Explore how banking and finance work</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </a>
