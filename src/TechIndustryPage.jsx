@@ -1,21 +1,36 @@
 import React from 'react';
 
 const categories = [
-  { id: 'java', label: 'Java', icon: 'JAVA', tag: 'java' },
-  { id: 'springboot', label: 'Spring Boot', icon: '🍃', tag: 'spring boot' },
-  { id: 'react', label: 'React', icon: '⚛', tag: 'react' },
-  { id: 'angular', label: 'Angular', icon: '△', tag: 'angular' },
-  { id: 'aws', label: 'AWS', icon: '☁', tag: 'aws' },
-  { id: 'docker', label: 'Docker', icon: '▣', tag: 'docker' },
-  { id: 'kubernetes', label: 'Kubernetes', icon: '⎈', tag: 'kubernetes' },
-  { id: 'python', label: 'Python', icon: '⌘', tag: 'python' },
-  { id: 'ai', label: 'AI', icon: '✳', tag: 'AI concepts' },
-  { id: 'systemdesign', label: 'System Design', icon: '⌬', tag: 'system design' },
-  { id: 'javadsa', label: 'Java DSA', icon: 'DSA', tag: 'java dsa' },
-  { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA', tag: 'java problem solving' },
-  { id: 'corefinance', label: 'Core Finance', icon: '₹', href: 'https://www.khanacademy.org/economics-finance-domain/core-finance', externalLabel: 'Khan Academy' },
-  { id: 'banking', label: 'Banking', icon: '🏦', href: 'https://www.idfcfirstacademy.com/', externalLabel: 'IDFC FIRST Academy' }
+  { id: 'java', label: 'Java', icon: 'JAVA' },
+  { id: 'springboot', label: 'Spring Boot', icon: '🍃' },
+  { id: 'react', label: 'React', icon: '⚛' },
+  { id: 'angular', label: 'Angular', icon: '△' },
+  { id: 'aws', label: 'AWS', icon: '☁' },
+  { id: 'docker', label: 'Docker', icon: '▣' },
+  { id: 'kubernetes', label: 'Kubernetes', icon: '⎈' },
+  { id: 'python', label: 'Python', icon: '⌘' },
+  { id: 'ai', label: 'AI', icon: '✳' },
+  { id: 'systemdesign', label: 'System Design', icon: '⌬' },
+  { id: 'javadsa', label: 'Java DSA', icon: 'DSA' },
+  { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA' },
+  { id: 'banking', label: 'Banking', icon: '🏦', contentType: 'learning-concepts' }
 ];
+
+function createAiModeUrl(category) {
+  const variationId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const request = category.contentType === 'learning-concepts'
+    ? 'Teach me 10 useful banking concepts, from foundational to more advanced. Explain each in clear, simple language and include a practical example. Focus on how banking works, such as deposits, lending, interest, payments, reserves, credit creation, and risk. Do not include news or interview questions.'
+    : `Give me exactly 10 frequently asked interview questions about ${category.label} that are commonly asked at product-based companies. Include a mix of fundamentals, practical scenarios, problem-solving, and advanced concepts where relevant. Questions only; do not include answers. Avoid repeating questions from earlier in this conversation if available.`;
+  const prompt = [
+    request,
+    'Make this a new, varied set rather than a generic repeated list.',
+    `Variation ID: ${variationId}`
+  ].join(' ');
+  const url = new URL('https://www.google.com/search');
+  url.searchParams.set('udm', '50');
+  url.searchParams.set('q', prompt);
+  return url.toString();
+}
 
 function groupCompaniesBySector(companies) {
   if (!Array.isArray(companies) || companies.length === 0) {
@@ -102,32 +117,30 @@ export default function TechIndustryPage({ active }) {
           <div className="daily-tech-heading">
             <div className="daily-tech-heading-copy">
               <h1 id="techPulseTitle">Explore technology</h1>
-              <p>Choose a topic and open fresh articles on DEV Community.</p>
+              <p>Choose a topic for frequently asked product-company interview questions or learn banking concepts in Google AI Mode.</p>
             </div>
           </div>
 
           <div className="daily-tech-topic-grid" aria-label="Technology topics">
-            {categories.map(category => {
-              const isExternalCourse = Boolean(category.href);
-              const href = category.href ||
-                `https://dev.to/search?utf8=%E2%9C%93&q=${encodeURIComponent(category.tag).replace(/%20/g, '+')}+`;
-              return (
-                <a
-                  className="daily-tech-topic-card"
-                  key={category.id}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={isExternalCourse
-                    ? `Open ${category.label} on ${category.externalLabel}`
-                    : `Search DEV Community for ${category.tag}`}
-                >
-                  <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
-                  <span className="daily-tech-topic-label">{category.label}</span>
-                  <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
-                </a>
-              );
-            })}
+            {categories.map(category => (
+              <a
+                className="daily-tech-topic-card"
+                key={category.id}
+                href={createAiModeUrl(category)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={event => {
+                  event.currentTarget.href = createAiModeUrl(category);
+                }}
+                aria-label={category.contentType === 'learning-concepts'
+                  ? 'Ask Google AI Mode to teach 10 banking concepts'
+                  : `Ask Google AI Mode for 10 frequently asked ${category.label} interview questions at product-based companies`}
+              >
+                <span className={`daily-tech-topic-icon${category.id === 'java' || category.id === 'javadsa' || category.id === 'javaproblemsolving' ? ' java-topic-icon' : ''}`} aria-hidden="true">{category.icon}</span>
+                <span className="daily-tech-topic-label">{category.label}</span>
+                <span className="daily-tech-topic-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
           </div>
 
           <section
