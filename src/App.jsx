@@ -729,6 +729,7 @@ export default function App() {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
+      const formatLpa = value => `${(value / 100_000).toFixed(2)} LPA`;
       activityChart.replaceChildren();
       monthlyInvestmentChart.replaceChildren();
 
@@ -754,7 +755,7 @@ export default function App() {
       const enteredYears = Number($('years').value);
       if (invalid || annualRate > 100 || enteredYears > 50) {
         rangeLabel.textContent = '';
-        $('statementInterest').textContent = preciseFmt.format(0);
+        $('statementInterest').textContent = formatLpa(0);
         $('statementInterestLabel').textContent = 'Projection unavailable';
         $('statementPeriodType').textContent = 'Check calculator inputs';
         $('statementActivityCount').textContent = 'Projection unavailable';
@@ -786,8 +787,8 @@ export default function App() {
       );
       const currentDailyPoint = projection.daily[0];
       const monthYearFmt = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' });
-      $('statementInterest').textContent = preciseFmt.format(projection.interest);
-      $('statementInterestLabel').textContent = 'Projected funds over selected duration';
+      $('statementInterest').textContent = formatLpa(projection.interest);
+      $('statementInterestLabel').textContent = 'Turn over';
       $('statementPeriodType').textContent = interestOnly
         ? '1 year · no contributions'
         : `${projectionYears} ${projectionYears === 1 ? 'year' : 'years'} selected`;
@@ -2417,8 +2418,8 @@ export default function App() {
             </div>
 
             <div className="statement-credit-summary">
-              <span><i className="statement-growth-dot" aria-hidden="true"></i><span id="statementInterestLabel">Projected funds over selected duration</span></span>
-              <strong id="statementInterest">₹0.00</strong>
+              <span><i className="statement-growth-dot" aria-hidden="true"></i><span id="statementInterestLabel">Projected Turn over selected duration</span></span>
+              <strong id="statementInterest">0.00 LPA</strong>
             </div>
 
             <section className="statement-activity-panel" aria-labelledby="statementActivityTitle">
