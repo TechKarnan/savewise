@@ -1849,7 +1849,7 @@ export default function App() {
             <div>
               <h1 className="hero-headline">
                 <CompanyBankLogo className="hero-headline-icon" />
-                <span>Be the Lender. Build Wealth with Confidence.</span>
+                <span>Great things take time!</span>
               </h1>
               <p>
                 Build valuable skills, grow your earning potential, and invest consistently
