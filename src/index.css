@@ -1268,33 +1268,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-credit-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 30px; border-bottom: 1px solid #e5eee7; background: linear-gradient(105deg, #f1f8f3, #fff 72%); }
 .statement-credit-summary strong { display: inline-flex; align-items: center; gap: 7px; color: #087953; font-size: 23px; font-weight: 900; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
 .statement-growth-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #43b77e; box-shadow: 0 0 0 4px #e6f5eb; vertical-align: 1px; }
-.snowball-projection { padding: 22px 30px 24px; border-top: 1px solid #e6eee8; background: linear-gradient(145deg, #f8fcf9, #fff 68%); }
-.snowball-projection-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
-.snowball-projection-title { margin: 4px 0 3px; color: #294638; font-size: 17px; letter-spacing: -.3px; }
-.snowball-projection-heading p { margin: 0; color: #52645a; font-size: 12px; line-height: 1.5; }
-.snowball-projection-controls { display: grid; min-width: 220px; grid-template-columns: minmax(0, 1fr) 100px; align-items: center; gap: 5px 9px; }
-.snowball-projection-controls label { color: #385344; font-size: 11px; font-weight: 850; }
-.snowball-rate-input-wrap { position: relative; }
-.snowball-rate-input-wrap input { width: 100%; height: 34px; padding: 0 24px 0 9px; border: 1px solid #b9d7c2; border-radius: 8px; background: #fff; color: #19382c; font: inherit; font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
-.snowball-rate-input-wrap input:focus { border-color: #16875f; outline: 2px solid rgba(22,135,95,.18); }
-.snowball-rate-input-wrap input[aria-invalid="true"] { border-color: #c94d4d; }
-.snowball-rate-input-wrap > span { position: absolute; top: 50%; right: 9px; color: #52695b; font-size: 11px; font-weight: 800; transform: translateY(-50%); pointer-events: none; }
-.snowball-projection-controls small { grid-column: 1 / -1; color: #52645a; font-size: 10px; text-align: right; }
-.snowball-projection-controls small.is-invalid { color: #b42318; font-weight: 800; }
-.snowball-ladder-panel { margin: 0 0 14px; padding: 13px 15px; border: 1px solid #e1ebe3; border-radius: 11px; background: linear-gradient(145deg, #fff, #f8fcf9); }
-.snowball-ladder-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.snowball-ladder-heading h3 { margin: 0 0 3px; color: #294638; font-size: 14px; }
-.snowball-ladder-heading p { margin: 0; color: #52645a; font-size: 12px; line-height: 1.4; }
-.snowball-ladder { display: grid; gap: 3px; }
-.snowball-ladder-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, auto); align-items: center; gap: 12px; min-height: 38px; padding: 5px 8px; border: 1px solid transparent; border-radius: 7px; }
-.snowball-ladder-row.is-achieved { background: #e7f5eb; }
-.snowball-ladder-row.is-next-milestone { border-color: #bfe0c8; background: linear-gradient(90deg, #d9f0df 0 var(--snowball-progress), #fff var(--snowball-progress) 100%); }
-.snowball-ladder-label { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
-.snowball-ladder-label > strong { color: #294638; font-size: 12px; white-space: nowrap; }
-.snowball-ladder-row.is-achieved .snowball-ladder-label > strong { color: #075f40; }
-.snowball-ladder-status { padding: 3px 7px; border: 1px solid #a8d7b4; border-radius: 999px; background: #d9f0df; color: #075f40; font-size: 9px; font-weight: 850; white-space: nowrap; }
-.snowball-ladder-status.is-next { border-color: #c1e3cc; background: #fff; color: #176b44; }
-.snowball-ladder-value { color: #076645; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .statement-bank-summary { margin: 0 28px 16px; padding: 14px; border: 1px solid #e3ebe4; border-radius: 10px; background: #fbfdfb; }
 .statement-bank-summary-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .statement-bank-summary-heading h2 { margin: 0; color: #31473d; font-size: 12px; }
@@ -1344,6 +1317,21 @@ input[type="number"]::-webkit-outer-spin-button {
 .statement-activity-legend-dot.is-projected { height: 0; border-top: 2px dashed #b1842e; background: transparent; }
 .statement-activity-empty { display: grid; min-height: 220px; margin: 0; place-items: center; padding: 24px; color: #7c8981; font-size: 11px; text-align: center; }
 .statement-page-foot { display: flex; justify-content: space-between; gap: 12px; padding: 12px 30px; border-top: 1px solid #e7ede8; background: #fbfdfb; color: #849087; font-size: 9px; }
+.monthly-investment-history { padding: 22px 30px 24px; border-top: 1px solid #e6eee8; background: linear-gradient(145deg, #f8fcf9, #fff 68%); }
+.monthly-investment-history .statement-activity-heading { align-items: flex-start; margin-bottom: 12px; }
+.monthly-investment-history .statement-activity-heading p { margin: 5px 0 0; color: #52645a; font-size: 11px; line-height: 1.5; }
+.monthly-investment-chart-scroll { margin-top: 0; }
+.monthly-investment-bar { fill: #8acda0; transform-box: fill-box; transform-origin: center bottom; animation: monthly-investment-bar-rise 1.2s cubic-bezier(.2,.75,.25,1) both; }
+.monthly-investment-bar.is-current { fill: #087953; }
+.monthly-investment-bar:hover, .monthly-investment-bar:focus { fill: #38a66b; outline: none; }
+.monthly-investment-legend-swatch { width: 10px; height: 10px; border-radius: 2px; background: #8acda0; }
+@keyframes monthly-investment-bar-rise {
+  from { transform: scaleY(0); opacity: .4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .monthly-investment-bar { animation: none; }
+}
 .chart-wrap { position: relative; width: 100%; height: 260px; }
 .rbi-repo-rate-panel { display: grid; min-width: 0; align-content: start; gap: 14px; margin-top: 0; }
 .rbi-repo-rate-heading { display: flex; min-width: 0; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 0; }
@@ -2033,13 +2021,8 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-period-bar { gap: 9px; }
   .statement-period-bar > .statement-period-type { justify-self: end; }
   .statement-credit-summary { padding: 13px 14px; }
-  .snowball-projection { padding: 18px 14px; }
-  .snowball-projection-heading { align-items: flex-start; }
-  .snowball-projection-title { font-size: 15px; }
-  .snowball-projection-controls { width: 100%; grid-template-columns: minmax(0, 1fr) 120px; }
-  .snowball-ladder-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
-  .snowball-ladder-row { grid-template-columns: minmax(0, 1fr) minmax(88px, auto); gap: 8px; padding-right: 5px; padding-left: 5px; }
   .statement-activity-panel { padding: 18px 14px 13px; }
+  .monthly-investment-history { padding: 18px 14px 13px; }
   .statement-activity-heading h2 { font-size: 14px; }
   .statement-activity-count { padding: 5px 8px; font-size: 8px; }
   .statement-activity-navigation { gap: 7px; }
@@ -2085,14 +2068,6 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-period-bar { gap: 7px; }
   .statement-credit-summary { align-items: flex-start; flex-direction: column; gap: 4px; padding: 11px; }
   .statement-credit-summary strong { font-size: 19px; }
-  .snowball-projection { padding: 15px 11px; }
-  .snowball-projection-heading { flex-direction: column; gap: 8px; }
-  .snowball-ladder-panel { padding: 10px 8px; }
-  .snowball-ladder-row { grid-template-columns: minmax(0, 1fr) minmax(78px, auto); gap: 6px; padding: 5px 4px; }
-  .snowball-ladder-label { align-items: flex-start; flex-direction: column; gap: 2px; }
-  .snowball-ladder-label > strong { font-size: 11px; }
-  .snowball-ladder-status { padding: 2px 5px; font-size: 9px; }
-  .snowball-ladder-value { font-size: 11px; }
   .statement-bank-summary { margin: 0 11px 11px; padding: 9px; }
   .statement-bank-summary-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
   .statement-bank-summary-heading h2 { font-size: 11px; }
@@ -2100,6 +2075,7 @@ canvas { display: block; width: 100%; height: 100%; }
   .statement-bank-total strong { font-size: 12px; }
   .statement-disclaimer { margin: 0 11px 11px; padding: 8px 9px; font-size: 9px; }
   .statement-activity-panel { padding: 15px 11px 11px; }
+  .monthly-investment-history { padding: 15px 11px 11px; }
   .statement-activity-chart-scroll { margin-right: -4px; margin-left: -4px; }
   .statement-activity-svg { min-width: 520px; }
   .statement-page-foot { align-items: flex-start; flex-direction: column; gap: 4px; padding: 10px 11px; }

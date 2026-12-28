@@ -25,18 +25,8 @@ const CONTRIBUTION_SHARE = 0.1;
 const PROCESSING_FEE_RATE = 0.02;
 const JAR_COVERAGE_SCALE_YEARS = 10;
 const INITIAL_INVESTMENT_BASE = 1_225_000;
-const SNOWBALL_INVESTMENTS = [
-  100_000,
-  ...Array.from({ length: 10 }, (_, index) => (index + 1) * 500_000)
-];
 const CTC_LPA_FORMATTER = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 3
-});
-const MONTHLY_IN_HAND_FORMATTER = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
 });
 const PROCESSING_FEE_FORMATTER = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -233,46 +223,7 @@ export default function App() {
   const [companyFinancials, setCompanyFinancials] = useState(null);
   const [bankInvestments, setBankInvestments] = useState(0);
   const [monthlyCumulativeInterest, setMonthlyCumulativeInterest] = useState(0);
-  const [snowballRateInput, setSnowballRateInput] = useState('6.5');
-  const snowballRate = Number(snowballRateInput);
-  const isSnowballRateValid = snowballRateInput.trim() !== '' &&
-    Number.isFinite(snowballRate) &&
-    snowballRate >= 0 &&
-    snowballRate <= 100;
   const mainPageInvestment = INITIAL_INVESTMENT_BASE + bankInvestments;
-  const nextInvestmentMilestone = SNOWBALL_INVESTMENTS.find(
-    investment => mainPageInvestment < investment
-  );
-  const snowballMilestones = SNOWBALL_INVESTMENTS.map((investment, index) => {
-    const investmentInLakhs = investment / 100_000;
-    const isAchieved = mainPageInvestment >= investment;
-    const isNextMilestone = investment === nextInvestmentMilestone;
-    const previousInvestment = SNOWBALL_INVESTMENTS[index - 1] ?? 0;
-    const progressPercent = isNextMilestone
-      ? Math.min(
-        99.99,
-        Math.floor(
-          (mainPageInvestment - previousInvestment) /
-          (investment - previousInvestment) *
-          10_000
-        ) / 100
-      )
-      : 0;
-    const annualGrowth = investment * (snowballRate / 100);
-    const monthlyInHandValue = isSnowballRateValid ? annualGrowth / 12 : null;
-    const monthlyInHand = monthlyInHandValue === null
-      ? '—'
-      : MONTHLY_IN_HAND_FORMATTER.format(monthlyInHandValue);
-
-    return {
-      investment,
-      investmentInLakhs,
-      isAchieved,
-      isNextMilestone,
-      progressPercent,
-      monthlyInHand
-    };
-  });
   useEffect(() => {
     if (!isUnlocked) return;
 
@@ -522,7 +473,9 @@ export default function App() {
       scheduleStartDate = startDate,
       includeContributions = true,
       includeScheduledContributionAtStart = false,
-      startingPrincipal = null
+      startingPrincipal = null,
+      contributionLimit = Infinity,
+      calculateInterest = true
     ) {
       let initial = startingPrincipal === null
         ? Math.max(0, +$('initial').value || 0)
@@ -531,8 +484,9 @@ export default function App() {
         ? Math.max(0, +$('contribution').value || 0)
         : 0;
       let freq = $('frequency').value;
-      let annualRate = Math.max(0, Number($('rate').value) || 0) / 100;
-      let per = annualRate / 365;
+      let per = calculateInterest
+        ? Math.max(0, Number($('rate').value) || 0) / 100 / 365
+        : 0;
 
       let start = new Date(startDate);
       start.setHours(12, 0, 0, 0);
@@ -542,21 +496,24 @@ export default function App() {
       let bal = initial;
       let principal = initial;
       let interest = 0;
+      let remainingContributionLimit = Math.max(0, contributionLimit);
 
       let rows = [];
       let daily = [];
 
       for (let day = 0; day <= days; day++) {
-        const contribution = (day > 0 || includeScheduledContributionAtStart) &&
+        const scheduledContribution = (day > 0 || includeScheduledContributionAtStart) &&
           isDeposit(day, freq, start, scheduleStart)
           ? c
           : 0;
+        const contribution = Math.min(scheduledContribution, remainingContributionLimit);
         if (contribution > 0) {
-          bal += c;
-          principal += c;
+          bal += contribution;
+          principal += contribution;
+          remainingContributionLimit -= contribution;
         }
 
-        let earned = principal * per;
+        let earned = calculateInterest ? principal * per : 0;
 
         bal += earned;
         interest += earned;
@@ -585,9 +542,181 @@ export default function App() {
       };
     }
 
+    function updateMonthlyContributionHistory(asOfDate, contributionLimit, includeContributions) {
+      const chart = $('monthlyInvestmentChart');
+      const rangeLabel = $('monthlyInvestmentRange');
+      chart.replaceChildren();
+
+      const startDate = new Date(2026, 0, 1, 12);
+      const monthYearFmt = new Intl.DateTimeFormat('en-IN', {
+        month: 'short',
+        year: 'numeric'
+      });
+      const preciseFmt = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const addMessage = message => {
+        const messageElement = document.createElement('p');
+        messageElement.className = 'statement-activity-empty';
+        messageElement.textContent = message;
+        chart.appendChild(messageElement);
+      };
+
+      if (asOfDate < startDate) {
+        rangeLabel.textContent = 'Jan 2026 – current month';
+        addMessage('Monthly contribution history will begin in January 2026.');
+        return;
+      }
+
+      const historyDays = Math.round((
+        Date.UTC(asOfDate.getFullYear(), asOfDate.getMonth(), asOfDate.getDate()) -
+        Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())
+      ) / 86_400_000);
+      const historyProjection = simulate(
+        historyDays,
+        startDate,
+        startDate,
+        includeContributions,
+        true,
+        0,
+        contributionLimit,
+        false
+      );
+      const pointsByMonth = new Map();
+      historyProjection.daily.forEach(point => {
+        const key = `${point.date.getFullYear()}-${point.date.getMonth()}`;
+        const monthlyPoint = pointsByMonth.get(key) || {
+          date: new Date(point.date.getFullYear(), point.date.getMonth(), 1, 12),
+          balance: 0,
+          scheduledContribution: 0
+        };
+        monthlyPoint.scheduledContribution += point.contribution;
+        monthlyPoint.balance = point.balance;
+        pointsByMonth.set(key, monthlyPoint);
+      });
+      const monthlyPoints = [...pointsByMonth.values()];
+      const scheduledTotal = monthlyPoints.reduce(
+        (total, point) => total + point.scheduledContribution,
+        0
+      );
+      const monthlyTopUp = monthlyPoints.length > 0
+        ? Math.max(0, contributionLimit - scheduledTotal) / monthlyPoints.length
+        : 0;
+      let cumulativeTopUp = 0;
+      monthlyPoints.forEach(point => {
+        cumulativeTopUp += monthlyTopUp;
+        point.balance += cumulativeTopUp;
+      });
+      if (monthlyTopUp > 0) {
+        monthlyPoints.at(-1).balance = contributionLimit;
+      }
+      rangeLabel.textContent =
+        `${monthYearFmt.format(startDate)} – ${monthYearFmt.format(asOfDate)}`;
+
+      const width = Math.max(860, monthlyPoints.length * 66 + 90);
+      const height = 320;
+      const padding = { top: 22, right: 24, bottom: 58, left: 82 };
+      const plotWidth = width - padding.left - padding.right;
+      const plotHeight = height - padding.top - padding.bottom;
+      const plotBottom = padding.top + plotHeight;
+      const maxBalance = Math.max(
+        ...monthlyPoints.map(point => point.balance),
+        0
+      );
+      const axisMax = Math.max(maxBalance * 1.15, 1);
+      const compactCurrencyFmt = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        notation: 'compact',
+        maximumFractionDigits: 1
+      });
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNamespace, 'svg');
+      svg.classList.add('statement-activity-svg', 'monthly-investment-svg');
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.style.width = `${width}px`;
+      svg.setAttribute('role', 'img');
+      svg.setAttribute(
+        'aria-label',
+        `Cumulative balance from January 2026 through ${monthYearFmt.format(asOfDate)}. Contributions are capped at the main-page Investments amount.`
+      );
+
+      const addSvgElement = (tag, attributes) => {
+        const element = document.createElementNS(svgNamespace, tag);
+        Object.entries(attributes).forEach(([name, value]) => {
+          element.setAttribute(name, value);
+        });
+        svg.appendChild(element);
+        return element;
+      };
+
+      for (let tick = 0; tick <= 4; tick += 1) {
+        const ratio = tick / 4;
+        const y = plotBottom - plotHeight * ratio;
+        addSvgElement('line', {
+          class: 'statement-activity-gridline',
+          x1: padding.left,
+          x2: width - padding.right,
+          y1: y,
+          y2: y
+        });
+        const label = addSvgElement('text', {
+          class: 'statement-activity-axis-label',
+          x: padding.left - 12,
+          y: y + 4,
+          'text-anchor': 'end'
+        });
+        label.textContent = compactCurrencyFmt.format(axisMax * ratio);
+      }
+
+      const slotWidth = plotWidth / monthlyPoints.length;
+      monthlyPoints.forEach((point, index) => {
+        const x = padding.left + slotWidth * index;
+        const barHeight = (point.balance / axisMax) * plotHeight;
+        const details = `Cumulative balance: ${preciseFmt.format(point.balance)}.`;
+        const bar = addSvgElement('rect', {
+          class: `monthly-investment-bar${index === monthlyPoints.length - 1 ? ' is-current' : ''}`,
+          x,
+          y: plotBottom - barHeight,
+          width: slotWidth,
+          height: Math.max(barHeight, 1),
+          tabindex: 0,
+          'aria-label': details
+        });
+        bar.style.animationDelay = `${index * 150}ms`;
+        const title = document.createElementNS(svgNamespace, 'title');
+        title.textContent = details;
+        bar.appendChild(title);
+
+        const monthLabel = addSvgElement('text', {
+          class: 'statement-activity-date-label',
+          x: x + slotWidth / 2,
+          y: plotBottom + 22,
+          'text-anchor': 'middle'
+        });
+        monthLabel.textContent = point.date.toLocaleDateString('en-IN', {
+          month: 'short'
+        });
+        if (point.date.getMonth() === 0 || index === 0) {
+          const yearLabel = addSvgElement('text', {
+            class: 'statement-activity-year-label',
+            x: x + slotWidth / 2,
+            y: plotBottom + 43,
+            'text-anchor': 'middle'
+          });
+          yearLabel.textContent = String(point.date.getFullYear());
+        }
+      });
+      chart.appendChild(svg);
+    }
+
     function updateStatement() {
       const rangeLabel = $('statementRange');
       const activityChart = $('statementActivityChart');
+      const monthlyInvestmentChart = $('monthlyInvestmentChart');
       const startDate = new Date();
       startDate.setHours(12, 0, 0, 0);
       const preciseFmt = new Intl.NumberFormat('en-IN', {
@@ -597,12 +726,19 @@ export default function App() {
         maximumFractionDigits: 2
       });
       activityChart.replaceChildren();
+      monthlyInvestmentChart.replaceChildren();
 
       const appendMessage = message => {
         const messageElement = document.createElement('p');
         messageElement.className = 'statement-activity-empty';
         messageElement.textContent = message;
         activityChart.appendChild(messageElement);
+      };
+      const appendMonthlyInvestmentMessage = message => {
+        const messageElement = document.createElement('p');
+        messageElement.className = 'statement-activity-empty';
+        messageElement.textContent = message;
+        monthlyInvestmentChart.appendChild(messageElement);
       };
 
       const numericIds = ['initial', 'contribution', 'rate', 'years'];
@@ -623,6 +759,8 @@ export default function App() {
         $('statementPreviousYear').disabled = true;
         $('statementNextYear').disabled = true;
         appendMessage('Enter valid values on the main page to see the funds projection.');
+        $('monthlyInvestmentRange').textContent = '';
+        appendMonthlyInvestmentMessage('Enter valid main-page values to see monthly contributions.');
         return;
       }
 
@@ -819,6 +957,11 @@ export default function App() {
         }
       });
       activityChart.appendChild(svg);
+      updateMonthlyContributionHistory(
+        startDate,
+        Number($('initial').value),
+        includeContributions
+      );
     }
 
     function periodGroups(daily, kind) {
@@ -2319,68 +2462,24 @@ export default function App() {
               </div>
             </section>
 
-            <section className="snowball-projection" aria-labelledby="snowballProjectionTitle">
-              <div className="snowball-projection-heading">
+            <section className="monthly-investment-history" aria-labelledby="monthlyInvestmentHistoryTitle">
+              <div className="statement-activity-heading">
                 <div>
-                  <span className="statement-kicker">COMPOUNDING · ONE-YEAR PROJECTION</span>
-                  <h2 className="snowball-projection-title" id="snowballProjectionTitle">The snowball effect</h2>
-                  <p>Adjust the annual rate to compare projected monthly income at each milestone.</p>
+                  <span className="statement-kicker">MONTHLY CONTRIBUTIONS · JAN 2026 TO CURRENT</span>
+                  <h2 id="monthlyInvestmentHistoryTitle">Cumulative balance</h2>
+                  <p>Bars follow the main-page contribution schedule; any remaining Investments amount is split evenly across the displayed months.</p>
                 </div>
-                <div className="snowball-projection-controls">
-                  <label htmlFor="snowballInterestRate">Annual interest rate</label>
-                  <div className="snowball-rate-input-wrap">
-                    <input
-                      id="snowballInterestRate"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      value={snowballRateInput}
-                      onChange={event => setSnowballRateInput(event.target.value)}
-                      aria-invalid={!isSnowballRateValid}
-                      aria-describedby="snowballRateHint"
-                    />
-                    <span>%</span>
-                  </div>
-                  <small
-                    id="snowballRateHint"
-                    className={isSnowballRateValid ? '' : 'is-invalid'}
-                    role={isSnowballRateValid ? undefined : 'alert'}
-                  >
-                    {isSnowballRateValid
-                      ? 'Rate range: 0% to 100%'
-                      : 'Enter a valid rate from 0% to 100%'}
-                  </small>
-                </div>
+                <span className="statement-activity-count" id="monthlyInvestmentRange">Preparing history</span>
               </div>
-              <div className="snowball-ladder-panel">
-                <div className="snowball-ladder-heading">
-                  <div>
-                    <h3>Monthly InHand ladder</h3>
-                    <p>Rows highlight completed milestones and progress from your last milestone to the next.</p>
-                  </div>
-                </div>
-                <div className="snowball-ladder" role="list" aria-label="Monthly InHand by investment milestone">
-                  {snowballMilestones.map(milestone => (
-                    <div
-                      className={`snowball-ladder-row${milestone.isAchieved ? ' is-achieved' : milestone.isNextMilestone ? ' is-next-milestone' : ''}`}
-                      key={milestone.investment}
-                      role="listitem"
-                      style={{
-                        '--snowball-progress': `${milestone.progressPercent}%`
-                      }}
-                    >
-                      <div className="snowball-ladder-label">
-                        <strong>₹{milestone.investmentInLakhs} lakh{milestone.investmentInLakhs === 1 ? '' : 's'}</strong>
-                        {milestone.isAchieved && <span className="snowball-ladder-status">Achieved</span>}
-                        {milestone.isNextMilestone && (
-                          <span className="snowball-ladder-status is-next">{milestone.progressPercent.toFixed(2)}%</span>
-                        )}
-                      </div>
-                      <strong className="snowball-ladder-value">{milestone.monthlyInHand}</strong>
-                    </div>
-                  ))}
-                </div>
+              <div className="statement-activity-chart-scroll monthly-investment-chart-scroll">
+                <div id="monthlyInvestmentChart" className="statement-activity-chart" />
+              </div>
+              <div className="statement-activity-foot">
+                <span className="statement-activity-key">
+                  <i className="monthly-investment-legend-swatch" aria-hidden="true" />
+                  Cumulative balance · no interest
+                </span>
+                <span>Hover or focus a bar to see the cumulative balance.</span>
               </div>
             </section>
 
