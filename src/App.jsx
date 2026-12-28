@@ -1834,10 +1834,6 @@ export default function App() {
           <div className="brand">
             ✦ save<span>wise</span>
           </div>
-
-          <div className="tag">
-            EARN · UPSKILL · INVEST
-          </div>
         </div>
 
         <div className="hero">
