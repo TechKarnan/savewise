@@ -687,9 +687,13 @@ export default function App() {
           'aria-label': details
         });
         bar.style.animationDelay = `${index * 150}ms`;
-        const title = document.createElementNS(svgNamespace, 'title');
-        title.textContent = details;
-        bar.appendChild(title);
+        const valueLabel = addSvgElement('text', {
+          class: 'statement-activity-value-label',
+          x: x + slotWidth / 2,
+          y: plotBottom - barHeight - 10,
+          'text-anchor': 'middle'
+        });
+        valueLabel.textContent = `₹${(point.balance / 100_000).toFixed(2)}L`;
 
         const monthLabel = addSvgElement('text', {
           class: 'statement-activity-date-label',
@@ -856,10 +860,10 @@ export default function App() {
       svg.setAttribute('role', 'img');
       svg.setAttribute(
         'aria-label',
-        `Daily funds projection from ${monthYearFmt.format(pageStartDate)} through ${monthYearFmt.format(pageEndDate)}. Each point shows the latest daily funds value in that month.`
+        `Daily funds projection from ${monthYearFmt.format(pageStartDate)} through ${monthYearFmt.format(pageEndDate)}. Each bar shows the latest daily funds value in that month.`
       );
       const description = document.createElementNS(svgNamespace, 'desc');
-      description.textContent = 'The solid marker shows daily funds on the Investments amount only. Outlined markers show projected month-end daily funds after regular contributions begin next month. Projections use simple interest; earned funds are not reinvested.';
+      description.textContent = 'The green bar shows current daily funds on the Investments amount only. Light-green bars show projected month-end daily funds after regular contributions begin next month. Projections use simple interest; earned funds are not reinvested.';
       svg.appendChild(description);
 
       const addSvgElement = (tag, attributes) => {
@@ -889,59 +893,37 @@ export default function App() {
       }
 
       const slotWidth = plotWidth / pagePoints.length;
-      const pointCoordinates = pagePoints.map((point, index) => point.date
-        ? {
-          x: padding.left + slotWidth * (index + 0.5),
-          y: plotBottom - (point.amount / axisMax) * plotHeight
-        }
-        : null
-      );
-      let linePath = '';
-      let previousPointExists = false;
-      pointCoordinates.forEach(coordinates => {
-        if (!coordinates) {
-          previousPointExists = false;
-          return;
-        }
-        linePath += `${previousPointExists ? 'L' : 'M'} ${coordinates.x} ${coordinates.y} `;
-        previousPointExists = true;
-      });
-      if (linePath) {
-        addSvgElement('path', {
-          class: 'statement-activity-line',
-          d: linePath.trim()
-        });
-      }
-
       pagePoints.forEach((point, index) => {
-        const x = padding.left + slotWidth * (index + 0.5);
-        const coordinates = pointCoordinates[index];
-        if (coordinates) {
-          const marker = addSvgElement('circle', {
-            class: `statement-activity-point ${point.source === 'current' ? 'is-current' : 'is-projected'}`,
-            cx: coordinates.x,
-            cy: coordinates.y,
-            r: 5,
-            tabindex: 0,
-            'aria-label': `${monthYearFmt.format(point.date)}: ${point.source === 'current' ? 'current daily funds' : 'projected month-end daily funds'} ${preciseFmt.format(point.amount)}`
+        const x = padding.left + slotWidth * index;
+        const barHeight = (point.amount / axisMax) * plotHeight;
+        const pointType = point.source === 'current' ? 'current daily funds' : 'projected month-end daily funds';
+        const details = `${monthYearFmt.format(point.date)} · ${pointType}: ${preciseFmt.format(point.amount)}`;
+        const bar = addSvgElement('rect', {
+          class: `monthly-investment-bar statement-activity-bar is-${point.source}`,
+          x,
+          y: plotBottom - barHeight,
+          width: slotWidth,
+          height: Math.max(barHeight, 1),
+          tabindex: 0,
+          'aria-label': details
+        });
+        bar.style.animationDelay = `${index * 150}ms`;
+        const title = document.createElementNS(svgNamespace, 'title');
+        title.textContent = details;
+        bar.appendChild(title);
+        if (pagePoints.length <= 18) {
+          const valueLabel = addSvgElement('text', {
+            class: 'statement-activity-value-label',
+            x: x + slotWidth / 2,
+            y: plotBottom - barHeight - 12,
+            'text-anchor': 'middle'
           });
-          const title = document.createElementNS(svgNamespace, 'title');
-          title.textContent = `${monthYearFmt.format(point.date)} · ${point.source === 'current' ? 'current daily funds' : 'projected month-end daily funds'}: ${preciseFmt.format(point.amount)}`;
-          marker.appendChild(title);
-          if (pagePoints.length <= 18) {
-            const valueLabel = addSvgElement('text', {
-              class: 'statement-activity-value-label',
-              x: coordinates.x,
-              y: coordinates.y - 12,
-              'text-anchor': 'middle'
-            });
-            valueLabel.textContent = compactCurrencyFmt.format(point.amount);
-          }
+          valueLabel.textContent = compactCurrencyFmt.format(point.amount);
         }
 
         const monthLabel = addSvgElement('text', {
           class: 'statement-activity-date-label',
-          x,
+          x: x + slotWidth / 2,
           y: plotBottom + 22,
           'text-anchor': 'middle'
         });
@@ -949,7 +931,7 @@ export default function App() {
         if (point.date.getMonth() === 0 || index === 0) {
           const yearMarker = addSvgElement('text', {
             class: 'statement-activity-year-label',
-            x,
+            x: x + slotWidth / 2,
             y: plotBottom + 44,
             'text-anchor': 'middle'
           });
@@ -2456,8 +2438,8 @@ export default function App() {
                 <div id="statementActivityChart" className="statement-activity-chart" />
               </div>
               <div className="statement-activity-foot">
-                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-current" aria-hidden="true" />Current daily funds · Investments only</span>
-                <span className="statement-activity-key"><i className="statement-activity-legend-dot is-projected" aria-hidden="true" />Projected month-end daily funds · no reinvestment</span>
+                <span className="statement-activity-key"><i className="statement-activity-legend-swatch is-current" aria-hidden="true" />Current daily funds · Investments only</span>
+                <span className="statement-activity-key"><i className="statement-activity-legend-swatch is-projected" aria-hidden="true" />Projected month-end daily funds · no reinvestment</span>
                 <span>Projection is illustrative, not guaranteed</span>
               </div>
             </section>
@@ -2479,7 +2461,6 @@ export default function App() {
                   <i className="monthly-investment-legend-swatch" aria-hidden="true" />
                   Cumulative balance · no interest
                 </span>
-                <span>Hover or focus a bar to see the cumulative balance.</span>
               </div>
             </section>
 
