@@ -2475,7 +2475,10 @@ export default function App() {
       />
       <HourglassPage />
       <TechIndustryPage active={currentView === 'tech'} />
-      <BankSimulator active={currentView === 'banklab'} />
+      <BankSimulator
+        active={currentView === 'banklab'}
+        initialInvestment={mainPageInvestment}
+      />
       <CompanyPerformancePage
         active={currentView === 'company'}
         financials={companyFinancials}

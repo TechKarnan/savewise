@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { calculateSimpleInterestPayouts } from './interestMath.js';
+import { calculateMonthsToPayout, calculateSimpleInterestPayouts } from './interestMath.js';
 
 const INITIAL_STATE = {
   deposits: 500_000,
@@ -24,7 +24,22 @@ function formatMoney(value) {
   return money.format(Math.round(value));
 }
 
-export default function BankSimulator({ active }) {
+function formatDuration(months) {
+  if (months === 0) return 'Goal already reached';
+
+  const years = Math.floor(months / 12);
+  const remainingMonths = months % 12;
+  const parts = [];
+
+  if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+  if (remainingMonths > 0) {
+    parts.push(`${remainingMonths} ${remainingMonths === 1 ? 'month' : 'months'}`);
+  }
+
+  return parts.join(' and ');
+}
+
+export default function BankSimulator({ active, initialInvestment = 0 }) {
   const [selectedTool, setSelectedTool] = useState(null);
   const [state, setState] = useState(INITIAL_STATE);
   const [saverRate, setSaverRate] = useState(4);
@@ -33,6 +48,9 @@ export default function BankSimulator({ active }) {
   const [annualRateInput, setAnnualRateInput] = useState('7');
   const [durationInput, setDurationInput] = useState('1');
   const [durationUnit, setDurationUnit] = useState('years');
+  const [monthlyInvestmentInput, setMonthlyInvestmentInput] = useState('110000');
+  const [timelineRateInput, setTimelineRateInput] = useState('6.5');
+  const [targetMonthlyPayoutInput, setTargetMonthlyPayoutInput] = useState('30000');
   const [ledger, setLedger] = useState([
     { year: 1, message: 'Bank opened with ₹5,00,000 in deposits and ₹1,00,000 owner capital.' }
   ]);
@@ -141,12 +159,57 @@ export default function BankSimulator({ active }) {
     : !payoutCalculationIsFinite
       ? 'These values are too large to calculate. Please enter smaller amounts.'
       : '';
+  const monthlyInvestment = Number(monthlyInvestmentInput);
+  const timelineRate = Number(timelineRateInput);
+  const targetMonthlyPayout = Number(targetMonthlyPayoutInput);
+  const startingInvestment = Number(initialInvestment);
+  const hasValidTimelineInputs =
+    monthlyInvestmentInput.trim() !== '' &&
+    timelineRateInput.trim() !== '' &&
+    targetMonthlyPayoutInput.trim() !== '' &&
+    Number.isFinite(monthlyInvestment) &&
+    monthlyInvestment >= 0 &&
+    Number.isFinite(startingInvestment) &&
+    startingInvestment >= 0 &&
+    (monthlyInvestment > 0 || startingInvestment > 0) &&
+    Number.isFinite(timelineRate) &&
+    timelineRate >= 0 &&
+    timelineRate <= 100 &&
+    Number.isFinite(targetMonthlyPayout) &&
+    targetMonthlyPayout > 0;
+  const timelineMonths = hasValidTimelineInputs && timelineRate > 0
+    ? calculateMonthsToPayout({
+      initialInvestment: startingInvestment,
+      monthlyInvestment,
+      annualRatePercent: timelineRate,
+      targetMonthlyPayout
+    })
+    : null;
+  const timelineTargetPrincipal = hasValidTimelineInputs && timelineRate > 0
+    ? targetMonthlyPayout * 1200 / timelineRate
+    : null;
+  const timelineError = !hasValidTimelineInputs
+    ? 'Enter a positive target payout, non-negative investment amounts totaling more than zero, and an annual rate from 0% to 100%.'
+    : timelineRate === 0
+      ? 'A 0% interest rate cannot generate a monthly payout from interest.'
+      : timelineMonths === null
+        ? 'These values are too large to estimate. Please enter smaller amounts.'
+        : '';
+  const timelineDuration = timelineMonths === null
+    ? ''
+    : formatDuration(timelineMonths);
 
   return (
     <section
       id="bankSimulatorPage"
       className="bank-simulator-page"
-      aria-labelledby={selectedTool === 'payout' ? 'bankPayoutCalculatorTitle' : 'bankSimulatorTitle'}
+      aria-labelledby={
+        selectedTool === 'payout'
+          ? 'bankPayoutCalculatorTitle'
+          : selectedTool === 'timeline'
+            ? 'bankPayoutTimelineTitle'
+            : 'bankSimulatorTitle'
+      }
       hidden={!active}
     >
       <header className="statement-page-header">
@@ -194,6 +257,19 @@ export default function BankSimulator({ active }) {
                 <span className="statement-link-copy">
                   <strong>Investment payout calculator</strong>
                   <small>Estimate simple-interest payouts for your investment</small>
+                </span>
+                <span className="statement-link-arrow" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                className="statement-card-link bank-economics-tool-card"
+                onClick={() => setSelectedTool('timeline')}
+                aria-label="Open the monthly payout timeline calculator"
+              >
+                <span className="statement-link-icon bank-economics-timeline-icon" aria-hidden="true">◷</span>
+                <span className="statement-link-copy">
+                  <strong>Time to monthly payout</strong>
+                  <small>Estimate how long monthly savings take to reach a payout goal</small>
                 </span>
                 <span className="statement-link-arrow" aria-hidden="true">→</span>
               </button>
@@ -413,6 +489,91 @@ export default function BankSimulator({ active }) {
 
                 <p className="bank-payout-disclaimer">
                   Estimates use simple interest on a fixed principal; payouts are annualized, and the term total prorates days using a 365-day year. No compounding, fees, or taxes are included.
+                </p>
+              </section>
+            )}
+
+            {selectedTool === 'timeline' && (
+              <section className="bank-payout-calculator" aria-labelledby="bankPayoutTimelineTitle">
+                <div className="bank-payout-heading">
+                  <div>
+                    <span className="bank-simulator-kicker">PLAN YOUR SAVINGS</span>
+                    <h2 id="bankPayoutTimelineTitle">Time to monthly payout</h2>
+                    <p>See how long regular investments may take to support your target monthly payout.</p>
+                  </div>
+                  <span className="bank-payout-method">Simple interest</span>
+                </div>
+
+                <div className="bank-payout-fields bank-timeline-fields">
+                  <div className="bank-payout-field">
+                    <span>Starting investments from main page</span>
+                    <output className="bank-payout-input-wrap bank-timeline-starting-value">
+                      <span aria-hidden="true">₹</span>
+                      <strong>{formatMoney(startingInvestment)}</strong>
+                    </output>
+                  </div>
+                  <label className="bank-payout-field">
+                    <span>Monthly investment</span>
+                    <div className="bank-payout-input-wrap">
+                      <span aria-hidden="true">₹</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={monthlyInvestmentInput}
+                        onChange={event => setMonthlyInvestmentInput(event.target.value)}
+                        aria-label="Monthly investment in rupees"
+                      />
+                    </div>
+                  </label>
+                  <label className="bank-payout-field">
+                    <span>Annual interest rate</span>
+                    <div className="bank-payout-input-wrap">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="any"
+                        value={timelineRateInput}
+                        onChange={event => setTimelineRateInput(event.target.value)}
+                        aria-label="Annual interest rate percentage"
+                      />
+                      <span aria-hidden="true">%</span>
+                    </div>
+                  </label>
+                  <label className="bank-payout-field">
+                    <span>Target monthly payout</span>
+                    <div className="bank-payout-input-wrap">
+                      <span aria-hidden="true">₹</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={targetMonthlyPayoutInput}
+                        onChange={event => setTargetMonthlyPayoutInput(event.target.value)}
+                        aria-label="Target monthly payout in rupees"
+                      />
+                    </div>
+                  </label>
+                </div>
+
+                {timelineError && <p className="bank-payout-error" role="alert">{timelineError}</p>}
+
+                {!timelineError && (
+                  <div className="bank-payout-results bank-timeline-results" aria-live="polite">
+                    <div className="bank-payout-result">
+                      <span>Time required</span>
+                      <strong>{timelineDuration}</strong>
+                    </div>
+                    <div className="bank-payout-result">
+                      <span>Funds needed for target payout</span>
+                      <strong>{formatMoney(timelineTargetPrincipal)}</strong>
+                    </div>
+                  </div>
+                )}
+
+                <p className="bank-payout-disclaimer">
+                  Starts with your current main-page investments. Assumes each monthly investment is made at the start of the month and earns simple interest until the goal is reached. Interest is not reinvested; actual rates, taxes, fees, and deposit timing may differ.
                 </p>
               </section>
             )}
