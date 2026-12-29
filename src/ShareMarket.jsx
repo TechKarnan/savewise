@@ -16,14 +16,6 @@ const principalMoney = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0
 });
 
-const existingPrincipals = {
-  axis: 865_000,
-  canara: 130_000,
-  kotak: 70_000,
-  idfc: 50_000,
-  ujjivan: 110_000
-};
-
 const initialInvestments = Object.fromEntries(
   banks.map(bank => [bank.id, ''])
 );
@@ -48,9 +40,8 @@ export default function ShareMarket({ cumulativeInterest, investmentValue }) {
   };
 
   const results = banks.map(bank => {
-    const existingPrincipal = existingPrincipals[bank.id] || 0;
-    const previousPrincipal = existingPrincipal;
-    const currentPrincipal = existingPrincipal + (Number(investments[bank.id]) || 0);
+    const previousPrincipal = 0;
+    const currentPrincipal = Number(investments[bank.id]) || 0;
     const rate = Math.min(100, Math.max(0, Number(annualRates[bank.id]) || 0));
     const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
     const previousInterest = previousPrincipal * monthlyRate;

@@ -19,9 +19,10 @@ import {
   interestStatementUpdatedEvent
 } from './interestStatementStorage.js';
 import { dailyInterestSimulationConfig } from './dailyInterestSimulationConfig.js';
+import { calculateMonthsToPayout } from './interestMath.js';
 
-const MONTHLY_LIVING_EXPENSES = 15_000;
-const CONTRIBUTION_SHARE = 0.1;
+const TARGET_MONTHLY_PAYOUT = 8_000;
+const PAYOUT_ANNUAL_RATE = 6.5;
 const PROCESSING_FEE_RATE = 0.02;
 const JAR_COVERAGE_SCALE_YEARS = 10;
 const INITIAL_INVESTMENT_BASE = 1_330_000;
@@ -249,37 +250,40 @@ export default function App() {
       element.setAttribute('aria-valuenow', progress.toFixed(1));
     }
 
-    function updateInvestmentJar(principal) {
-      const spendableAmount = principal * CONTRIBUTION_SHARE;
-      const yearsCovered = spendableAmount
-        / (MONTHLY_LIVING_EXPENSES * 12);
-      const monthsCovered = yearsCovered * 12;
-      const coverageLevel = Math.min(
-        yearsCovered / JAR_COVERAGE_SCALE_YEARS,
-        1
-      ) * 100;
-      const formatDurationValue = months => {
-        const isAtLeastYear = months >= 12;
-        const value = isAtLeastYear ? months / 12 : months;
-        return new Intl.NumberFormat('en-IN', {
-          maximumFractionDigits: 1
-        }).format(value);
-      };
+    function updateInvestmentJar() {
+      const initialInvestment = Math.max(0, Number($('initial').value) || 0);
+      const contribution = Math.max(0, Number($('contribution').value) || 0);
+      const monthlyContributionFactor = {
+        daily: 365 / 12,
+        weekly: 52 / 12,
+        monthly: 1,
+        yearly: 1 / 12
+      }[$('frequency').value];
+      if (monthlyContributionFactor === undefined) {
+        throw new Error(`Unsupported contribution frequency: ${$('frequency').value}`);
+      }
+      const monthlyContribution = contribution * monthlyContributionFactor;
+      const monthsRequired = calculateMonthsToPayout({
+        initialInvestment,
+        monthlyInvestment: monthlyContribution,
+        annualRatePercent: PAYOUT_ANNUAL_RATE,
+        targetMonthlyPayout: TARGET_MONTHLY_PAYOUT
+      });
       const formatDuration = months => {
-        const isAtLeastYear = months >= 12;
-        const value = isAtLeastYear ? months / 12 : months;
-        const unit = isAtLeastYear
-          ? (value === 1 ? 'year' : 'years')
-          : (value === 1 ? 'month' : 'months');
-        return `${formatDurationValue(months)} ${unit}`;
+        if (months === 0) return 'Goal reached';
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+        const parts = [];
+        if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+        if (remainingMonths > 0) {
+          parts.push(`${remainingMonths} ${remainingMonths === 1 ? 'month' : 'months'}`);
+        }
+        return parts.join(' and ');
       };
-      $('investmentJarIncome').textContent = compact(spendableAmount);
-      $('investmentJarCoverage').textContent = formatDuration(monthsCovered);
+      $('investmentJarIncome').textContent = compact(initialInvestment);
+      $('investmentJarCoverage').textContent = fmt(TARGET_MONTHLY_PAYOUT);
       $('investmentJarCoverageLabel').textContent =
-        `${formatDurationValue(monthsCovered)} ${monthsCovered >= 12 ? 'yrs' : 'mos'}`;
-      $('investmentJarGaugeArc').style.strokeDashoffset = String(100 - coverageLevel);
-      $('investmentJarNote').textContent =
-        'Estimate uses 10% of total contributions as a one-time amount; excludes growth, inflation and taxes.';
+        monthsRequired === null ? '—' : formatDuration(monthsRequired);
     }
 
     function updateTimeProgress() {
@@ -1421,7 +1425,7 @@ export default function App() {
       let projectedMonthInterest = fullMonthSim.interest;
       setMonthlyCumulativeInterest(cumulativeInterest);
 
-      updateInvestmentJar(sim.principal);
+      updateInvestmentJar();
       updateInterestProgress(
         todayInterest,
         cumulativeInterest,
@@ -2473,7 +2477,7 @@ export default function App() {
         cumulativeInterest={monthlyCumulativeInterest}
         investmentValue={mainPageInvestment}
       />
-      <HourglassPage />
+      <HourglassPage initialInvestment={mainPageInvestment} />
       <TechIndustryPage active={currentView === 'tech'} />
       <BankSimulator
         active={currentView === 'banklab'}

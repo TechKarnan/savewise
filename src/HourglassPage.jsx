@@ -40,8 +40,8 @@ function formatCompoundAxisValue(value) {
   return value === 0 ? '₹0' : `₹${Math.round(value / 1_000)}k`;
 }
 
-export default function HourglassPage() {
-  const [initialInvestment, setInitialInvestment] = useState(1_225_000);
+export default function HourglassPage({ initialInvestment: dashboardInvestment }) {
+  const [initialInvestment, setInitialInvestment] = useState(dashboardInvestment);
   const [monthlyInvestment, setMonthlyInvestment] = useState(DEFAULT_MONTHLY_INVESTMENT);
   const [monthlyCompoundInvestment, setMonthlyCompoundInvestment] = useState(10_000);
   const [annualRatePercent, setAnnualRatePercent] = useState(6.5);
@@ -51,6 +51,10 @@ export default function HourglassPage() {
     month: ANIMATION_START_MONTH,
     timestamp: performance.now(),
   });
+
+  useEffect(() => {
+    setInitialInvestment(dashboardInvestment);
+  }, [dashboardInvestment]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
