@@ -10,6 +10,7 @@ const categories = [
   { id: 'kubernetes', label: 'Kubernetes', icon: '⎈' },
   { id: 'python', label: 'Python', icon: '⌘' },
   { id: 'ai', label: 'AI', icon: '✳' },
+  { id: 'ethicalhacking', label: 'Ethical Hacking Labs', icon: '🛡️', contentType: 'ethical-hacking-labs' },
   { id: 'systemdesign', label: 'System Design', icon: '⌬' },
   { id: 'javadsa', label: 'Java DSA', icon: 'DSA' },
   { id: 'javaproblemsolving', label: 'Java Problem Solving', icon: 'JAVA' },
@@ -38,7 +39,9 @@ function createAiModeUrl(category) {
   const variationId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   const request = category.contentType === 'learning-concepts'
     ? 'Teach me 10 useful banking concepts, from foundational to more advanced. Explain each in clear, simple language and include a practical example. Focus on how banking works, such as deposits, lending, interest, payments, reserves, credit creation, and risk. Do not include news or interview questions.'
-    : `Give me exactly 10 frequently asked interview questions about ${category.label} that are commonly asked at product-based companies. Include a mix of fundamentals, practical scenarios, problem-solving, and advanced concepts where relevant. Questions only; do not include answers. Avoid repeating questions from earlier in this conversation if available.`;
+    : category.contentType === 'ethical-hacking-labs'
+      ? 'Create exactly 10 fresh, distinct, hands-on ethical hacking lab exercises, not conceptual explanations or interview questions. For each, provide a safe training target, objective, tools, numbered practice steps, what to observe, and a defensive fix. Use only isolated, intentionally vulnerable local labs such as OWASP Juice Shop or WebGoat, or systems the learner explicitly owns and is authorized to test. Include varied practical areas such as setting up a lab, mapping lab services, inspecting web traffic, checking security headers, testing authentication and access controls with test accounts, validating input handling, reviewing TLS settings, and analyzing security logs. Keep every activity within the lab; do not target public systems or include stealth, persistence, credential theft, malware, or evasion.'
+      : `Give me exactly 10 frequently asked interview questions about ${category.label} that are commonly asked at product-based companies. Include a mix of fundamentals, practical scenarios, problem-solving, and advanced concepts where relevant. Questions only; do not include answers. Avoid repeating questions from earlier in this conversation if available.`;
   const prompt = [
     request,
     'Make this a new, varied set rather than a generic repeated list.',
@@ -135,7 +138,7 @@ export default function TechIndustryPage({ active }) {
           <div className="daily-tech-heading">
             <div className="daily-tech-heading-copy">
               <h1 id="techPulseTitle">Explore technology</h1>
-              <p>Choose a topic for frequently asked product-company interview questions or learn banking concepts in Google AI Mode.</p>
+              <p>Choose a topic for product-company interview questions or explore concepts in Google AI Mode.</p>
             </div>
           </div>
 
@@ -156,7 +159,9 @@ export default function TechIndustryPage({ active }) {
                   ? `Open ${category.label}`
                   : category.contentType === 'learning-concepts'
                     ? 'Ask Google AI Mode to teach 10 banking concepts'
-                    : `Ask Google AI Mode for 10 frequently asked ${category.label} interview questions at product-based companies`}
+                    : category.contentType === 'ethical-hacking-labs'
+                        ? 'Ask Google AI Mode for 10 hands-on ethical hacking lab exercises'
+                      : `Ask Google AI Mode for 10 frequently asked ${category.label} interview questions at product-based companies`}
               >
                 <span
                   className={`daily-tech-topic-icon${category.iconUrl
